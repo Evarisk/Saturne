@@ -8,10 +8,12 @@ Description : sur la fiche ticket, le statut se change d'un clic sur son badge e
 
 ### Tickets
 
-* Sur la fiche ticket de Dolibarr, un clic sur le badge de statut propose les statuts disponibles et applique le choix sans recharger la page. « Fermé » et « Abandonné » passent par la clôture de Dolibarr : date de clôture et mails de clôture, comme avec le bouton natif.
+* Sur la fiche ticket de Dolibarr, un clic sur le badge de statut propose les statuts disponibles et applique le choix sans recharger la page. « Fermé » et « Annulé » passent par la clôture de Dolibarr : date de clôture et mails de clôture, comme avec le bouton natif.
 * Un bouton **Ajouter un événement** ouvre une petite fenêtre : type (e-mail, appel, rendez-vous, autre), date, libellé et description. L'événement est lié au ticket, à son tiers et à son projet, et apparaît aussitôt dans la liste des événements de la fiche.
 
-<!-- 📸 Ajouter une screenshot ici : badge de statut et fenêtre de l'événement rapide -->
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.11.0/ticket-status.png" alt="Fiche ticket de Dolibarr : le badge de statut ouvert sur la liste des statuts disponibles (Non lu, Lu, En cours, En attente de retour, Fermé, Annulé)">
+
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.11.0/ticket-quick-event.png" width="60%" alt="Fenêtre Ajouter un événement de la fiche ticket : type (Email, Appel, Rendez-vous, Autre), date, libellé et description">
 
 ## Améliorations & corrections
 
