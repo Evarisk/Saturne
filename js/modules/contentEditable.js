@@ -20,8 +20,6 @@
  * \brief   JavaScript contentEditable file
  */
 
-'use strict';
-
 window.saturne.contentEditable = {};
 
 /**
@@ -110,7 +108,9 @@ window.saturne.contentEditable.initFlatpickr = function() {
     const $el   = $(this);
     const $wrap = $el.closest('.contenteditable-wrap');
 
-    if ($wrap.data('fp')) return;
+    if ($wrap.data('fp')) {
+      return;
+    }
 
     const $fpInput = $('<input type="text" style="display:none" tabindex="-1"/>');
     $wrap.append($fpInput);
@@ -127,7 +127,9 @@ window.saturne.contentEditable.initFlatpickr = function() {
       appendTo:      document.body,
 
       onChange: function(dates) {
-        if (!dates[0]) return;
+        if (!dates[0]) {
+          return;
+        }
         $el.text(window.saturne.utils.formatDateTime(dates[0])).data('changed', false);
         window.saturne.contentEditable.saveField($el, { type: 'datepicker', value: dates[0] });
       },
@@ -141,9 +143,9 @@ window.saturne.contentEditable.initFlatpickr = function() {
           const calH = cal.offsetHeight;
 
           // Gère le scroll horizontal : clamp à droite de l'écran
-          const top  = (rect.bottom + calH + 8 > window.innerHeight)
-            ? rect.top - calH - 4
-            : rect.bottom + 4;
+          const top  = (rect.bottom + calH + 8 > window.innerHeight) ?
+            rect.top - calH - 4 :
+            rect.bottom + 4;
           const left = Math.min(
             Math.max(rect.left, 8),
             window.innerWidth - calW - 8
@@ -176,7 +178,9 @@ window.saturne.contentEditable.initFlatpickr = function() {
 window.saturne.contentEditable.onCalBtnClick = function(e) {
   e.stopPropagation();
   const fp = $(this).closest('.contenteditable-wrap').data('fp');
-  if (fp) fp.toggle();
+  if (fp) {
+    fp.toggle();
+  }
 };
 
 /**
@@ -209,7 +213,9 @@ window.saturne.contentEditable.saveField = function($el, payload) {
 
   // Abort la requête précédente si encore en vol
   const prevXhr = $el.data('xhr');
-  if (prevXhr) prevXhr.abort();
+  if (prevXhr) {
+    prevXhr.abort();
+  }
 
   // Désactive le champ pendant la requête
   $el.attr('contenteditable', 'false').addClass('ce-saving');
@@ -233,7 +239,9 @@ window.saturne.contentEditable.saveField = function($el, payload) {
       window.saturne.contentEditable.showFeedback($el, true);
     })
     .fail(function(jqXhr, status) {
-      if (status === 'abort') return;
+      if (status === 'abort') {
+        return;
+      }
       console.error('[contentEditable] Échec sauvegarde', {
         field:      $el.data('field'),
         element:    $el.data('element'),
@@ -292,7 +300,9 @@ window.saturne.contentEditable.onBlur = function() {
   const type  = $el.data('type') || 'text';
   const value = $.trim($el.text());
 
-  if (!$el.data('changed')) return;
+  if (!$el.data('changed')) {
+    return;
+  }
   $el.data('changed', false);
 
   if (type === 'datepicker') {
@@ -301,7 +311,9 @@ window.saturne.contentEditable.onBlur = function() {
 
     if (parsed) {
       $el.text(window.saturne.utils.formatDateTime(parsed));
-      if (fp) fp.setDate(parsed, false);
+      if (fp) {
+        fp.setDate(parsed, false);
+      }
       window.saturne.contentEditable.saveField($el, { type: 'datepicker', value: parsed });
     } else {
       window.saturne.contentEditable.showFeedback($el, false);
@@ -346,7 +358,8 @@ window.saturne.contentEditable.showFeedback = function($el, isValid) {
 
   if ($td.length) {
     $td.removeClass('ce-valid ce-invalid');
-    $td[0].offsetWidth;
+    // Reading the width forces a reflow, so the animation starts again
+    void $td[0].offsetWidth;
     $td.addClass(isValid ? 'ce-valid' : 'ce-invalid');
   }
 
@@ -363,7 +376,7 @@ window.saturne.contentEditable.showFeedback = function($el, isValid) {
     const rect = $wrap[0].getBoundingClientRect();
     $icon.css({ top: (rect.top - 10) + 'px', left: (rect.right - 10) + 'px' });
     $icon.removeClass('pop-valid');
-    $icon[0].offsetWidth;
+    void $icon[0].offsetWidth;
     $icon.addClass('pop-valid');
     $icon.one('animationend', function() { $icon.removeClass('pop-valid'); });
 
@@ -405,69 +418,117 @@ window.saturne.contentEditable.onFocus = function() {
  *  - ArrowUp/Down → ±1 jour sur les champs datepicker uniquement
  *
  * @since   22.0.0
- * @version 22.0.0
+ * @version 23.12.0
  * @return  {void}
  */
 window.saturne.contentEditable.onKeyDown = function(e) {
-  const $el = $(this);
+  const $el  = $(this);
   const type = $el.data('type') || 'text';
 
-  // Enter : sauvegarde
   if (e.key === 'Enter') {
-    e.preventDefault();
-    e.stopPropagation();
-    $el.trigger('blur');
-    return;
+    window.saturne.contentEditable.onEnterKey($el, e);
+  } else if (e.key === 'Escape') {
+    window.saturne.contentEditable.onEscapeKey($el, type, e);
+  } else if (e.key === 'Tab') {
+    window.saturne.contentEditable.onTabKey($el, e);
+  } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && type === 'datepicker') {
+    window.saturne.contentEditable.onArrowKey($el, e);
   }
+};
 
-  // Escape : annule et restaure
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    e.stopPropagation();
-    const original = $el.data('originalValue');
-    if (original !== undefined) {
-      $el.text(original).data('changed', false);
-      if (type === 'datepicker') {
-        const fp = $el.closest('.contenteditable-wrap').data('fp');
-        if (fp) {
-          const parsed = window.saturne.utils.parseDateTime(original);
-          if (parsed) fp.setDate(parsed, false);
+/**
+ * Enter : sauvegarde
+ *
+ * @since   23.12.0
+ * @version 23.12.0
+ *
+ * @param  {jQuery} $el - L'élément .contenteditable
+ * @param  {Event}  e   - L'événement keydown
+ * @return {void}
+ */
+window.saturne.contentEditable.onEnterKey = function($el, e) {
+  e.preventDefault();
+  e.stopPropagation();
+  $el.trigger('blur');
+};
+
+/**
+ * Escape : annule et restaure la valeur originale
+ *
+ * @since   23.12.0
+ * @version 23.12.0
+ *
+ * @param  {jQuery} $el  - L'élément .contenteditable
+ * @param  {string} type - Le type du champ ('datepicker', 'text'…)
+ * @param  {Event}  e    - L'événement keydown
+ * @return {void}
+ */
+window.saturne.contentEditable.onEscapeKey = function($el, type, e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const original = $el.data('originalValue');
+  if (original !== undefined) {
+    $el.text(original).data('changed', false);
+    if (type === 'datepicker') {
+      const fp = $el.closest('.contenteditable-wrap').data('fp');
+      if (fp) {
+        const parsed = window.saturne.utils.parseDateTime(original);
+        if (parsed) {
+          fp.setDate(parsed, false);
         }
       }
     }
-    $el.blur();
-    return;
   }
+  $el.blur();
+};
 
-  // Tab : sauvegarde puis focus le contenteditable suivant/précédent
-  if (e.key === 'Tab') {
-    e.preventDefault();
-    e.stopPropagation();
-    $el.trigger('blur');
-    const $all  = $('.contenteditable:visible');
-    const idx   = $all.index($el);
-    const $next = e.shiftKey ? $all.eq(idx - 1) : $all.eq(idx + 1);
-    if ($next.length) {
-      // Attend la fin du saving éventuel avant de changer de focus
-      const waitForSave = function() {
-        if ($el.hasClass('ce-saving')) {
-          setTimeout(waitForSave, 30);
-        } else {
-          $next.focus();
-        }
-      };
-      waitForSave();
-    }
-    return;
+/**
+ * Tab : sauvegarde puis focus le contenteditable suivant/précédent
+ *
+ * @since   23.12.0
+ * @version 23.12.0
+ *
+ * @param  {jQuery} $el - L'élément .contenteditable
+ * @param  {Event}  e   - L'événement keydown
+ * @return {void}
+ */
+window.saturne.contentEditable.onTabKey = function($el, e) {
+  e.preventDefault();
+  e.stopPropagation();
+  $el.trigger('blur');
+  const $all  = $('.contenteditable:visible');
+  const idx   = $all.index($el);
+  const $next = e.shiftKey ? $all.eq(idx - 1) : $all.eq(idx + 1);
+  if ($next.length) {
+    // Attend la fin du saving éventuel avant de changer de focus
+    const waitForSave = function() {
+      if ($el.hasClass('ce-saving')) {
+        setTimeout(waitForSave, 30);
+      } else {
+        $next.focus();
+      }
+    };
+    waitForSave();
   }
+};
 
-  // Flèches ↑↓ : ±1 jour, datepicker uniquement
-  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && type === 'datepicker') {
-    e.preventDefault();
-    const current = window.saturne.utils.parseDateTime($.trim($el.text())) || new Date();
-    current.setDate(current.getDate() + (e.key === 'ArrowUp' ? 1 : -1));
-    $el.text(window.saturne.utils.formatDateTime(current)).data('changed', true);
-    const fp = $el.closest('.contenteditable-wrap').data('fp');
-    if (fp) fp.setDate(current, false);
+/**
+ * Flèches ↑↓ : ±1 jour, sur un champ datepicker
+ *
+ * @since   23.12.0
+ * @version 23.12.0
+ *
+ * @param  {jQuery} $el - L'élément .contenteditable
+ * @param  {Event}  e   - L'événement keydown
+ * @return {void}
+ */
+window.saturne.contentEditable.onArrowKey = function($el, e) {
+  e.preventDefault();
+  const current = window.saturne.utils.parseDateTime($.trim($el.text())) || new Date();
+  current.setDate(current.getDate() + (e.key === 'ArrowUp' ? 1 : -1));
+  $el.text(window.saturne.utils.formatDateTime(current)).data('changed', true);
+  const fp = $el.closest('.contenteditable-wrap').data('fp');
+  if (fp) {
+    fp.setDate(current, false);
   }
 };

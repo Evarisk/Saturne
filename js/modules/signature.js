@@ -146,11 +146,12 @@ window.saturne.signature.clearCanvas = function() {
 window.saturne.signature.createSignature = function() {
   let token          = window.saturne.toolbox.getToken();
   let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
+  let signature;
 
   if (!window.saturne.signature.canvas.signaturePad.isEmpty()) {
     // The user card signature is reused in documents : framed on the stroke it no longer ends up
     // as a tiny scribble in the corner of an empty image
-    var signature = $(window.saturne.signature.canvas).closest('.user-signature-modal').length ?
+    signature = $(window.saturne.signature.canvas).closest('.user-signature-modal').length ?
       window.saturne.signature.getTrimmedDataURL(window.saturne.signature.canvas) :
       window.saturne.signature.canvas.toDataURL();
   }
