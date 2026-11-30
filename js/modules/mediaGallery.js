@@ -957,12 +957,19 @@ window.saturne.mediaGallery.unlinkFile = function( event ) {
  * Action add photo to favorite
  *
  * @since   1.0.0
- * @version 1.0.0
+ * @version 23.12.0
  *
  * @return {void}
  */
 window.saturne.mediaGallery.addToFavorite = function( event ) {
 	event.preventDefault();
+
+	// Only an empty star can become the favorite. The favorite can be replaced, never unset: on its
+	// own full star, the code below would empty every star of the block while the server keeps it
+	if (!$(this).find('.far.fa-star').length) {
+		return;
+	}
+
 	let filename = $(this).closest('.media-gallery-favorite').find('.filename').attr('value');
 
 	let token = window.saturne.toolbox.getToken();
@@ -1017,10 +1024,9 @@ window.saturne.mediaGallery.addToFavorite = function( event ) {
 		processData: false,
     contentType: 'application/json',
 		success: function ( resp ) {
-      if (previousFavorite !== filename) {
-        if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
-          $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first());
-        }
+      // The favorite has changed: the photo of the banner follows it
+      if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
+        $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first());
       }
       if ($('.floatleft.inline-block.valignmiddle.divphotoref').length > 0) {
         $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'));
