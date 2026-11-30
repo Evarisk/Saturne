@@ -233,6 +233,7 @@ class ActionsSaturne
         $langs->load('saturne@saturne');
 
         require_once __DIR__ . '/../lib/asset.lib.php';
+        require_once __DIR__ . '/../lib/quickevent.lib.php';
 
         $saturne_js_url = saturne_asset_full_url('/saturne/js/saturne.min.js');
 
@@ -259,13 +260,14 @@ class ActionsSaturne
             $out .= '<script src="' . $resourcesRequired['js'] . '"></script>';
 
             $this->resprints = $out;
-        } elseif ($this->isTicketCard($parameters)) {
+        } elseif (saturne_quick_event_get_context($parameters) !== '') {
             global $user;
 
             require_once __DIR__ . '/../lib/ticket.lib.php';
 
-            // The status list of the badge and the quick event modal are built on the Saturne dropdown and modal
-            if (saturne_ticket_can_manage_status($user) || $user->hasRight('agenda', 'myactions', 'create')) {
+            // The status list of the ticket badge and the quick event modal are built on the Saturne dropdown and modal
+            $ticketStatus = $this->isTicketCard($parameters) && saturne_ticket_can_manage_status($user);
+            if ($ticketStatus || (isModEnabled('agenda') && $user->hasRight('agenda', 'myactions', 'create'))) {
                 $out  = '<!-- Includes CSS added by module saturne -->';
                 $out .= '<link rel="stylesheet" type="text/css" href="' . saturne_asset_full_url('/saturne/css/saturne.min.css') . '">';
                 $out .= '<!-- Includes JS added by module saturne -->';
@@ -522,12 +524,10 @@ class ActionsSaturne
             </script>
 
             <?php
-        } elseif ($this->isTicketCard($parameters) && $object instanceof Ticket) {
+        } elseif (($quickEventCard = $this->getQuickEventCard($parameters, $object)) !== null) {
             global $action, $form;
 
-            require_once __DIR__ . '/../lib/ticket.lib.php';
-
-            if (!saturne_ticket_can_add_quick_event($user, $object) || in_array($action, ['create', 'edit'], true)) {
+            if (!saturne_quick_event_can_add($user, $object) || in_array($action, ['create', 'edit'], true)) {
                 return 0;
             }
 
@@ -538,9 +538,9 @@ class ActionsSaturne
 
             $langs->load('saturne@saturne');
 
-            $quickEventTypes = saturne_ticket_get_quick_event_types($langs);
+            $quickEventTypes = saturne_quick_event_get_types($langs);
 
-            require __DIR__ . '/../core/tpl/ticket/ticket_quick_event_modal.tpl.php';
+            require __DIR__ . '/../core/tpl/agenda/quick_event_modal.tpl.php';
         }
 
         return 0;
@@ -597,15 +597,11 @@ class ActionsSaturne
     {
         global $langs, $user;
 
-        if ($this->isTicketCard($parameters) && $object instanceof Ticket) {
-            require_once __DIR__ . '/../lib/ticket.lib.php';
+        if ($this->getQuickEventCard($parameters, $object) !== null && saturne_quick_event_can_add($user, $object)) {
+            $langs->load('saturne@saturne');
 
-            if (saturne_ticket_can_add_quick_event($user, $object)) {
-                $langs->load('saturne@saturne');
-
-                // The card does not print what the hooks return here
-                require __DIR__ . '/../core/tpl/ticket/ticket_quick_event_button.tpl.php';
-            }
+            // The card does not print what the hooks return here
+            require __DIR__ . '/../core/tpl/agenda/quick_event_button.tpl.php';
         }
 
         return 0;
@@ -627,11 +623,16 @@ class ActionsSaturne
         if ($this->isTicketCard($parameters) && $object instanceof Ticket) {
             require_once __DIR__ . '/../lib/ticket.lib.php';
 
-            // Both are posted by js/modules/ticket.js, which updates the card in place from the JSON answer
+            // Posted by js/modules/ticket.js, which updates the card in place from the JSON answer
             if ($action === SATURNE_TICKET_STATUS_ACTION) {
                 $this->setTicketStatus($object);
-            } elseif ($action === SATURNE_TICKET_QUICK_EVENT_ACTION) {
-                $this->addTicketQuickEvent($object);
+            }
+        }
+
+        if ($this->getQuickEventCard($parameters, $object) !== null) {
+            // Posted by js/modules/quickEvent.js, which reads the events of the card again from the JSON answer
+            if ($action === SATURNE_QUICK_EVENT_ACTION) {
+                $this->addQuickEvent($object);
             }
         }
 
@@ -909,11 +910,26 @@ class ActionsSaturne
     }
 
     /**
-     * Date typed in the quick event modal of the ticket card, in the timezone of the user
+     * Return the quick event card the hook runs on (lib/quickevent.lib.php). Private, so that the hook manager never
+     * takes it for a hook.
+     *
+     * @param  array       $parameters Hook metadata (context, etc...)
+     * @param  object|null $object     Object given to the hook
+     * @return array{class: string, zones: string[]}|null Card, null on another page or another object
+     */
+    private function getQuickEventCard(array $parameters, $object): ?array
+    {
+        require_once __DIR__ . '/../lib/quickevent.lib.php';
+
+        return saturne_quick_event_get_card($parameters, $object);
+    }
+
+    /**
+     * Date typed in the quick event modal of a card, in the timezone of the user
      *
      * @return int Timestamp, 0 when the date is missing or invalid
      */
-    private function getTicketQuickEventDate(): int
+    private function getQuickEventDate(): int
     {
         return (int) dol_mktime(GETPOSTINT('quickeventdatehour'), GETPOSTINT('quickeventdatemin'), 0, GETPOSTINT('quickeventdatemonth'), GETPOSTINT('quickeventdateday'), GETPOSTINT('quickeventdateyear'), 'tzuserrel');
     }
@@ -931,53 +947,53 @@ class ActionsSaturne
         $langs->load('saturne@saturne');
 
         if (!saturne_ticket_can_manage_status($user)) {
-            $this->sendTicketJson(['error' => true, 'messages' => [$langs->trans('NotEnoughPermissions')]], 403);
+            $this->sendJson(['error' => true, 'messages' => [$langs->trans('NotEnoughPermissions')]], 403);
         }
 
         $status = GETPOSTINT('new_status');
         $errors = [];
         if (saturne_ticket_set_status($ticket, $user, $langs, $status, $errors) < 0) {
-            $this->sendTicketJson(['error' => true, 'messages' => $errors], 400);
+            $this->sendJson(['error' => true, 'messages' => $errors], 400);
         }
 
         // trans() escapes its parameters: the label goes in raw, or its accents show as entities
         $statusLabel = $langs->transnoentitiesnoconv((string) ($ticket->labelStatusShort[$status] ?? ''));
-        $this->sendTicketJson(['error' => false, 'message' => $langs->trans('TicketStatusChanged', $statusLabel)]);
+        $this->sendJson(['error' => false, 'message' => $langs->trans('TicketStatusChanged', $statusLabel)]);
     }
 
     /**
-     * Create the event posted by the quick event modal of the ticket card, then answer in JSON
+     * Create the event posted by the quick event modal of a card, then answer in JSON
      *
-     * @param  Ticket $ticket Ticket shown on the card
+     * @param  object $object Object shown on the card
      * @return void
      */
-    private function addTicketQuickEvent(Ticket $ticket): void
+    private function addQuickEvent($object): void
     {
         global $langs, $user;
 
         $langs->load('saturne@saturne');
 
-        if (!saturne_ticket_can_add_quick_event($user, $ticket)) {
-            $this->sendTicketJson(['error' => true, 'messages' => [$langs->trans('NotEnoughPermissions')]], 403);
+        if (!saturne_quick_event_can_add($user, $object)) {
+            $this->sendJson(['error' => true, 'messages' => [$langs->trans('NotEnoughPermissions')]], 403);
         }
 
         $errors = [];
-        $result = saturne_ticket_add_quick_event($ticket, $user, $langs, GETPOST('quickeventtype', 'aZ09'), $this->getTicketQuickEventDate(), GETPOST('quickeventlabel', 'alphanohtml'), GETPOST('quickeventdescription', 'restricthtml'), $errors);
+        $result = saturne_quick_event_add($object, $user, $langs, GETPOST('quickeventtype', 'aZ09'), $this->getQuickEventDate(), GETPOST('quickeventlabel', 'alphanohtml'), GETPOST('quickeventdescription', 'restricthtml'), $errors);
         if ($result < 0) {
-            $this->sendTicketJson(['error' => true, 'messages' => $errors], 400);
+            $this->sendJson(['error' => true, 'messages' => $errors], 400);
         }
 
-        $this->sendTicketJson(['error' => false, 'message' => $langs->trans('TicketQuickEventCreated')]);
+        $this->sendJson(['error' => false, 'message' => $langs->trans('QuickEventCreated')]);
     }
 
     /**
-     * Answer an action of the ticket card in JSON and stop there, before the core actions and the page
+     * Answer an action of a card in JSON and stop there, before the core actions and the page
      *
      * @param  array<string, mixed> $response Answer: error, then message on success or messages on error
      * @param  int                  $httpCode HTTP status code
      * @return void
      */
-    private function sendTicketJson(array $response, int $httpCode = 200): void
+    private function sendJson(array $response, int $httpCode = 200): void
     {
         top_httphead('application/json');
         http_response_code($httpCode);

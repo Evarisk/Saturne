@@ -563,16 +563,18 @@ InlineEditMaxPercent    = Maximal 100%%
 InlineEditOpenCalendar  = Kalender öffnen
 
 # Ticket card shortcuts
-TicketStatusChange                     = Status ändern
-TicketStatusChanged                    = Ticketstatus: %s
-TicketQuickEvent                       = Ereignis hinzufügen
-TicketQuickEventTypeEmail              = E-Mail
-TicketQuickEventTypeCall               = Anruf
-TicketQuickEventTypeMeeting            = Besprechung
-TicketQuickEventTypeOther              = Sonstiges
-TicketQuickEventLabelPlaceholder       = z. B. Antwort aus Gmail gesendet
-TicketQuickEventDescriptionPlaceholder = z. B. eine Kopie der gesendeten E-Mail, das Gesprächsprotokoll
-TicketQuickEventCreated                = Ereignis zum Ticket hinzugefügt
+TicketStatusChange  = Status ändern
+TicketStatusChanged = Ticketstatus: %s
+
+# Quick event of the core cards
+QuickEvent                       = Ereignis hinzufügen
+QuickEventTypeEmail              = E-Mail
+QuickEventTypeCall               = Anruf
+QuickEventTypeMeeting            = Besprechung
+QuickEventTypeOther              = Sonstiges
+QuickEventLabelPlaceholder       = z. B. Antwort aus Gmail gesendet
+QuickEventDescriptionPlaceholder = z. B. eine Kopie der gesendeten E-Mail, das Gesprächsprotokoll
+QuickEventCreated                = Ereignis hinzugefügt
 
 #
 # Tab groups - Groupes d'onglets

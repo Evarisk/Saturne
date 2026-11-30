@@ -21,19 +21,14 @@
  * \ingroup saturne
  * \brief   Library of the shortcuts added to the core ticket card (ticket/card.php)
  *
- * The status badge of the banner opens the list of statuses, and a modal traces an event that happened
- * outside Dolibarr (an email answered from a mailbox, a phone call) without leaving the card.
+ * The status badge of the banner opens the list of statuses. The quick event of the card, shared with the other core
+ * cards, lives in lib/quickevent.lib.php.
  */
 
 /**
  * Action posted by the status list of the badge, handled by the doActions hook before the core actions of the card
  */
 const SATURNE_TICKET_STATUS_ACTION = 'set_ticket_status';
-
-/**
- * Action posted by the quick event modal, handled by the doActions hook before the core actions of the card
- */
-const SATURNE_TICKET_QUICK_EVENT_ACTION = 'add_ticket_quick_event';
 
 /**
  * Tell whether the user may change the status of a ticket from the card.
@@ -135,93 +130,4 @@ function saturne_ticket_set_status(Ticket $ticket, User $user, Translate $langs,
     }
 
     return 1;
-}
-
-/**
- * Tell whether the user may trace an event on a ticket from the card.
- *
- * @param  User   $user   Current user
- * @param  Ticket $ticket Ticket shown on the card
- * @return bool           True if the quick event button and modal are shown
- */
-function saturne_ticket_can_add_quick_event(User $user, Ticket $ticket): bool
-{
-    return isModEnabled('agenda') && $ticket->id > 0 && $user->hasRight('agenda', 'myactions', 'create');
-}
-
-/**
- * Return the event types offered by the quick event modal.
- *
- * @param  Translate $langs Translation object
- * @return array<string, array{label: string, icon: string}> Types keyed by c_actioncomm code
- */
-function saturne_ticket_get_quick_event_types(Translate $langs): array
-{
-    return [
-        'AC_EMAIL' => ['label' => $langs->trans('TicketQuickEventTypeEmail'), 'icon' => 'fas fa-envelope'],
-        'AC_TEL'   => ['label' => $langs->trans('TicketQuickEventTypeCall'), 'icon' => 'fas fa-phone-alt'],
-        'AC_RDV'   => ['label' => $langs->trans('TicketQuickEventTypeMeeting'), 'icon' => 'fas fa-handshake'],
-        'AC_OTH'   => ['label' => $langs->trans('TicketQuickEventTypeOther'), 'icon' => 'fas fa-ellipsis-h'],
-    ];
-}
-
-/**
- * Trace an event on a ticket: linked to the ticket, its thirdparty and its project, owned by the current user.
- *
- * A past event is a trace, like the emails Dolibarr records itself: it gets no progress, so that it never shows
- * up in the events to do. A future one, typically a meeting, is an event to do.
- *
- * @param  Ticket    $ticket      Ticket the event is about
- * @param  User      $user        Current user, owner of the event
- * @param  Translate $langs       Translation object
- * @param  string    $typeCode    Code of the event type, one of saturne_ticket_get_quick_event_types()
- * @param  int       $date        Date of the event, timestamp
- * @param  string    $label       Label of the event
- * @param  string    $description Description of the event, for instance the email that was sent
- * @param  string[]  $errors      Errors, filled when the event is not created
- * @return int                    Id of the event, <0 on error
- */
-function saturne_ticket_add_quick_event(Ticket $ticket, User $user, Translate $langs, string $typeCode, int $date, string $label, string $description, array &$errors): int
-{
-    $errors = [];
-    if (!array_key_exists($typeCode, saturne_ticket_get_quick_event_types($langs))) {
-        $errors[] = $langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('Type'));
-    }
-    if ($date <= 0) {
-        $errors[] = $langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('Date'));
-    }
-    if (trim($label) === '') {
-        $errors[] = $langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('Label'));
-    }
-    if (!empty($errors)) {
-        return -1;
-    }
-
-    require_once DOL_DOCUMENT_ROOT . '/comm/action/class/actioncomm.class.php';
-
-    $actionComm = new ActionComm($ticket->db);
-
-    $actionComm->type_code    = $typeCode;
-    $actionComm->label        = $label;
-    $actionComm->note_private = $description;
-    $actionComm->datep        = $date;
-    $actionComm->datef        = $date;
-    $actionComm->percentage   = $date > dol_now() ? 0 : -1;
-    $actionComm->userownerid  = $user->id;
-    $actionComm->socid        = (int) $ticket->fk_soc;
-    $actionComm->fk_project   = (int) $ticket->fk_project;
-    $actionComm->elementtype  = $ticket->element;
-    $actionComm->fk_element   = $ticket->id;
-
-    $result = $actionComm->create($user);
-    if ($result <= 0) {
-        // ActionComm reports some errors as translation keys
-        $errors = array_map([$langs, 'trans'], array_merge(array_filter([$actionComm->error]), $actionComm->errors));
-        if (empty($errors)) {
-            $errors[] = $langs->trans('Error');
-        }
-        return -1;
-    }
-
-    return $result;
 }

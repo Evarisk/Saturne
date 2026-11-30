@@ -287,15 +287,4 @@ class TicketLibTest extends TestCase
         $this->assertSame(-1, saturne_ticket_set_status($ticket, $this->userWith(['write']), $this->langs(), Ticket::STATUS_CLOSED, $errors));
         $this->assertSame(['ErrorTicketLocked'], $errors);
     }
-
-    // ─── saturne_ticket_add_quick_event ───────────────────────────────────────
-
-    public function testQuickEventRefusesMissingFieldsBeforeCreatingAnything(): void
-    {
-        $errors = [];
-        $result = saturne_ticket_add_quick_event($this->ticketIn(Ticket::STATUS_READ), $this->userWith([]), $this->langs(), 'AC_UNKNOWN', 0, '  ', '', $errors);
-
-        $this->assertSame(-1, $result);
-        $this->assertCount(3, $errors);
-    }
 }
