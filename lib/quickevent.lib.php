@@ -213,7 +213,8 @@ function saturne_quick_event_add($object, User $user, Translate $langs, string $
     }
     if ($links['contact_id'] > 0) {
         $actionComm->contact_id        = $links['contact_id'];
-        $actionComm->socpeopleassigned = [$links['contact_id'] => ['id' => $links['contact_id']]];
+        // The values create() writes for every participant contact
+        $actionComm->socpeopleassigned = [$links['contact_id'] => ['id' => $links['contact_id'], 'mandatory' => 0, 'answer_status' => 0, 'transparency' => 0]];
     }
 
     $result = $actionComm->create($user);
