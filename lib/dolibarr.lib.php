@@ -615,3 +615,102 @@ function saturne_activate_module_dependencies(DolibarrModules $module): int
 
     return 0;
 }
+
+/**
+ * Give the scheduled jobs of a module their translation key as label and delete their copies, to call in init() before _init()
+ *
+ * insert_cronjobs() recognises a job by its label and entity only, and the core translates the label on display
+ * ("Key:langfile" loads langfile first, see modHoliday). A descriptor that declared a translated label added a copy of
+ * each job whenever the module was enabled in another language (CLI, user without a language of their own): both ran.
+ * Once the descriptor declares the key, the jobs of the module stored under another label are found by what they run
+ * (job type, object, method, parameters, command, library), whatever their label and the path of their class: the
+ * oldest one is kept with its setup and dates and renamed to the key, the others are deleted. Without it, the key
+ * would add one more copy of each job at the next activation
+ *
+ * @param  DolibarrModules $module Descriptor of the module being enabled, its cronjobs labelled with translation keys
+ * @return int                     Number of jobs renamed or deleted, -1 if KO (error in $module->error)
+ */
+function saturne_migrate_cronjob_labels(DolibarrModules $module): int
+{
+    global $conf;
+
+    if (empty($module->cronjobs) || !is_array($module->cronjobs)) {
+        return 0;
+    }
+
+    $db         = $module->db;
+    $moduleName = empty($module->rights_class) ? strtolower($module->name) : $module->rights_class;
+    $labels     = array_filter(array_column($module->cronjobs, 'label'));
+    $changes    = 0;
+
+    // Columns that tell what a job runs => keys of the descriptor, compared as Cronjob::create() stores them
+    $runFields = ['jobtype' => 'jobtype', 'objectname' => 'objectname', 'methodename' => 'method', 'params' => 'parameters', 'command' => 'command', 'libname' => 'libname'];
+
+    $db->begin();
+    foreach ($module->cronjobs as $cronjob) {
+        $label = $cronjob['label'] ?? '';
+        if ($label === '') {
+            continue;
+        }
+
+        $sql  = 'SELECT rowid, label FROM ' . MAIN_DB_PREFIX . 'cronjob';
+        $sql .= ' WHERE entity = ' . ((int) ($cronjob['entity'] ?? $conf->entity));
+        $sql .= " AND (label = '" . $db->escape($label) . "'";
+        $sql .= " OR (module_name = '" . $db->escape($moduleName) . "'";
+        foreach ($runFields as $field => $key) {
+            $sql .= ' AND COALESCE(' . $field . ", '') = '" . $db->escape(trim((string) ($cronjob[$key] ?? ''))) . "'";
+        }
+        // A job labelled with another key of the module is that other job, even if it runs the same thing
+        foreach (array_diff($labels, [$label]) as $otherLabel) {
+            $sql .= " AND label <> '" . $db->escape($otherLabel) . "'";
+        }
+        $sql .= '))';
+        $sql .= ' ORDER BY rowid';
+
+        $resql = $db->query($sql);
+        if (!$resql) {
+            $module->error = $db->lasterror();
+            $db->rollback();
+            return -1;
+        }
+        $jobs = [];
+        while ($obj = $db->fetch_object($resql)) {
+            $jobs[(int) $obj->rowid] = $obj->label;
+        }
+        $db->free($resql);
+        if (empty($jobs)) {
+            continue;
+        }
+
+        $keptId    = array_key_first($jobs);
+        $keptLabel = $jobs[$keptId];
+        unset($jobs[$keptId]);
+
+        // Copies first: the unique key (label, entity) needs the label free before the kept job takes it
+        if (!empty($jobs)) {
+            $sql = 'DELETE FROM ' . MAIN_DB_PREFIX . 'cronjob WHERE rowid IN (' . implode(', ', array_keys($jobs)) . ')';
+            if (!$db->query($sql)) {
+                $module->error = $db->lasterror();
+                $db->rollback();
+                return -1;
+            }
+            $changes += count($jobs);
+        }
+        if ($keptLabel !== $label) {
+            $sql = 'UPDATE ' . MAIN_DB_PREFIX . "cronjob SET label = '" . $db->escape($label) . "' WHERE rowid = " . $keptId;
+            if (!$db->query($sql)) {
+                $module->error = $db->lasterror();
+                $db->rollback();
+                return -1;
+            }
+            $changes++;
+        }
+    }
+    $db->commit();
+
+    if ($changes > 0) {
+        dol_syslog(__FUNCTION__ . ' ' . $moduleName . ': ' . $changes . ' scheduled jobs renamed or deleted', LOG_NOTICE);
+    }
+
+    return $changes;
+}
