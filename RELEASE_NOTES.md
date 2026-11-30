@@ -34,6 +34,7 @@ Description : sur la fiche ticket, le statut se change d'un clic sur son badge e
 
 * Une fiche affichée sans les menus (par exemple l'onglet Médias d'un contrôle DigiQuali ouvert dans une fenêtre intégrée) ne s'arrête plus sur une erreur fatale.
 * Si Saturne est absent, les modules qui en dépendent affichent un message clair au lieu d'une erreur.
+* Glisser par mégarde le picto d'un module (dans les libellés d'onglets et de champs) n'ouvre plus la zone de dépôt de fichiers de la fiche, sous Chrome.
 
 ## Autres modules
 
@@ -45,6 +46,7 @@ Description : sur la fiche ticket, le statut se change d'un clic sur son badge e
 
 ## Comparaison des versions [23.10.1](https://github.com/Evarisk/Saturne/compare/23.10.1...23.11.0) et 23.11.0
 
+* [#2004] [Picto] fix: les pictos des modules ne se glissent plus [`0ae84ffd`](https://github.com/Evarisk/Saturne/commit/0ae84ffd)
 * [#2002] [Documents] fix: translated message once a template file is deleted [`8449736a`](https://github.com/Evarisk/Saturne/commit/8449736a)
 * [#2002] [Documents] fix: confirmation before deleting an ODT template file [`73d4e75b`](https://github.com/Evarisk/Saturne/commit/73d4e75b)
 * [#1689] [Medias] fix: un PNG envoyé par le bloc média garde son fond transparent [`1c479300`](https://github.com/Evarisk/Saturne/commit/1c479300)
