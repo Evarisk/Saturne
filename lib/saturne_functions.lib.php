@@ -55,7 +55,18 @@ require_once __DIR__ . '/dolibarr.lib.php';
  */
 function saturne_header(int $load_media_gallery = 0, string $head = '', string $title = '', string $help_url = '', string $target = '', int $disablejs = 0, int $disablehead = 0, array $arrayofjs = [], array $arrayofcss = [], string $morequerystring = '', string $morecssonbody = '', string $replacemainareaby = '', int $disablenofollow = 0, int $disablenoindex = 0)
 {
-    global $moduleNameLowerCase;
+    global $mediaGalleryAjax, $moduleNameLowerCase, $subaction, $user;
+
+    // The media library belongs to the logged in users of the module: a public page keeps what the
+    // flag also loads (the signature pad), never the library nor its actions
+    $loadLibrary = $load_media_gallery && !defined('NOLOGIN') && is_object($user) && !empty($user->id);
+
+    // A call of the library list wants one piece of the page: it is answered before the page is drawn
+    if ($loadLibrary && in_array($subaction, ['pendingMedias', 'listMediaTargets', 'assignMedias', 'setMediaDescription', 'describeMediaAI', 'unlinkMediaFromRecord', 'syncMediaLibrary'], true)) {
+        $mediaGalleryAjax = true;
+        include __DIR__ . '/../core/tpl/medias/medias_gallery_modal.tpl.php';
+        exit;
+    }
 
     // Modern back office theme (css/scss/theme): logged-in pages only, the public pages and the PWAs
     // keep their own design
@@ -102,7 +113,7 @@ function saturne_header(int $load_media_gallery = 0, string $head = '', string $
         </script>
     <?php
 
-    if ($load_media_gallery) {
+    if ($loadLibrary) {
         //Media gallery
         include __DIR__ . '/../core/tpl/medias/medias_gallery_modal.tpl.php';
     }
@@ -442,7 +453,13 @@ function saturne_get_fiche_head(CommonObject $object, string $tabactive = '', st
  */
 function saturne_banner_tab(object $object, string $paramId = 'ref', string $moreHtml = '', int $showNav = 1, string $fieldId = 'ref', string $fieldRef = 'ref', string $moreHtmlRef = '', bool $handlePhoto = false, array $moreParams = []): void
 {
-    global $db, $langs, $hookmanager, $moduleName, $moduleNameLowerCase, $user;
+    global $db, $form, $langs, $hookmanager, $moduleName, $moduleNameLowerCase, $user;
+
+    // dol_banner_tab() and showrefnav() use the global $form: a page that did not create it (e.g. the medias tab) would end on a fatal error
+    if (!is_object($form)) {
+        require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
+        $form = new Form($db);
+    }
 
     if (isModEnabled('project')) {
         require_once DOL_DOCUMENT_ROOT . '/projet/class/project.class.php';
@@ -570,7 +587,7 @@ function saturne_banner_tab(object $object, string $paramId = 'ref', string $mor
         $moreParamsBannerTab = (empty($moreParamsBannerTab) ? '&module_name=' . $moduleName . '&object_type=' . $object->element : $moreParamsBannerTab);
         dol_banner_tab($object, $paramId, $moreParamsMoreHtml, $showNav, $fieldId, $fieldRef, $saturneMoreHtmlRef, $moreParamsBannerTab);
     } else {
-        global $conf, $form;
+        global $conf;
 
         // Expose the object subtype (if any) so modules can style the ref/label (e.g. as a badge).
         $bannerTypeClass = (property_exists($object, 'element_type') && dol_strlen($object->element_type)) ? ' banner-element-' . dol_string_nospecial($object->element_type) : '';

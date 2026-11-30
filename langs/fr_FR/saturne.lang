@@ -301,7 +301,7 @@ ExportData = Exporter mes données
 # Data - Donnée
 SocietyAttendants   = Tiers des participants externe
 Back                = Retour
-DeleteFiles         = Êtes vous sur de vouloir supprimer les <span class="filesLinked"></span> media(s) sélectionné(s) ?
+DeleteFiles         = Êtes-vous sûr de vouloir supprimer le(s) <span class="filesLinked"></span> média(s) sélectionné(s) ?
 RecordingInProgress  = Enregistrement en cours...
 ExportGraphCSV       = Exporter le graphique en CSV
 FavoriteSaved        = Favori enregistré
@@ -496,3 +496,15 @@ InlineEditSaved         = Enregistré
 InlineEditInvalidFormat = Format invalide
 InlineEditMaxPercent    = Maximum 100%%
 InlineEditOpenCalendar  = Ouvrir le calendrier
+
+# Ticket card shortcuts - Raccourcis de la fiche ticket
+TicketStatusChange                     = Changer l'état
+TicketStatusChanged                    = État du ticket : %s
+TicketQuickEvent                       = Ajouter un événement
+TicketQuickEventTypeEmail              = Email
+TicketQuickEventTypeCall               = Appel
+TicketQuickEventTypeMeeting            = Rendez-vous
+TicketQuickEventTypeOther              = Autre
+TicketQuickEventLabelPlaceholder       = Ex. : Réponse envoyée depuis Gmail
+TicketQuickEventDescriptionPlaceholder = Ex. : la copie du mail envoyé, le compte rendu de l'appel
+TicketQuickEventCreated                = Événement ajouté au ticket
