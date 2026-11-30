@@ -49,7 +49,7 @@ class InterfaceSaturneTriggers extends DolibarrTriggers
         $this->name        = preg_replace('/^Interface/i', '', get_class($this));
         $this->family      = 'demo';
         $this->description = 'Saturne triggers.';
-        $this->version     = '23.10.1';
+        $this->version     = '23.11.0';
         $this->picto       = 'saturne_color@saturne';
     }
 
@@ -177,6 +177,10 @@ class InterfaceSaturneTriggers extends DolibarrTriggers
             // SIGNATURE
             // MEDIA
             case 'SATURNE_MEDIA_LINK':
+                // The library of a module gives medias to records of its own and to ones it keeps the
+                // medias of (a Dolibarr ticket for Digirisk): the event goes to the agenda of the record,
+                // under the module that owns it, or none for a record of Dolibarr itself
+                $actioncomm->elementtype = !empty($object->module) ? $object->element . '@' . $object->module : $object->element;
                 $langs->loadLangs(['medias@saturne']);
                 $actioncomm->label = $langs->transnoentities('MediaLinkedTrigger', implode(', ', $object->context['medias'] ?? []));
                 $actioncomm->create($user);

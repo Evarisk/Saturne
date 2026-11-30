@@ -293,7 +293,7 @@ ExportData = Export my data
 # Data
 SocietyAttendants   = Third party external attendants
 Back                = Back
-DeleteFiles         = Are you sure that you want to delete <span class="filesLinked"></span> selected files ?
+DeleteFiles         = Are you sure you want to delete the <span class="filesLinked"></span> selected media(s)?
 RecordingInProgress = Recording in progress...
 ExportGraphCSV       = Export the graph in CSV format
 FavoriteSaved        = Favorite saved
@@ -488,3 +488,15 @@ InlineEditSaved         = Saved
 InlineEditInvalidFormat = Invalid format
 InlineEditMaxPercent    = Maximum 100%%
 InlineEditOpenCalendar  = Open the calendar
+
+# Ticket card shortcuts
+TicketStatusChange                     = Change status
+TicketStatusChanged                    = Ticket status: %s
+TicketQuickEvent                       = Add an event
+TicketQuickEventTypeEmail              = Email
+TicketQuickEventTypeCall               = Call
+TicketQuickEventTypeMeeting            = Meeting
+TicketQuickEventTypeOther              = Other
+TicketQuickEventLabelPlaceholder       = E.g. Answer sent from Gmail
+TicketQuickEventDescriptionPlaceholder = E.g. a copy of the email sent, the minutes of the call
+TicketQuickEventCreated                = Event added to the ticket
