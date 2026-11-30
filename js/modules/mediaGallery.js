@@ -1,4 +1,3 @@
-/* jshint ignore:start */
 /* Copyright (C) 2022-2024 EVARISK <technique@evarisk.com>
  *
  * This program is free software: you can redistribute it and/or modify
@@ -81,7 +80,7 @@ window.saturne.mediaGallery.event = function() {
   };
   $(document).on(dropEvents, '#media_gallery.modal-active');
   $(document).on(dropEvents);
-}
+};
 
 /**
  * Number of elements the dragged files are over
@@ -305,11 +304,11 @@ window.saturne.mediaGallery.selectPhoto = function( event ) {
         return;
     }
     let photoID = $(this).attr('value');
-	let parent = $(this).closest('.modal-content')
+	let parent = $(this).closest('.modal-content');
 
 	if ($(this).hasClass('clicked-photo')) {
-		$(this).attr('style', 'none !important')
-		$(this).removeClass('clicked-photo')
+		$(this).attr('style', 'none !important');
+		$(this).removeClass('clicked-photo');
 		if ($('.clicked-photo').length === 0) {
       $(this).closest('.modal-container').find('.save-photo').addClass('button-disable');
       $(this).closest('.modal-container').find('.delete-photo').addClass('button-disable');
@@ -423,32 +422,32 @@ window.saturne.mediaGallery.replacePhoto = function( blob, filename ) {
  */
 window.saturne.mediaGallery.savePhoto = function( event ) {
 
-	let mediaGallery      = $('#media_gallery')
-	let mediaGalleryModal = $(this).closest('.modal-container')
-	let filesLinked       = mediaGalleryModal.find('.clicked-photo')
+	let mediaGallery      = $('#media_gallery');
+	let mediaGalleryModal = $(this).closest('.modal-container');
+	let filesLinked       = mediaGalleryModal.find('.clicked-photo');
 
 	// Opened from a media block: the medias are linked to its folder, the block refreshes itself
-	let fromBlock = mediaGallery.attr('data-from-block')
+	let fromBlock = mediaGallery.attr('data-from-block');
 	if (fromBlock) {
-		let blockFilenames = []
+		let blockFilenames = [];
 		filesLinked.each(function() {
-			blockFilenames.push($(this).find('.filename').val())
-		})
+			blockFilenames.push($(this).find('.filename').val());
+		});
 		if (!blockFilenames.length) {
-			return
+			return;
 		}
-		window.saturne.mediaBlock.linkLibraryMedias(blockFilenames, $('#' + fromBlock))
-		mediaGallery.removeClass('modal-active')
-		filesLinked.removeClass('clicked-photo').attr('style', '')
-		mediaGalleryModal.find('.save-photo, .delete-photo').addClass('button-disable')
-		return
+		window.saturne.mediaBlock.linkLibraryMedias(blockFilenames, $('#' + fromBlock));
+		mediaGallery.removeClass('modal-active');
+		filesLinked.removeClass('clicked-photo').attr('style', '');
+		mediaGalleryModal.find('.save-photo, .delete-photo').addClass('button-disable');
+		return;
 	}
 
-	let filenames = []
+	let filenames = [];
 	filesLinked.each(function(  ) {
-		filenames.push($( this ).find('.filename').val())
+		filenames.push($( this ).find('.filename').val());
 	});
-	window.saturne.mediaGallery.linkMediasToRecord(filenames, $(this))
+	window.saturne.mediaGallery.linkMediasToRecord(filenames, $(this));
 };
 
 /**
@@ -462,28 +461,28 @@ window.saturne.mediaGallery.savePhoto = function( event ) {
  * @return {void}
  */
 window.saturne.mediaGallery.linkMediasToRecord = function( filenames, button ) {
-	let mediaGallery = $('#media_gallery')
+	let mediaGallery = $('#media_gallery');
 	let token        = window.saturne.toolbox.getToken();
 
 	let objectId         = mediaGallery.attr('data-from-id');
-	let objectType       = mediaGallery.attr('data-from-type')
-	let objectSubtype    = mediaGallery.attr('data-from-subtype')
-  let objectSubdir     = mediaGallery.attr('data-from-subdir')
-  let objectPhotoClass = mediaGallery.attr('data-photo-class')
+	let objectType       = mediaGallery.attr('data-from-type');
+	let objectSubtype    = mediaGallery.attr('data-from-subtype');
+  let objectSubdir     = mediaGallery.attr('data-from-subdir');
+  let objectPhotoClass = mediaGallery.attr('data-photo-class');
 
-	let filenamesList = ''
+	let filenamesList = '';
 	filenames.forEach(function( filename ) {
-		filenamesList += filename + 'vVv'
+		filenamesList += filename + 'vVv';
 	});
 	window.saturne.loader.display(button);
-  if (typeof objectPhotoClass != 'undefined' && objectPhotoClass.length > 0) {
+  if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
     if ($('.linked-medias.'+objectPhotoClass).length > 0) {
       window.saturne.loader.display($('.linked-medias.'+objectPhotoClass));
     }
   } else {
     window.saturne.loader.display($('.linked-medias.'+objectSubtype));
   }
-	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL)
+	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
 
 	$.ajax({
 		url: document.URL + querySeparator + "subaction=addFiles&token=" + token,
@@ -498,29 +497,29 @@ window.saturne.mediaGallery.linkMediasToRecord = function( filenames, button ) {
 		processData: false,
 		contentType: 'application/json',
 		success: function ( resp ) {
-			$('.wpeo-loader').removeClass('wpeo-loader')
-			mediaGallery.removeClass('modal-active')
-      if (typeof objectPhotoClass != 'undefined' && objectPhotoClass.length > 0) {
-        $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first())
-        $('.linked-medias.'+objectPhotoClass).replaceWith($(resp).find('.linked-medias.'+objectPhotoClass))
+			$('.wpeo-loader').removeClass('wpeo-loader');
+			mediaGallery.removeClass('modal-active');
+      if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
+        $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first());
+        $('.linked-medias.'+objectPhotoClass).replaceWith($(resp).find('.linked-medias.'+objectPhotoClass));
         // The photo opening the gallery shows the favorite as well (a Digirisk tree, a list): it holds
         // the class itself, without the photo one, so the line above leaves it as it was
-        let photoContainer = $(resp).find('.photo-container.'+objectPhotoClass).first()
+        let photoContainer = $(resp).find('.photo-container.'+objectPhotoClass).first();
         if (photoContainer.length > 0) {
-          $('.photo-container.'+objectPhotoClass).replaceWith(photoContainer)
+          $('.photo-container.'+objectPhotoClass).replaceWith(photoContainer);
         }
       } else {
 
-        $('.linked-medias.'+objectSubtype).html($(resp).find('.linked-medias.'+objectSubtype).children())
+        $('.linked-medias.'+objectSubtype).html($(resp).find('.linked-medias.'+objectSubtype).children());
       }
       if ($('.floatleft.inline-block.valignmiddle.divphotoref').length > 0) {
-        $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'))
+        $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'));
       }
       if ($('.question__list-medias').length > 0) {
         $('.question__list-medias').replaceWith($(resp).find('.question__list-medias'));
       }
 			//refresh media gallery & unselect selected medias
-			mediaGallery.html($(resp).find('#media_gallery').children())
+			mediaGallery.html($(resp).find('#media_gallery').children());
       window.saturne.modal.loadLazyImages();
 		},
 	});
@@ -544,7 +543,7 @@ window.saturne.mediaGallery.deletePhoto = function() {
     return;
   }
   filesLinked.each(function() {
-    fileNames += $(this).find('.filename').val() + 'vVv'
+    fileNames += $(this).find('.filename').val() + 'vVv';
   });
 
   // The same question box as unlinking a media in the list: each question owns its answer, so a
@@ -628,8 +627,8 @@ window.saturne.mediaGallery.confirm = function(options) {
  */
 
 window.saturne.mediaGallery.closeConfirmation = function(filesLinked, mediaGalleryModal) {
-  $('.wpeo-loader').removeClass('wpeo-loader')
-  $('.card__confirmation').attr('style', 'display:none;')
+  $('.wpeo-loader').removeClass('wpeo-loader');
+  $('.card__confirmation').attr('style', 'display:none;');
   if (filesLinked.length > 0) {
     filesLinked.each(function() {
       filesLinked.removeClass('clicked-photo');
@@ -637,7 +636,7 @@ window.saturne.mediaGallery.closeConfirmation = function(filesLinked, mediaGalle
   }
   mediaGalleryModal.find('.save-photo').addClass('button-disable');
   mediaGalleryModal.find('.delete-photo').addClass('button-disable');
-}
+};
 
 /**
  * Action to execute delete files request
@@ -670,7 +669,7 @@ window.saturne.mediaGallery.deleteFilesRequest = function(fileNames) {
       $('.wpeo-loader').removeClass('wpeo-loader');
     }
   });
-}
+};
 
 /**
  * List the library again on the media page, which shows it outside the gallery
@@ -705,7 +704,11 @@ window.saturne.mediaGallery.handleSearch = function( event ) {
   let photos      = $('.center.clickable-photo');
 
   photos.each(function() {
-    $(this).text().trim().toLowerCase().indexOf(searchQuery) !== -1 ? $(this).show() : $(this).hide();
+    if ($(this).text().trim().toLowerCase().indexOf(searchQuery) !== -1) {
+      $(this).show();
+    } else {
+      $(this).hide();
+    }
   });
 };
 
@@ -719,24 +722,24 @@ window.saturne.mediaGallery.handleSearch = function( event ) {
  */
 window.saturne.mediaGallery.sendPhoto = function( event ) {
 
-	event.preventDefault()
+	event.preventDefault();
 
-	let mediaGallery  = $('#media_gallery')
-	let files         = $(this).prop("files")
+	let mediaGallery  = $('#media_gallery');
+	let files         = $(this).prop("files");
 
-	let totalCount = files.length
-	let requestCompleted = 0
-	let progress   = 0
+	let totalCount = files.length;
+	let requestCompleted = 0;
+	let progress   = 0;
 
-	let objectId         = mediaGallery.attr('data-from-id')
-	let objectType       = mediaGallery.attr('data-from-type')
-	let objectSubtype    = mediaGallery.attr('data-from-subtype')
-	let objectSubdir     = mediaGallery.attr('data-from-subdir')
+	let objectId         = mediaGallery.attr('data-from-id');
+	let objectType       = mediaGallery.attr('data-from-type');
+	let objectSubtype    = mediaGallery.attr('data-from-subtype');
+	let objectSubdir     = mediaGallery.attr('data-from-subdir');
 
 	let token = window.saturne.toolbox.getToken();
 
-	$('#progressBar').width(0)
-	$('#progressBarContainer').attr('style', 'display:block')
+	$('#progressBar').width(0);
+	$('#progressBarContainer').attr('style', 'display:block');
 
 	window.saturne.loader.display($('#progressBarContainer'));
 
@@ -754,27 +757,27 @@ window.saturne.mediaGallery.sendPhoto = function( event ) {
 			processData: false,
 			contentType: false,
 			success: function (resp) {
-				requestCompleted++
-				progress += (1 / totalCount) * 100
+				requestCompleted++;
+				progress += (1 / totalCount) * 100;
 				$('#progressBar').animate({
 					width: progress + '%'
 				}, 1);
 				if ($(resp).find('.error-medias').length) {
-					let errorMessage = $(resp).find('.error-medias').val()
-					let decodedErrorMessage = JSON.parse(errorMessage)
-					textToShow += decodedErrorMessage.message + '<br>'
+					let errorMessage = $(resp).find('.error-medias').val();
+					let decodedErrorMessage = JSON.parse(errorMessage);
+					textToShow += decodedErrorMessage.message + '<br>';
 				}
 
 				if (requestCompleted === totalCount) {
 					$('.wpeo-loader').removeClass('wpeo-loader');
-					$('#progressBarContainer').fadeOut(800)
+					$('#progressBarContainer').fadeOut(800);
 					$('#progressBarContainer').find('.loader-spin').remove();
 					window.saturne.loader.display(mediaGallery.find('.ecm-photo-list-content'));
 					setTimeout(() => {
 						let newChildren = $(resp).find('#media_gallery').children();
 						if (newChildren.length) {
 							mediaGallery.html(newChildren).promise().done( () => {
-								if (totalCount == 1) {
+								if (totalCount === 1) {
 									$('#media_gallery').find('.save-photo').removeClass('button-disable');
 									$('#media_gallery').find('.delete-photo').removeClass('button-disable');
 									$('#media_gallery').find('.clickable-photo0').addClass('clicked-photo');
@@ -826,7 +829,7 @@ window.saturne.mediaGallery.sendPhoto = function( event ) {
 				}
 			}
 		});
-	})
+	});
 };
 
 /**
@@ -856,35 +859,35 @@ window.saturne.mediaGallery.previewPhoto = function( event ) {
  */
 window.saturne.mediaGallery.unlinkFile = function( event ) {
 
-	event.preventDefault()
+	event.preventDefault();
 
 	let token = window.saturne.toolbox.getToken();
 
 
-  let modal = $(this).closest('.modal-active')
-  let inModal = $(this).closest('.modal-active').length > 0
+  let modal = $(this).closest('.modal-active');
+  let inModal = $(this).closest('.modal-active').length > 0;
 
   let mediaInfos = null;
   if (inModal) {
-    mediaInfos = modal.find('.modal-options')
+    mediaInfos = modal.find('.modal-options');
   } else {
-    mediaInfos = $(this).closest('.linked-medias').find('.modal-options')
+    mediaInfos = $(this).closest('.linked-medias').find('.modal-options');
   }
 
-  let objectSubtype    = mediaInfos.attr('data-from-subtype')
-	let objectType       = mediaInfos.attr('data-from-type')
-	let objectSubdir     = mediaInfos.attr('data-from-subdir')
-  let objectId         = mediaInfos.attr('data-from-id')
-  let objectPhotoClass = mediaInfos.attr('data-photo-class')
+  let objectSubtype    = mediaInfos.attr('data-from-subtype');
+	let objectType       = mediaInfos.attr('data-from-type');
+	let objectSubdir     = mediaInfos.attr('data-from-subdir');
+  let objectId         = mediaInfos.attr('data-from-id');
+  let objectPhotoClass = mediaInfos.attr('data-photo-class');
 
-	let mediaContainer   = $(this).closest('.media-container')
-	let filepath         = mediaContainer.find('.file-path').val()
-	let filename         = mediaContainer.find('.file-name').val()
-  let previousFavorite = $(this).closest('.linked-medias').find('.media-gallery-favorite.favorite').closest('.media-container').find('.file-name').val()
+	let mediaContainer   = $(this).closest('.media-container');
+	let filepath         = mediaContainer.find('.file-path').val();
+	let filename         = mediaContainer.find('.file-name').val();
+  let previousFavorite = $(this).closest('.linked-medias').find('.media-gallery-favorite.favorite').closest('.media-container').find('.file-name').val();
 
 	window.saturne.loader.display(mediaContainer);
 
-	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL)
+	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
 
   $('.card__confirmation').css('display', 'flex');
   $(document).on('click', '.confirmation-close', function() {
@@ -915,27 +918,27 @@ window.saturne.mediaGallery.unlinkFile = function( event ) {
       success: function ( resp ) {
         $('.card__confirmation').css('display', 'none');
         $('#media_gallery .modal-container').replaceWith($(resp).find('#media_gallery .modal-container'));
-        if (previousFavorite == filename) {
-          if (typeof objectPhotoClass != 'undefined' && objectPhotoClass.length > 0) {
-            $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first())
+        if (previousFavorite === filename) {
+          if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
+            $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first());
           }
           if ($('.floatleft.inline-block.valignmiddle.divphotoref').length > 0) {
-            $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'))
+            $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'));
           }
         }
-        if (typeof objectPhotoClass != 'undefined' && objectPhotoClass.length > 0) {
-          $('.linked-medias.' + objectPhotoClass).replaceWith($(resp).find('.linked-medias.' + objectPhotoClass))
+        if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
+          $('.linked-medias.' + objectPhotoClass).replaceWith($(resp).find('.linked-medias.' + objectPhotoClass));
         } else if ($('.floatleft.inline-block.valignmiddle.divphotoref').length > 0) {
-          $('.linked-medias.'+objectSubtype).html($(resp).find('.linked-medias.'+objectSubtype).children())
+          $('.linked-medias.'+objectSubtype).html($(resp).find('.linked-medias.'+objectSubtype).children());
         } else if ($('.linked-medias.' + objectSubtype + ' .linked-medias-list').length > 0) {
-          var $linkedMediasList = $('.linked-medias.' + objectSubtype + ' .linked-medias-list');
+          let $linkedMediasList = $('.linked-medias.' + objectSubtype + ' .linked-medias-list');
           $linkedMediasList.fadeOut(300, function() {
             var $newContent = $(resp).find('.linked-medias.' + objectSubtype + ' .linked-medias-list');
             $(this).replaceWith($newContent.hide());
             $newContent.fadeIn(300);
           });
         } else {
-          var $linkedMediasList = $('.linked-medias.linked-medias-list.' + objectSubtype);
+          let $linkedMediasList = $('.linked-medias.linked-medias-list.' + objectSubtype);
           $linkedMediasList.fadeOut(300, function() {
             var $newContent = $(resp).find('.linked-medias.linked-medias-list.' + objectSubtype);
             $(this).replaceWith($newContent.hide());
@@ -943,7 +946,7 @@ window.saturne.mediaGallery.unlinkFile = function( event ) {
           });
         }
 
-        $('.wpeo-loader').removeClass('wpeo-loader')
+        $('.wpeo-loader').removeClass('wpeo-loader');
         window.saturne.modal.loadLazyImages();
       }
     });
@@ -959,45 +962,45 @@ window.saturne.mediaGallery.unlinkFile = function( event ) {
  * @return {void}
  */
 window.saturne.mediaGallery.addToFavorite = function( event ) {
-	event.preventDefault()
-	let filename = $(this).closest('.media-gallery-favorite').find('.filename').attr('value')
+	event.preventDefault();
+	let filename = $(this).closest('.media-gallery-favorite').find('.filename').attr('value');
 
 	let token = window.saturne.toolbox.getToken();
 
-  let modal = $(this).closest('.modal-active')
-  let inModal = $(this).closest('.modal-active').length > 0
+  let modal = $(this).closest('.modal-active');
+  let inModal = $(this).closest('.modal-active').length > 0;
 
 	//change star button style
-	let previousFavorite = $(this).closest('.linked-medias').find('.fas.fa-star')
-	let newFavorite      = $(this).find('.far.fa-star')
+	let previousFavorite = $(this).closest('.linked-medias').find('.fas.fa-star');
+	let newFavorite      = $(this).find('.far.fa-star');
 
   let mediaInfos = null;
   if (inModal) {
-    mediaInfos = modal.find('.modal-options')
+    mediaInfos = modal.find('.modal-options');
   } else {
-    mediaInfos = $(this).closest('.linked-medias').find('.modal-options')
+    mediaInfos = $(this).closest('.linked-medias').find('.modal-options');
   }
 
-	let objectSubtype    = mediaInfos.attr('data-from-subtype')
-	let objectType       = mediaInfos.attr('data-from-type')
-	let objectSubdir     = mediaInfos.attr('data-from-subdir')
-  let objectId         = mediaInfos.attr('data-from-id')
-  let objectPhotoClass = mediaInfos.attr('data-photo-class')
+	let objectSubtype    = mediaInfos.attr('data-from-subtype');
+	let objectType       = mediaInfos.attr('data-from-type');
+	let objectSubdir     = mediaInfos.attr('data-from-subdir');
+  let objectId         = mediaInfos.attr('data-from-id');
+  let objectPhotoClass = mediaInfos.attr('data-photo-class');
 
-	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL)
+	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
 
-	previousFavorite.removeClass('fas')
-	previousFavorite.addClass('far')
-	previousFavorite.closest('.media-gallery-favorite').removeClass('favorite')
-	newFavorite.addClass('fas')
-	newFavorite.removeClass('far')
-	newFavorite.closest('.media-gallery-favorite').addClass('favorite')
+	previousFavorite.removeClass('fas');
+	previousFavorite.addClass('far');
+	previousFavorite.closest('.media-gallery-favorite').removeClass('favorite');
+	newFavorite.addClass('fas');
+	newFavorite.removeClass('far');
+	newFavorite.closest('.media-gallery-favorite').addClass('favorite');
 
 	if (filename.length > 0) {
-		$(this).closest('.linked-medias').find('.favorite-photo').val(filename)
+		$(this).closest('.linked-medias').find('.favorite-photo').val(filename);
 	}
 
-  if (typeof objectPhotoClass != 'undefined' && objectPhotoClass.length > 0) {
+  if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
     window.saturne.loader.display($('.photo.'+objectPhotoClass));
   }
 
@@ -1014,13 +1017,13 @@ window.saturne.mediaGallery.addToFavorite = function( event ) {
 		processData: false,
     contentType: 'application/json',
 		success: function ( resp ) {
-      if (previousFavorite != filename) {
-        if (typeof objectPhotoClass != 'undefined' && objectPhotoClass.length > 0) {
-          $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first())
+      if (previousFavorite !== filename) {
+        if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
+          $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first());
         }
       }
       if ($('.floatleft.inline-block.valignmiddle.divphotoref').length > 0) {
-        $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'))
+        $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'));
       }
       window.saturne.modal.loadLazyImages();
 		}
@@ -1038,33 +1041,33 @@ window.saturne.mediaGallery.addToFavorite = function( event ) {
 window.saturne.mediaGallery.fastUpload = function( typeFrom ) {
 	let files         = $(this).prop("files");
 	let token         = window.saturne.toolbox.getToken();
-	let mediaGallery  = $('#media_gallery')
+	let mediaGallery  = $('#media_gallery');
 
 	let formdata = new FormData();
 
-	let objectId         = $(this).closest('.linked-medias').find('.modal-options').attr('data-from-id')
-	let objectType       = $(this).closest('.linked-medias').find('.modal-options').attr('data-from-type')
-	let objectSubtype    = $(this).closest('.linked-medias').find('.modal-options').attr('data-from-subtype')
-	let objectSubdir     = $(this).closest('.linked-medias').find('.modal-options').attr('data-from-subdir')
-  let objectPhotoClass = $(this).closest('.linked-medias').find('.modal-options').attr('data-photo-class')
+	let objectId         = $(this).closest('.linked-medias').find('.modal-options').attr('data-from-id');
+	let objectType       = $(this).closest('.linked-medias').find('.modal-options').attr('data-from-type');
+	let objectSubtype    = $(this).closest('.linked-medias').find('.modal-options').attr('data-from-subtype');
+	let objectSubdir     = $(this).closest('.linked-medias').find('.modal-options').attr('data-from-subdir');
+  let objectPhotoClass = $(this).closest('.linked-medias').find('.modal-options').attr('data-photo-class');
 
-  if (typeof objectPhotoClass != 'undefined' && objectPhotoClass.length > 0) {
+  if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
     window.saturne.loader.display($('.linked-medias.'+objectPhotoClass));
   } else {
     window.saturne.loader.display($('.linked-medias.'+objectSubtype));
   }
 
-	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL)
+	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
 
-	let filenames = ''
+	let filenames = '';
 
-	let totalCount = files.length
-	let requestCompleted = 0
+	let totalCount = files.length;
+	let requestCompleted = 0;
 
 	$.each(files, function(index, file) {
 
 		formdata.append("userfile[]", file);
-		filenames += file.name + 'vVv'
+		filenames += file.name + 'vVv';
 
 		$.ajax({
 			url: document.URL + querySeparator + "subaction=uploadPhoto&token=" + token,
@@ -1073,8 +1076,8 @@ window.saturne.mediaGallery.fastUpload = function( typeFrom ) {
 			processData: false,
 			contentType: false,
 			complete: function () {
-				requestCompleted++
-				if (requestCompleted == totalCount) {
+				requestCompleted++;
+				if (requestCompleted === totalCount) {
 					$.ajax({
 						url: document.URL + querySeparator + "subaction=addFiles&token=" + token,
 						type: "POST",
@@ -1088,20 +1091,20 @@ window.saturne.mediaGallery.fastUpload = function( typeFrom ) {
 						processData: false,
 						contentType: 'application/json',
 						success: function ( resp ) {
-              $('.wpeo-loader').removeClass('wpeo-loader')
-              mediaGallery.removeClass('modal-active')
+              $('.wpeo-loader').removeClass('wpeo-loader');
+              mediaGallery.removeClass('modal-active');
               if ($('.floatleft.inline-block.valignmiddle.divphotoref').length > 0) {
-                $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'))
+                $('.floatleft.inline-block.valignmiddle.divphotoref').replaceWith($(resp).find('.floatleft.inline-block.valignmiddle.divphotoref'));
               }
-              if (typeof objectPhotoClass != 'undefined' && objectPhotoClass.length > 0) {
-                $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first())
-                $('.linked-medias.'+objectPhotoClass).replaceWith($(resp).find('.linked-medias.'+objectPhotoClass))
+              if (typeof objectPhotoClass !== 'undefined' && objectPhotoClass.length > 0) {
+                $('.photo.'+objectPhotoClass).replaceWith($(resp).find('.photo.'+objectPhotoClass).first());
+                $('.linked-medias.'+objectPhotoClass).replaceWith($(resp).find('.linked-medias.'+objectPhotoClass));
               } else {
-                $('.linked-medias.'+objectSubtype).replaceWith($(resp).find('.linked-medias.'+objectSubtype))
+                $('.linked-medias.'+objectSubtype).replaceWith($(resp).find('.linked-medias.'+objectSubtype));
               }
 
               //refresh media gallery & unselect selected medias
-              mediaGallery.html($(resp).find('#media_gallery').children())
+              mediaGallery.html($(resp).find('#media_gallery').children());
               window.saturne.modal.loadLazyImages();
 						},
 					});
@@ -1110,7 +1113,7 @@ window.saturne.mediaGallery.fastUpload = function( typeFrom ) {
 		});
 
 		formdata = new FormData();
-	})
+	});
 };
 
 /**
@@ -1125,19 +1128,19 @@ window.saturne.mediaGallery.selectPage = function( event ) {
 
 	let token = window.saturne.toolbox.getToken();
 
-	let pagesCounter       = $(this).closest('.wpeo-pagination').find('#pagesCounter').val()
-	let containerToRefresh = $(this).closest('.wpeo-pagination').find('#containerToRefresh').val()
+	let pagesCounter       = $(this).closest('.wpeo-pagination').find('#pagesCounter').val();
+	let containerToRefresh = $(this).closest('.wpeo-pagination').find('#containerToRefresh').val();
 
 	let offset = $(this).attr('value');
 
 	let mediaGallery = $('#' + containerToRefresh);
 
-	let objectId         = mediaGallery.find('.modal-options').attr('data-from-id')
-	let objectType       = mediaGallery.find('.modal-options').attr('data-from-type')
-	let objectSubtype    = mediaGallery.find('.modal-options').attr('data-from-subtype')
-	let objectSubdir     = mediaGallery.find('.modal-options').attr('data-from-subdir')
+	let objectId         = mediaGallery.find('.modal-options').attr('data-from-id');
+	let objectType       = mediaGallery.find('.modal-options').attr('data-from-type');
+	let objectSubtype    = mediaGallery.find('.modal-options').attr('data-from-subtype');
+	let objectSubdir     = mediaGallery.find('.modal-options').attr('data-from-subdir');
 
-	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL)
+	let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
 
 	if (!$(this).hasClass('arrow')) {
 		$(this).closest('.wpeo-pagination').find('.pagination-element').removeClass('pagination-current');
@@ -1156,18 +1159,18 @@ window.saturne.mediaGallery.selectPage = function( event ) {
 		processData: false,
 		contentType: 'application/json',
 		success: function ( resp ) {
-			$('.wpeo-loader').removeClass('wpeo-loader')
+			$('.wpeo-loader').removeClass('wpeo-loader');
 			mediaGallery.html($(resp).find('#' + containerToRefresh).children());
 
-			mediaGallery.find('.modal-options').attr('data-from-id', objectId)
-			mediaGallery.find('.modal-options').attr('data-from-type', objectType)
-			mediaGallery.find('.modal-options').attr('data-from-subtype', objectSubtype)
-			mediaGallery.find('.modal-options').attr('data-from-subdir', objectSubdir)
+			mediaGallery.find('.modal-options').attr('data-from-id', objectId);
+			mediaGallery.find('.modal-options').attr('data-from-type', objectType);
+			mediaGallery.find('.modal-options').attr('data-from-subtype', objectSubtype);
+			mediaGallery.find('.modal-options').attr('data-from-subdir', objectSubdir);
       window.saturne.modal.loadLazyImages();
 		},
 		error: function ( ) {
 		}
-	})
+	});
 };
 
 /**
@@ -1507,7 +1510,7 @@ window.saturne.mediaGallery.readFileAI = function(e) {
         icon.removeClass('fa-circle-notch fa-spin').addClass('fa-check');
 
         // Contact
-        if (response.type == 'contact') {
+        if (response.type === 'contact') {
           $('#reedcrm_firstname').val(response.contact.prenom);
           $('#reedcrm_lastname').val(response.contact.nom);
           $('#projectphone').val(response.contact.telephone.trim());
@@ -1534,5 +1537,3 @@ window.saturne.mediaGallery.readFileAI = function(e) {
     }
   });
 };
-
-/* jshint ignore:end */
