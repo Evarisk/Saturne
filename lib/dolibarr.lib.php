@@ -135,6 +135,11 @@ function saturne_vignette($file, $maxWidth = 160, $maxHeight = 120, $extName = '
     }
 
     $infoImg = getimagesize($filetoread); // Get information like size and real format of image. Warning real format may be png when extension is .jpg
+    if (!is_array($infoImg)) {
+        // Truncated file, or content that is not an image behind an image extension
+        dol_syslog('This file ' . $file . ' can not be read as an image.', LOG_WARNING);
+        return 'ErrorBadImageFormat';
+    }
     $imgWidth = $infoImg[0];    // Width of image
     $imgHeight = $infoImg[1];   // Height of image
 
