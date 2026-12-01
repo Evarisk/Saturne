@@ -387,7 +387,7 @@ function saturne_object_prepare_head(CommonObject $object, $head = [], array $mo
  */
 function saturne_get_objects_metadata(string $type = ''): array
 {
-    global $db, $hookmanager, $langs;
+    global $conf, $db, $hookmanager, $langs, $user;
 
     // To add an object :
 
@@ -420,6 +420,8 @@ function saturne_get_objects_metadata(string $type = ''): array
     //                         'custom/mymodule/...' form keeps working while that folder is named custom/.
     // 'alias_of'           => OPTIONAL : Key of the entry this one duplicates under a legacy name,
     //                         consumers iterating on the whole array must skip it to avoid processing the object twice
+    // 'filter'             => OPTIONAL : SQL condition on the alias "t" of the object table, restricting the objects
+    //                         offered by the selectors of linked objects (customsql of saturne_fetch_all_object_type())
 
     $objectsMetadata = [];
 
@@ -498,6 +500,14 @@ function saturne_get_objects_metadata(string $type = ''): array
             'class_path'     => 'user/class/user.class.php',
             'lib_path'       => 'core/lib/usergroups.lib.php',
         ];
+
+        // In the transverse mode of Multicompany every user sits in the master entity, getEntity('user') lets them all
+        // through : the users of an entity are the members of its groups. Same rule as select_dolusers() of the core,
+        // which shows them all to a superadmin of the master entity
+        $isSuperAdminOfMasterEntity = $conf->entity == 1 && !empty($user->admin) && empty($user->entity);
+        if (isModEnabled('multicompany') && getDolGlobalInt('MULTICOMPANY_TRANSVERSE_MODE') && !$isSuperAdminOfMasterEntity) {
+            $objectsMetadata['user']['filter'] = 't.rowid IN (SELECT ug.fk_user FROM ' . $db->prefix() . 'usergroup_user as ug WHERE ug.entity IN (' . getEntity('usergroup') . '))';
+        }
     }
 
     if (isModEnabled('societe')) {
@@ -1061,6 +1071,7 @@ function saturne_get_objects_metadata(string $type = ''): array
                     'class_path'         => $objectMetadata['class_path'] ?? '',
                     'lib_path'           => $objectMetadata['lib_path'] ?? '',
                     'alias_of'           => $objectMetadata['alias_of'] ?? '',
+                    'filter'             => $objectMetadata['filter'] ?? '',
                     'object'             => $object
                 ];
                 if (!empty($objectMetadata['langfile'])) {
