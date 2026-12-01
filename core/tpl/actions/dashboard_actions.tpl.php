@@ -115,8 +115,19 @@ if ($action == 'generate_csv') {
 
         // Two-dimension graph
         $line = 1;
+        $mode = 0;
 
-        $fp = fopen($upload_dir . '/temp/' . $fileName, 'w');
+        // The temp directory of a module only exists when its descriptor declares it, and a purge of the temporary
+        // files removes it: fopen() then failed and fputcsv() ended on a fatal error (#2023)
+        $tempDir = $upload_dir . '/temp';
+        $fp      = dol_mkdir($tempDir) >= 0 ? fopen($tempDir . '/' . $fileName, 'w') : false;
+        if ($fp === false) {
+            dol_syslog('dashboard_actions.tpl.php generate_csv: cannot write ' . $tempDir . '/' . $fileName, LOG_ERR);
+            $langs->load('errors');
+            http_response_code(500);
+            print strip_tags($langs->transnoentitiesnoconv('ErrorFailToCreateFile', 'temp/' . $fileName));
+            exit;
+        }
 
         // Empty line and title
         fputcsv($fp, []);
