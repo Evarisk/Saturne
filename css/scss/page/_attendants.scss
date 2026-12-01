@@ -1,0 +1,7 @@
+// Attendants page (view/saturne_attendants.php)
+
+// Anchor of each attendants table, which the page comes back to after an action on it (Saturne#991). The top bar of
+// Dolibarr is sticky: without this margin it would cover the title of the table
+.saturne-attendants-anchor {
+  scroll-margin-top: 70px;
+}

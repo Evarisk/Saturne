@@ -1639,3 +1639,18 @@ function saturne_get_mail_failure(CMailFile $mailfile, string $recipient): array
         'detail' => $detail
     ];
 }
+
+/**
+ * Return the id of the attendants table of a role on the attendants page (view/saturne_attendants.php).
+ *
+ * The page comes back to that table after adding, deleting or emailing an attendant, instead of its top where the
+ * change is out of sight (Saturne#991).
+ *
+ * @param  string $role      Role of the attendant
+ * @param  string $tableMode Mode of the page: one table per role when 'advanced', a single one otherwise
+ * @return string            Id of the title of the table, without the leading #
+ */
+function saturne_get_attendants_table_anchor(string $role, string $tableMode): string
+{
+    return 'attendants-' . preg_replace('/[^A-Za-z0-9_-]/', '', $tableMode == 'advanced' ? $role : 'Attendant');
+}

@@ -30,6 +30,8 @@
  * Variable   : $signatoryRole, $signatories, $moduleNameLowerCase, $permissiontoadd
  */
 
+// The page comes back here after an action on this table (Saturne#991)
+print '<div id="' . saturne_get_attendants_table_anchor($signatoryRole, $attendantTableMode) . '" class="saturne-attendants-anchor"></div>';
 print load_fiche_titre($langs->trans($attendantTableMode == 'advanced' ? $signatoryRole : 'Attendants'), '', '');
 
 if (!empty($signatories) || (empty($signatories) && $object->status == $object::STATUS_DRAFT) || ($object->status == $object::STATUS_VALIDATED && getDolGlobalInt('SATURNE_ATTENDANTS_ADD_STATUS_MANAGEMENT'))) {
