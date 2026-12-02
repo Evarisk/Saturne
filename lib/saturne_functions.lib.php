@@ -434,7 +434,147 @@ function saturne_get_fiche_head(CommonObject $object, string $tabactive = '', st
         $conf->dol_optimize_smallscreen = 0;
     }
 
-    print dol_get_fiche_head($head, $tabactive, $title, -1, $picto, 0, '', '', $conf->browser->layout != 'phone' ? 0 : 5, 'saturne');
+    // Tabs put in groups by the module (saturne_head_set_groups()): one tab per group in the bar, the tabs of the
+    // group of the open page under it
+    $groupedHead = saturne_head_group_tabs($head, $tabactive);
+
+    print dol_get_fiche_head($groupedHead['head'], $groupedHead['tabActive'], $title, -1, $picto, 0, '', '', $conf->browser->layout != 'phone' ? 0 : 5, 'saturne');
+    print saturne_get_head_sub_tabs($groupedHead['subTabs'], $tabactive);
+}
+
+/**
+ * Put tabs of a card in groups: saturne_get_fiche_head() then shows one tab per group, and the tabs of the group
+ * of the open page under the bar
+ *
+ * The tabs are found by their key, the third value of a tab, whatever the module that added them: a module can
+ * put in its groups the tabs another module adds to its card. A key that no tab has is skipped, so a tab hidden
+ * by a right or by the type of the element leaves the others of its group in place
+ *
+ * @param  array $head   Tabs of the card
+ * @param  array $groups Groups by key: ['label' => translated label, 'picto' => classes of a Font Awesome icon,
+ *                       'tabs' => keys of its tabs in the order of the group]. The group shows where the first
+ *                       of its tabs was in the bar, and leads to the first of 'tabs' that the user has
+ * @return array         Tabs, the ones of a group marked with it
+ */
+function saturne_head_set_groups(array $head, array $groups): array
+{
+    foreach ($groups as $groupKey => $group) {
+        $positions = array_flip(array_values($group['tabs']));
+        foreach ($head as $index => $tab) {
+            if (isset($tab[2]) && isset($positions[$tab[2]])) {
+                $head[$index]['group'] = [
+                    'key'      => (string) $groupKey,
+                    'label'    => $group['label'],
+                    'picto'    => $group['picto'],
+                    'position' => $positions[$tab[2]],
+                ];
+            }
+        }
+    }
+
+    return $head;
+}
+
+/**
+ * Tabs of the bar of a card with its groups: one tab per group, where the first of its tabs was, which leads to
+ * the first tab of the group. A group left with a single tab shows that tab as it is
+ *
+ * @param  array  $head      Tabs of the card, marked by saturne_head_set_groups()
+ * @param  string $tabActive Key of the tab of the open page
+ * @return array             ['head' => tabs of the bar, 'tabActive' => key of the tab lit in the bar,
+ *                           'subTabs' => tabs of the group of the open page, empty out of a group]
+ */
+function saturne_head_group_tabs(array $head, string $tabActive): array
+{
+    global $conf;
+
+    $result = ['head' => $head, 'tabActive' => $tabActive, 'subTabs' => []];
+
+    // Without any group the tabs are left as they are, numbering included
+    $grouped = array_filter($head, function ($tab) {
+        return is_array($tab) && is_array($tab['group'] ?? null);
+    });
+    if (empty($grouped)) {
+        return $result;
+    }
+
+    ksort($head);
+
+    $bar     = [];
+    $members = [];
+    foreach ($head as $tab) {
+        if (!is_array($tab['group'] ?? null)) {
+            $bar[] = $tab;
+            continue;
+        }
+
+        $groupKey = $tab['group']['key'];
+        if (!isset($members[$groupKey])) {
+            $bar[] = $groupKey;
+        }
+        $members[$groupKey][] = $tab;
+    }
+
+    foreach ($bar as $index => $tab) {
+        if (!is_string($tab)) {
+            continue;
+        }
+
+        $tabs = $members[$tab];
+        if (count($tabs) == 1) {
+            $bar[$index] = $tabs[0];
+            continue;
+        }
+
+        usort($tabs, function ($a, $b) {
+            return $a['group']['position'] <=> $b['group']['position'];
+        });
+
+        $group  = $tabs[0]['group'];
+        $tabKey = 'group' . ucfirst($tab);
+        $picto  = '<i class="' . dol_escape_htmltag($group['picto']) . ($conf->browser->layout != 'phone' ? ' pictofixedwidth' : '') . '"></i>';
+
+        $bar[$index] = [
+            0 => $tabs[0][0],
+            1 => $picto . ($conf->browser->layout != 'phone' ? dol_escape_htmltag($group['label']) : ''),
+            2 => $tabKey,
+        ];
+
+        if (in_array($tabActive, array_column($tabs, 2), true)) {
+            $result['tabActive'] = $tabKey;
+            $result['subTabs']   = $tabs;
+        }
+    }
+
+    $result['head'] = $bar;
+
+    return $result;
+}
+
+/**
+ * Tabs of the group of the open page, shown under the bar of the card
+ *
+ * @param  array  $subTabs   Tabs of the group, from saturne_head_group_tabs()
+ * @param  string $tabActive Key of the tab of the open page
+ * @return string            HTML, empty out of a group
+ */
+function saturne_get_head_sub_tabs(array $subTabs, string $tabActive): string
+{
+    if (empty($subTabs)) {
+        return '';
+    }
+
+    $out = '<nav class="saturne-subtabs">';
+    foreach ($subTabs as $tab) {
+        $isActive = ($tab[2] === $tabActive);
+
+        // The key stays the id of the link, as on the tab it was
+        $out .= '<a class="saturne-subtabs__tab' . ($isActive ? ' is-active' : '') . '" id="' . dol_escape_htmltag($tab[2]) . '" href="' . dol_escape_htmltag($tab[0]) . '"' . ($isActive ? ' aria-current="page"' : '') . '>';
+        $out .= $tab[1];
+        $out .= '</a>';
+    }
+
+    return $out . '</nav>';
 }
 
 /**
