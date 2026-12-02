@@ -53,7 +53,11 @@ recette :
    `RELEASE_NOTES.md`.
 4. **Rendu** — images fixes de contrôle (`scripts/stills.mjs`), puis la vidéo et sa vignette
    (composition `Poster-…`).
-5. **Mise en ligne** — sur la chaîne YouTube Evarisk.
+5. **Mise en ligne** — à la main, depuis YouTube Studio (pas d'envoi par l'API, décision du 30/11/2026).
+   `npm run youtube-page -- youtube/<module>-<X.X.X>.json` génère `out/youtube-a-publier.html` :
+   fichier, miniature, titre, description, tags et playlist, avec un bouton Copier par champ. Chaîne
+   Evarisk, ou Eoxia pour les modules Eoxia (ReedCRM, EasyURL). Une fois la vidéo en ligne, reporter
+   `videoId` et `url` dans la fiche `youtube/<module>-<X.X.X>.json` (PR sur release-video).
 6. **Notes de version** — ajouter la vignette, cliquable vers la vidéo, en tête de `RELEASE_NOTES.md`
    (section « La nouveauté en vidéo » du modèle).
 

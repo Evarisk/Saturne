@@ -28,6 +28,7 @@
  * Parameters : $moduleNane, $documentType, $attendantTableMode, $id
  * Objects    : $object, $formcompany, $form
  * Variable   : $signatoryRole, $alreadyAddedSignatories, $permissiontoadd
+ * Sets       : $attendantAddFormOpened, true once the add row and its form are printed
  */
 
 $parameters = ['signatoryRole' => $signatoryRole, 'signatories' => $signatories];
@@ -69,6 +70,6 @@ if (($object->status == $object::STATUS_DRAFT || ($object->status == $object::ST
     print '<td class="center">';
     print '<button type="submit" class="wpeo-button button-blue"><i class="fas fa-plus"></i></button>';
     print '</td></tr>';
-    print '</table>';
-    print '</form>';
+    // attendants_table_view.tpl.php closes the table, then this form
+    $attendantAddFormOpened = true;
 }

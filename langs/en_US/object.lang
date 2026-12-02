@@ -62,6 +62,7 @@ ValidatePendingSignature = Validated (pending signature)
 Locked                   = Locked
 Archived                 = Archived
 Expired                  = Expired
+Trashed                  = Trashed
 
 # Button
 ReOpenDoli                       = Reopen

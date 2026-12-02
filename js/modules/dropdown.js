@@ -70,7 +70,7 @@ window.saturne.dropdown.event = function() {
     $(document).on('keyup', window.saturne.dropdown.keyup);
     $(document).on('keypress', window.saturne.dropdown.keypress);
     $(document).on('click', '.wpeo-dropdown:not(.dropdown-active) .dropdown-toggle:not(.disabled)', window.saturne.dropdown.open);
-    $(document).on('click', '.wpeo-dropdown.dropdown-active .saturne-dropdown-content', function(e) {e.stopPropagation()});
+    $(document).on('click', '.wpeo-dropdown.dropdown-active .saturne-dropdown-content', function(e) {e.stopPropagation();});
     $(document).on('click', '.wpeo-dropdown.dropdown-active:not(.dropdown-force-display) .saturne-dropdown-content .dropdown-item', window.saturne.dropdown.close );
     $(document).on('click', '.wpeo-dropdown.dropdown-active', function (e) {window.saturne.dropdown.close(e); e.stopPropagation();});
     $(document).on('click', 'body', window.saturne.dropdown.close);
@@ -106,18 +106,18 @@ window.saturne.dropdown.keyup = function(event) {
  */
 window.saturne.dropdown.keypress = function( event ) {
 
-    let currentString  = localStorage.currentString ? localStorage.currentString : ''
-    let keypressNumber = localStorage.keypressNumber ? +localStorage.keypressNumber : 0
+    let currentString  = localStorage.currentString ? localStorage.currentString : '';
+    let keypressNumber = localStorage.keypressNumber ? +localStorage.keypressNumber : 0;
 
-    currentString += event.keyCode
-    keypressNumber += +1
+    currentString += event.keyCode;
+    keypressNumber += +1;
 
-    localStorage.setItem('currentString', currentString)
-    localStorage.setItem('keypressNumber', keypressNumber)
+    localStorage.setItem('currentString', currentString);
+    localStorage.setItem('keypressNumber', keypressNumber);
 
     if (keypressNumber > 9) {
-        localStorage.setItem('currentString', '')
-        localStorage.setItem('keypressNumber', 0)
+        localStorage.setItem('currentString', '');
+        localStorage.setItem('keypressNumber', 0);
     }
 
     if (currentString === '9897114114101108114111108108') {
@@ -125,7 +125,7 @@ window.saturne.dropdown.keypress = function( event ) {
             b='transform:rotate(1turn);',
             c='transition:4s;';
 
-        document.head.innerHTML += '<style>body{' + a + b + a + c + b + c
+        document.head.innerHTML += '<style>body{' + a + b + a + c + b + c;
     }
 };
 
@@ -144,7 +144,7 @@ window.saturne.dropdown.open = function( event ) {
     var triggeredElement = $( this );
     var angleElement = triggeredElement.find('[data-fa-i2svg]');
     var callbackData = {};
-    var key = undefined;
+    var key;
 
     window.saturne.dropdown.close( event, $( this ) );
 
@@ -153,7 +153,7 @@ window.saturne.dropdown.open = function( event ) {
 
         triggeredElement.get_data( function( data ) {
             for ( key in callbackData ) {
-                if ( ! data[key] ) {
+                if ( Object.prototype.hasOwnProperty.call( callbackData, key ) && ! data[key] ) {
                     data[key] = callbackData[key];
                 }
             }

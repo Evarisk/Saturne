@@ -91,7 +91,7 @@ window.saturne.dragable.submit = function() {
   }
 
   let token          = window.saturne.toolbox.getToken();
-  let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL)
+  let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
   $.ajax({
     url: document.URL + querySeparator + 'action=' + action + '&token=' + token,
     method: 'POST',
@@ -115,4 +115,4 @@ window.saturne.dragable.submit = function() {
       }
     }
   });
-}
+};

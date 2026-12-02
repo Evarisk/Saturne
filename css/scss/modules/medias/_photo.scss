@@ -54,11 +54,11 @@
       margin: auto;
       border: 5px solid #fff;
 
+      // In the flow at the height of the tile, the photo gives the tile its width: shown whole,
+      // never stretched along the row then cut by object-fit
       .photo {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
+        display: block;
+        width: auto;
         height: 100%;
         object-fit: cover;
         max-width: none !important;
@@ -186,14 +186,30 @@
   gap: 15px;
   flex-wrap: wrap;
 }
+// A generic modal header is 10% of the modal high: once the actions wrap under the search they spilled
+// over the tabs, the header grows with its rows instead
+.wpeo-modal.modal-photo .modal-container .modal-header.media-gallery-header {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 10%;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+// The search gives way first: the actions stay on the title line, and keep to the right once wrapped
 .media-gallery-search-container {
-  flex-grow: 1;
-  min-width: 250px;
+  flex: 1 1 0;
+  min-width: 200px;
 }
 .media-gallery-actions {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
+}
+.wpeo-modal.modal-photo .modal-content > .saturne-media-tabs {
+  margin-top: 12px;
 }
 .media-header-action {
   cursor: pointer;
@@ -282,27 +298,43 @@
   flex-wrap: wrap !important;
   gap: 4px !important;
   
+  // A tile is as wide as its photo: grown to fill the row, a photo alone on its line was blown up
+  // across the whole gallery and only a band of it was left
   .clickable-photo {
-    flex-grow: 1;
+    flex: 0 0 auto;
     width: auto !important;
     max-width: 100%;
-    
+    // The center class of eldy sets auto margins, which spread a short line across the gallery
+    margin: 0;
+
+    // The file name and the linked records wrap under the photo instead of widening the tile
+    > :not(.photo-image) {
+      width: 0;
+      min-width: 100%;
+    }
+
     .photo-image {
-      max-width: none !important;
+      max-width: 100% !important;
       height: 180px;
+      overflow: hidden;
       border: 0 !important;
 
+        // A dark patch under the white box, ringed in white: the box reads on a light photo as on a dark one
         .photo-selector {
           display: none;
           position: absolute;
-          top: 10px;
-          left: 10px;
+          top: 6px;
+          left: 6px;
           z-index: 2;
+          padding: 4px;
+          border-radius: 6px;
+          background: rgba(15, 23, 42, 0.55);
+          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6);
           color: #fff;
-          font-size: 1.4rem;
-          text-shadow: 0 0 2px rgba(0,0,0,0.5);
+          font-size: 1.2rem;
+          line-height: 1;
           .selected-icon { display: none; color: var(--color-primary, #007bff); background: #fff; border-radius: 3px; box-shadow: 0 0 0 1px #fff; }
-          .unselected-icon { display: block; opacity: 0.7; }
+          .unselected-icon { display: block; }
         }
       
 
@@ -312,6 +344,14 @@
     
     &.clicked-photo .photo-image {
       border: 3px solid var(--color-primary, #007bff) !important;
+    }
+
+    // Digirisk still ships the former copy of these rules, loaded after Saturne: the photo taken out
+    // of the flow again, the tile fell to zero wide and the gallery looked empty
+    @at-root .wpeo-modal.modal-photo & .photo-image .photo {
+      position: static;
+      width: auto;
+      height: 100%;
     }
       &.clicked-photo .photo-selector {
         display: block;
@@ -335,5 +375,25 @@
     border: none !important;
     text-decoration: none !important;
     box-shadow: none !important;
+  }
+
+  // The field draws its own box: the icon goes inside it, the text starts after it. The field rule of
+  // the theme pads every field evenly, with an id in its selector, hence the important
+  .wpeo-autocomplete .autocomplete-label {
+    position: relative;
+
+    .autocomplete-icon-before {
+      position: absolute;
+      top: 50%;
+      left: 10px;
+      z-index: 1;
+      margin: 0;
+      color: #94a3b8;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .autocomplete-search-input {
+      padding-left: 32px !important;
+    }
   }
 }

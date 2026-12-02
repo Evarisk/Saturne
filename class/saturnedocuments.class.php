@@ -165,7 +165,7 @@ abstract class SaturneDocuments extends SaturneObject
      * @param array|null $moreparams  Array to provide more information.
      * @return int                     0 if KO, 1 if OK.
      */
-    public function generateDocument(string $modele, Translate $outputlangs, int $hidedetails = 0, int $hidedesc = 0, int $hideref = 0, array $moreparams = null): int
+    public function generateDocument(string $modele, Translate $outputlangs, int $hidedetails = 0, int $hidedesc = 0, int $hideref = 0, ?array $moreparams = null): int
     {
         $baseModulePath = $this->module . '/core/modules/' . $this->module . '/' . $this->module . 'documents/';
 

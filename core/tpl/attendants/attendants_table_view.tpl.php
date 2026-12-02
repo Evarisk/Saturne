@@ -30,9 +30,16 @@
  * Variable   : $signatoryRole, $signatories, $moduleNameLowerCase, $permissiontoadd
  */
 
+// The page comes back here after an action on this table (Saturne#991)
+print '<div id="' . saturne_get_attendants_table_anchor($signatoryRole, $attendantTableMode) . '" class="saturne-attendants-anchor"></div>';
 print load_fiche_titre($langs->trans($attendantTableMode == 'advanced' ? $signatoryRole : 'Attendants'), '', '');
 
-if (!empty($signatories) || (empty($signatories) && $object->status == $object::STATUS_DRAFT) || ($object->status == $object::STATUS_VALIDATED && getDolGlobalInt('SATURNE_ATTENDANTS_ADD_STATUS_MANAGEMENT'))) {
+// The table is closed at the end of this template, whether the add row of attendants_table_add_view.tpl.php shows or not
+$attendantsTableOpened  = !empty($signatories) || (empty($signatories) && $object->status == $object::STATUS_DRAFT) || ($object->status == $object::STATUS_VALIDATED && getDolGlobalInt('SATURNE_ATTENDANTS_ADD_STATUS_MANAGEMENT'));
+$attendantAddFormOpened = false;
+if ($attendantsTableOpened) {
+    // On a phone the table scrolls within its own frame instead of widening the whole page (Saturne#637)
+    print '<div class="div-table-responsive-no-min">';
     print '<table class="border centpercent tableforfield">';
 
     print '<tr class="liste_titre">';
@@ -189,4 +196,14 @@ if (is_array($signatories) && !empty($signatories) && $signatories > 0) {
     print '<div class="opacitymedium">' . $langs->trans('NoAttendants' . ($object->status == $object::STATUS_VALIDATED && getDolGlobalInt('SATURNE_ATTENDANTS_ADD_STATUS_MANAGEMENT') ? 'WithStatusManagement' : '')) . '</div><br>';
 
     require __DIR__ . '/attendants_table_add_view.tpl.php';
+}
+
+if ($attendantsTableOpened) {
+    print '</table>';
+    // The add form opens between two rows: it closes after the table, or the parser would ignore the add form of the
+    // next table
+    if ($attendantAddFormOpened) {
+        print '</form>';
+    }
+    print '</div>';
 }
