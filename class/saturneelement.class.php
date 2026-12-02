@@ -250,7 +250,22 @@ class SaturneElement extends SaturneObject
         $this->status     = self::STATUS_TRASHED;
         $this->fk_element = getDolGlobalInt(dol_strtoupper($this->module) . '_' . dol_strtoupper($this->element) . '_TRASH');
 
-        return $this->update($user, 1);
+        $this->db->begin();
+
+        // Moving to the trash is a deletion, not a modification: save it silently, then send the delete trigger so
+        // modules can trace it (agenda event), as SaturneObject::setDeleted() does
+        $result = $this->update($user, 1);
+        if ($result > 0 && empty($noTrigger)) {
+            $result = $this->call_trigger(dol_strtoupper($this->element) . '_DELETE', $user);
+        }
+
+        if ($result < 0) {
+            $this->db->rollback();
+            return -1;
+        }
+
+        $this->db->commit();
+        return 1;
     }
 
     /**
