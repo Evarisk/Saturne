@@ -62,6 +62,7 @@ ValidatePendingSignature = Validé (en attente de signature)
 Locked                   = Verrouillé
 Archived                 = Archivé
 Expired                  = Expiré
+Trashed                  = Dans la corbeille
 
 # Button - Bouton
 ReOpenDoli                       = Rouvrir
