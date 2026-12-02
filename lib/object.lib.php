@@ -256,6 +256,8 @@ function saturne_object_prepare_head(CommonObject $object, $head = [], array $mo
             'documentType'       => '',
             'attendantTableMode' => 'advanced',
             'attendantTabName'   => 'Attendants',
+            // Empty: "Events/Agenda", as in Dolibarr. A card short of room names it with one word ('Events')
+            'agendaTabName'      => '',
             'handlePhoto'        => false,
             'showNav'            => 1,
         ];
@@ -334,7 +336,8 @@ function saturne_object_prepare_head(CommonObject $object, $head = [], array $mo
         if ($showAgendaTab) {
             $h = saturne_get_free_head_index($head, $h, 'agenda');
             $head[$h][0] = dol_buildpath('/saturne/view/saturne_agenda.php', 1) . '?id=' . $object->id . '&module_name=' . $moduleName . '&object_type=' . $objectType . $moreparam['showNav'] . $moreparam['handlePhoto'];
-            $head[$h][1] = $conf->browser->layout != 'phone' ? '<i class="fas fa-calendar-alt pictofixedwidth"></i>' . $langs->trans('Events') . '/' . $langs->trans('Agenda') : '<i class="fas fa-calendar-alt"></i>';
+            $agendaTabName = $moreparam['agendaTabName'] !== '' ? $langs->trans($moreparam['agendaTabName']) : $langs->trans('Events') . '/' . $langs->trans('Agenda');
+            $head[$h][1]   = $conf->browser->layout != 'phone' ? '<i class="fas fa-calendar-alt pictofixedwidth"></i>' . $agendaTabName : '<i class="fas fa-calendar-alt"></i>';
             if (isModEnabled('agenda') && (!empty($user->rights->agenda->myactions->read) || !empty($user->rights->agenda->allactions->read))) {
                 $nbEvent = 0;
                 // Enable caching of object type count actioncomm
