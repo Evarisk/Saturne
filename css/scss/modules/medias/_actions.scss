@@ -50,8 +50,10 @@
       background:#9ACD32 !important;
     }
 
+    // The AI could not read the photo: a warning, yellow like $color__yellow, not a red error
     &.colorerror {
-      background:#DC143C !important;
+      background:#e9ad4f !important;
+      color:#fff !important;
     }
   }
 }
