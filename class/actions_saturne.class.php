@@ -372,6 +372,11 @@ class ActionsSaturne
             strpos($_SERVER['PHP_SELF'], '/document.php') !== false ||
                     strpos($_SERVER['PHP_SELF'], '/saturne_document.php') !== false
         ) {
+            // A page stopped before loading its object (access denied, Saturne#2045) has no file to list
+            if (!is_object($object) || empty($object->id)) {
+                return 0;
+            }
+
             require_once DOL_DOCUMENT_ROOT . '/ecm/class/ecmfiles.class.php';
             require_once DOL_DOCUMENT_ROOT . '/core/class/link.class.php';
             $file    = new EcmFiles($db);
