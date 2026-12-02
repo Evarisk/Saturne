@@ -22,8 +22,6 @@
  * \brief   JavaScript EmailTemplate file for module Saturne
  */
 
-'use strict';
-
 /**
  * Init EmailTemplate
  *
@@ -209,7 +207,7 @@ window.saturne.emailTemplate.revealHash = function() {
  * emailTemplate updateSub
  *
  * @since   22.0.0
- * @version 22.0.0
+ * @version 23.12.0
  *
  * @return {void}
  */
@@ -223,10 +221,10 @@ window.saturne.emailTemplate.updateSub = function() {
         url: url.toString(),
         method: 'GET',
         success: function (response) {
-            data = JSON.parse(response);
+            const data = JSON.parse(response);
 
-            $box = $('#idfortooltiponclick_content span')
-            $extraField = $box.find('.extrafield')
+            const $box = $('#idfortooltiponclick_content span');
+            let $extraField = $box.find('.extrafield');
 
             if ($extraField.length === 0) {
                 $extraField = $('<div class="extrafield"></div>');

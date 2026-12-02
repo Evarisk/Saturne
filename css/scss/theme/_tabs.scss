@@ -78,6 +78,65 @@
     color: #ffffff !important;
   }
 
+  /* Tabs of the group of the open page (saturne_head_set_groups()), at the top of the content: lighter than the
+     bar above, so that they read as its second level */
+  nav.saturne-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: -6px 0 18px;
+    padding: 0 6px;
+  }
+
+  a.saturne-subtabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 12px;
+    border: 1px solid $theme-border;
+    border-radius: $theme-radius-pill;
+    background: $theme-surface;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $theme-text-soft;
+    text-decoration: none;
+    transition: background-color $theme-transition, border-color $theme-transition, color $theme-transition;
+
+    &:hover {
+      border-color: $theme-border-strong;
+      color: $theme-text;
+    }
+
+    &.is-active {
+      border-color: $theme-primary;
+      background: $theme-primary-soft;
+      color: $theme-primary-strong;
+    }
+
+    .fas,
+    .far,
+    .fa {
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    .badge {
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: $theme-radius-pill;
+      background: $theme-border;
+      color: $theme-text-soft !important;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    &.is-active .badge {
+      background: $theme-primary;
+      color: #ffffff !important;
+    }
+  }
+
   /* Content under the tabs: no grey rule, the cards carry the structure */
   div.tabBar {
     margin-bottom: 24px;

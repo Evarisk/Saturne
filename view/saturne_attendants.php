@@ -139,8 +139,8 @@ if (empty($resHook)) {
                 $contact->fetch((int) $attendantTypeContact);
                 setEventMessages($langs->trans('AddAttendantMessage', $langs->transnoentities($attendantRole) . ' ' . $contact->getFullName($langs, 1)), []);
             }
-            // Prevent form reloading page
-            header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode);
+            // Prevent form reloading page, back on the table the attendant was added to
+            header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode . '#' . saturne_get_attendants_table_anchor($attendantRole, $attendantTableMode));
             exit;
         } elseif (!empty($signatory->errors)) {
             // Creation attendant KO
@@ -252,8 +252,8 @@ if (empty($resHook)) {
                     $signatory->update($user, 1);
                     $signatory->setPending($user, false);
                     setEventMessages($langs->trans('SendEmailAt', $signatory->email), []);
-                    // Prevent form reloading page
-                    header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode);
+                    // Prevent form reloading page, back on the table of the attendant
+                    header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode . '#' . saturne_get_attendants_table_anchor($signatory->role, $attendantTableMode));
                     exit;
                 } else {
                     // What happened and what to do first, the raw error of the mail server last
@@ -293,8 +293,8 @@ if (empty($resHook)) {
 
         if ($result > 0) {
             setEventMessages($langs->trans('DeleteAttendantMessage', $langs->transnoentities($signatory->role) . ' ' . strtoupper($signatory->lastname) . ' ' . $signatory->firstname), []);
-            // Prevent form reloading page
-            header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode);
+            // Prevent form reloading page, back on the table the attendant was removed from
+            header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode . '#' . saturne_get_attendants_table_anchor($signatory->role, $attendantTableMode));
             exit;
         } elseif (!empty($signatory->errors)) {
             // Deletion attendant KO

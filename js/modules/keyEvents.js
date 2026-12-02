@@ -60,7 +60,7 @@ window.saturne.keyEvent.event = function() {
  * Key events action
  *
  * @since   1.0.0
- * @version 1.4.0
+ * @version 23.12.0
  *
  * @return {void}
  */
@@ -72,32 +72,56 @@ window.saturne.keyEvent.keyActions = function(event) {
   }
 
   if ($(this).find('.modal-active').length > 0) {
-    // Modal key events
-    if ('Escape' === event.key) {
-      $(this).find('.modal-active .modal-close .fas.fa-times').first().click();
-    }
-
-    if ('Enter' === event.key) {
-      if (!$('input, textarea').is(':focus')) {
-        $(this).find('.modal-active .modal-footer .wpeo-button').not('.button-disable').first().click();
-      }
-    }
+    window.saturne.keyEvent.modalKeyActions($(this), event);
   } else {
-    // List key events
-    if (!$(event.target).is('input, textarea')) {
-      if ('Enter' === event.key) {
-        $(this).find('.button_search').click();
-      }
-      if (event.shiftKey && 'Enter' === event.key) {
-        $(this).find('.button_removefilter').click();
-      }
-    }
+    window.saturne.keyEvent.listKeyActions($(this), event);
   }
 
-  if ($(this).find('.card__confirmation').length > 0) {
-    if ('Escape' === event.key) {
-      $(this).find('.confirmation-close-button.confirmation-close .fas.fa-times').click();
-    }
+  if ($(this).find('.card__confirmation').length > 0 && 'Escape' === event.key) {
+    $(this).find('.confirmation-close-button.confirmation-close .fas.fa-times').click();
+  }
+};
+
+/**
+ * Key events of an open modal: Escape closes it, Enter clicks its first active footer button
+ *
+ * @since   23.12.0
+ * @version 23.12.0
+ *
+ * @param  {jQuery} $root - The element the keydown listener is bound to
+ * @param  {Event}  event - The keydown event
+ * @return {void}
+ */
+window.saturne.keyEvent.modalKeyActions = function($root, event) {
+  if ('Escape' === event.key) {
+    $root.find('.modal-active .modal-close .fas.fa-times').first().click();
+  }
+
+  if ('Enter' === event.key && !$('input, textarea').is(':focus')) {
+    $root.find('.modal-active .modal-footer .wpeo-button').not('.button-disable').first().click();
+  }
+};
+
+/**
+ * Key events of a list, outside a field: Enter searches, Shift+Enter also removes the filters
+ *
+ * @since   23.12.0
+ * @version 23.12.0
+ *
+ * @param  {jQuery} $root - The element the keydown listener is bound to
+ * @param  {Event}  event - The keydown event
+ * @return {void}
+ */
+window.saturne.keyEvent.listKeyActions = function($root, event) {
+  if ($(event.target).is('input, textarea')) {
+    return;
+  }
+
+  if ('Enter' === event.key) {
+    $root.find('.button_search').click();
+  }
+  if (event.shiftKey && 'Enter' === event.key) {
+    $root.find('.button_removefilter').click();
   }
 };
 
