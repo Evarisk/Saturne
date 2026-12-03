@@ -368,6 +368,38 @@ class EntityTransferLibTest extends TestCase
         $this->assertSame("(name IN ('A', 'B'))", saturne_entity_transfer_names_condition('name', ['A', 'B', 'A'], $this->quote()));
     }
 
+    // ─── Paging of the export (#2051) ─────────────────────────────────────────
+
+    public function testPageShrinksWithTheLargestColumnType(): void
+    {
+        $this->assertSame(2000, saturne_entity_transfer_page_size(['rowid' => 'int(11)', 'label' => 'varchar(255)']));
+        $this->assertSame(500, saturne_entity_transfer_page_size(['rowid' => 'int(11)', 'note' => 'text']));
+        $this->assertSame(100, saturne_entity_transfer_page_size(['rowid' => 'int(11)', 'note' => 'text', 'signature' => 'longtext']));
+        $this->assertSame(100, saturne_entity_transfer_page_size(['rowid' => 'int(11)', 'content' => 'MEDIUMBLOB']));
+    }
+
+    public function testFirstPageStartsAtTheBeginningOfTheKey(): void
+    {
+        $sql = saturne_entity_transfer_page_sql('llx_const', ['name', 'value', 'rowid'], 'entity IN (10)', 'rowid', null, 100);
+
+        $this->assertSame('SELECT `name`, `value`, `rowid` FROM llx_const WHERE entity IN (10) ORDER BY rowid LIMIT 100', $sql);
+    }
+
+    public function testNextPageStartsAfterTheLastKeyWithoutOffset(): void
+    {
+        $sql = saturne_entity_transfer_page_sql('llx_element_time', ['rowid'], "elementtype = 'task' OR elementtype = 'ticket'", 'rowid', "'4242'", 500);
+
+        $this->assertSame("SELECT `rowid` FROM llx_element_time WHERE (elementtype = 'task' OR elementtype = 'ticket') AND rowid > '4242' ORDER BY rowid LIMIT 500", $sql);
+        $this->assertStringNotContainsString('OFFSET', $sql);
+    }
+
+    public function testTableWithoutPrimaryKeyIsReadInOneGo(): void
+    {
+        $sql = saturne_entity_transfer_page_sql('llx_categorie_project', ['fk_categorie', 'fk_project'], 'fk_project IN (1)', '', null, 2000);
+
+        $this->assertSame('SELECT `fk_categorie`, `fk_project` FROM llx_categorie_project WHERE fk_project IN (1)', $sql);
+    }
+
     /**
      * Quote a value as the export does, without a database handler.
      *
