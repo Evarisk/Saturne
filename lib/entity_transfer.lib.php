@@ -1229,6 +1229,63 @@ function saturne_entity_transfer_compile_where(string $template, array $entities
 }
 
 /**
+ * Number of rows read in one query while exporting a table. The result of a page is held in
+ * memory as a whole before a single row is written: 2 000 rows of signatures, each carrying
+ * its image in base64, exhaust the 128 MB of the PHP command line. The page shrinks with the
+ * largest column type the table has.
+ *
+ * @param  array<string,string> $columns Column name => column type
+ * @return int                           Rows per page
+ */
+function saturne_entity_transfer_page_size(array $columns): int
+{
+    $pageSize = 2000;
+
+    foreach ($columns as $type) {
+        $type = strtolower((string) $type);
+
+        // Up to 16 MB (medium) or 4 GB (long) in one value
+        if (preg_match('/^(medium|long)(text|blob)/', $type)) {
+            return 100;
+        }
+
+        // Up to 64 KB in one value
+        if (preg_match('/^(text|blob)/', $type)) {
+            $pageSize = 500;
+        }
+    }
+
+    return $pageSize;
+}
+
+/**
+ * Build the query reading one page of a table. A table holding a primary key is read in the
+ * order of that key, from the last key of the previous page: an OFFSET would make the database
+ * read again every row before it, page after page. A table without one is read in one go.
+ *
+ * @param  string        $table      Prefixed table name
+ * @param  array<string> $columns    Columns to read
+ * @param  string        $where      Compiled WHERE clause
+ * @param  string        $primaryKey Primary key, empty if the table has none
+ * @param  string|null   $after      SQL literal of the last key read, null for the first page
+ * @param  int           $limit      Rows per page
+ * @return string                    SELECT statement
+ */
+function saturne_entity_transfer_page_sql(string $table, array $columns, string $where, string $primaryKey, ?string $after, int $limit): string
+{
+    $sql = 'SELECT `' . implode('`, `', $columns) . '` FROM ' . $table . ' WHERE ';
+
+    if (empty($primaryKey)) {
+        return $sql . $where;
+    }
+
+    // The WHERE clause of a table may hold OR: it is parenthesized before the key is added
+    $sql .= ($after === null ? $where : '(' . $where . ') AND ' . $primaryKey . ' > ' . $after);
+
+    return $sql . ' ORDER BY ' . $primaryKey . ' LIMIT ' . $limit;
+}
+
+/**
  * Format a value as a SQL literal. Binary columns are written as hexadecimal
  * literals, every other value is escaped, which also removes the line breaks:
  * a statement of the dump therefore always fits on a single line.
@@ -1631,16 +1688,20 @@ function saturne_entity_transfer_export(DoliDB $db, array $options): array
 
         // Read by pages, a table like llx_actioncomm does not fit in memory as a whole.
         // A table without primary key cannot be paged safely, it is read in one go
-        $pageSize = 2000;
-        $offset   = 0;
+        $pageSize = saturne_entity_transfer_page_size($table['columns']);
+        $lastKey  = null;
         $rows     = [];
         $bytes    = 0;
 
+        // The key pages the reading even when the dump leaves it out (rowid of the constants)
+        $readNames = $columnNames;
+        if (!empty($primaryKey) && !in_array($primaryKey, $readNames, true)) {
+            $readNames[] = $primaryKey;
+        }
+
         do {
-            $sql = 'SELECT ' . $columnList . ' FROM ' . $table['name'] . ' WHERE ' . $where;
-            if (!empty($primaryKey)) {
-                $sql .= ' ORDER BY ' . $primaryKey . ' LIMIT ' . $pageSize . ' OFFSET ' . $offset;
-            }
+            $after = ($lastKey === null ? null : saturne_entity_transfer_format_value($db, $lastKey, (string) $table['columns'][$primaryKey]));
+            $sql   = saturne_entity_transfer_page_sql($table['name'], $readNames, $where, $primaryKey, $after, $pageSize);
 
             $resql = $db->query($sql);
             if (!$resql) {
@@ -1669,6 +1730,10 @@ function saturne_entity_transfer_export(DoliDB $db, array $options): array
                 $fetched++;
                 $result['rows']++;
 
+                if (!empty($primaryKey)) {
+                    $lastKey = (string) $row[$primaryKey];
+                }
+
                 // Flush on the row count and on the statement size, to stay below max_allowed_packet
                 if (count($rows) >= $options['chunk'] || $bytes > 2000000) {
                     fwrite($handle, $tableVerb . ' ' . $table['name'] . ' (' . $columnList . ') VALUES ' . implode(', ', $rows) . ";\n");
@@ -1677,8 +1742,6 @@ function saturne_entity_transfer_export(DoliDB $db, array $options): array
                 }
             }
             $db->free($resql);
-
-            $offset += $pageSize;
         } while (!empty($primaryKey) && $fetched === $pageSize);
 
         if (!empty($rows)) {
