@@ -34,15 +34,16 @@ const SATURNE_TRANSFER_ENTITY_PLACEHOLDER = '{{ENTITIES}}';
 /**
  * Tables never exported. Their primary keys are rebuilt by the module activation
  * on the target install, so carrying the source values over would create rows
- * pointing at the wrong definitions.
+ * pointing at the wrong definitions. The rights granted to the exported users and
+ * groups do travel: they are written by their definition, see
+ * saturne_entity_transfer_resolved_tables().
  *
  * @return array<string> Table names without the database prefix
  */
 function saturne_entity_transfer_excluded_tables(): array
 {
     return [
-        'rights_def', 'user_rights', 'usergroup_rights',
-        'menu', 'boxes', 'boxes_def', 'document_model',
+        'rights_def', 'menu', 'boxes', 'boxes_def',
         'events', 'session', 'notify', 'cronjob',
         'accounting_bookkeeping', 'accounting_bookkeeping_tmp',
         // The list of the entities themselves has no meaning on a mono entity install
@@ -85,9 +86,11 @@ function saturne_entity_transfer_core_patterns(): array
 {
     return [
         'user', 'user_extrafields', 'usergroup', 'usergroup_user',
+        'user_rights', 'usergroup_rights',
         'societe', 'societe_extrafields', 'socpeople', 'socpeople_extrafields',
         'ticket', 'ticket_extrafields', 'projet', 'projet_extrafields',
-        'projet_task', 'projet_task_extrafields', 'projet_task_time',
+        'projet_task', 'projet_task_extrafields', 'projet_task_time', 'element_time',
+        'element_contact',
         'actioncomm', 'actioncomm_extrafields', 'actioncomm_resources',
         'categorie', 'categorie_lang', 'categories_extrafields',
         'ecm_files', 'ecm_files_extrafields', 'ecm_directories',
@@ -103,7 +106,55 @@ function saturne_entity_transfer_core_patterns(): array
  */
 function saturne_entity_transfer_satellite_tables(): array
 {
-    return ['const', 'extrafields', 'ecm_files', 'ecm_directories', 'element_element'];
+    return ['const', 'extrafields', 'ecm_files', 'ecm_directories', 'element_element', 'document_model'];
+}
+
+/**
+ * Tables holding neither an entity nor a key Dolibarr names after their owner, whose rows
+ * only make sense once the rows they point at are exported too. Their WHERE clause is built
+ * after the other tables of the plan, from the list of those tables.
+ *
+ * - element_contact : contacts of the exported objects, whose type is an id of llx_c_type_contact
+ * - element_time    : time spent on the exported objects (fk_element + elementtype)
+ * - user_rights, usergroup_rights : rights of the exported users and groups, whose fk_id is an
+ *   id of llx_rights_def, numbered again by the module activation on the target install
+ *
+ * @return array<string> Table names without the database prefix
+ */
+function saturne_entity_transfer_resolved_tables(): array
+{
+    return ['element_contact', 'element_time', 'user_rights', 'usergroup_rights'];
+}
+
+/**
+ * How the rows of a table are written into the dump and purged on the target, for the
+ * tables the generic INSERT of every column cannot handle.
+ *
+ * - drop_columns : columns left out, the target install numbering the row itself
+ * - verb         : statement used instead of the insert mode of the export
+ * - purge        : 'names' to purge only the constants the dump carries, 'none' to purge nothing
+ * - resolve      : the rows are written by saturne_entity_transfer_resolved_statement(), which
+ *                  finds the type or the right of each row on the target install
+ *
+ * llx_const : the purge of every constant of the target entity also took the ones the fresh
+ * install and the module activation had written, and that the source never had. Its rowid is
+ * left out, it would collide with a constant of entity 0.
+ * llx_document_model : the models of the source are added next to those of the target.
+ *
+ * @param  string               $short Unprefixed table name
+ * @return array<string,mixed>         Empty for a table written the generic way
+ */
+function saturne_entity_transfer_table_options(string $short): array
+{
+    $options = [
+        'const'            => ['drop_columns' => ['rowid'], 'purge' => 'names'],
+        'document_model'   => ['drop_columns' => ['rowid'], 'verb' => 'INSERT IGNORE INTO', 'purge' => 'none'],
+        'element_contact'  => ['resolve' => true],
+        'user_rights'      => ['resolve' => true],
+        'usergroup_rights' => ['resolve' => true]
+    ];
+
+    return $options[$short] ?? [];
 }
 
 /**
@@ -354,7 +405,9 @@ function saturne_entity_transfer_child_map(): array
         'hrm_skilldet'            => ['parent' => 'hrm_skill',            'key' => 'fk_skill'],
         'product_batch'           => ['parent' => 'product_stock',        'key' => 'fk_product_stock'],
         'receptiondet_batch'      => ['parent' => 'reception',            'key' => 'fk_reception'],
-        'subscription'            => ['parent' => 'adherent',             'key' => 'fk_adherent']
+        'subscription'            => ['parent' => 'adherent',             'key' => 'fk_adherent'],
+        // Named after the stock, it belongs to the warehouse the movement happened in
+        'stock_mouvement'         => ['parent' => 'entrepot',             'key' => 'fk_entrepot']
     ];
 }
 
@@ -650,6 +703,222 @@ function saturne_entity_transfer_element_element_where(DoliDB $db, array $schema
 }
 
 /**
+ * Build the sub query listing the rows of one exported table, for the WHERE clause of a
+ * table pointing at it.
+ *
+ * @param  string                            $table   Unprefixed table name
+ * @param  array<string,array<string,string>> $schema  Database structure
+ * @param  array<string>                     $allowed Unprefixed names of the tables selected for the export
+ * @return string|null                                Sub query, null when the table is not exported or not entity scoped
+ */
+function saturne_entity_transfer_exported_rows(string $table, array $schema, array $allowed): ?string
+{
+    if (!in_array($table, $allowed, true) || !isset($schema[$table]['entity'])) {
+        return null;
+    }
+
+    $primaryKey = saturne_entity_transfer_primary_key($schema[$table]);
+    if (empty($primaryKey)) {
+        return null;
+    }
+
+    return 'SELECT ' . $primaryKey . ' FROM ' . MAIN_DB_PREFIX . $table . ' WHERE entity IN (' . SATURNE_TRANSFER_ENTITY_PLACEHOLDER . ')';
+}
+
+/**
+ * Build the WHERE template of llx_element_contact: the contacts of the exported objects,
+ * when the user (internal contact) or the contact (external one) is exported too. The type
+ * is matched on its element and source rather than on its id, so the same template purges
+ * and counts the rows on the target install.
+ *
+ * @param  DoliDB                            $db      Database handler
+ * @param  array<string,array<string,string>> $schema  Database structure
+ * @param  array<string>                     $allowed Unprefixed names of the tables selected for the export
+ * @return string|null                                WHERE template, null when no contact type points at an exported table
+ */
+function saturne_entity_transfer_element_contact_where(DoliDB $db, array $schema, array $allowed): ?string
+{
+    if (!isset($schema['element_contact']) || !isset($schema['c_type_contact'])) {
+        return null;
+    }
+
+    $sql  = 'SELECT DISTINCT tc.element, tc.source FROM ' . MAIN_DB_PREFIX . 'element_contact AS ec';
+    $sql .= ' INNER JOIN ' . MAIN_DB_PREFIX . 'c_type_contact AS tc ON tc.rowid = ec.fk_c_type_contact';
+
+    $resql = $db->query($sql);
+    if (!$resql) {
+        return null;
+    }
+
+    $map        = saturne_entity_transfer_element_table_map();
+    $conditions = [];
+
+    while ($obj = $db->fetch_object($resql)) {
+        $objects  = saturne_entity_transfer_exported_rows($map[$obj->element] ?? $obj->element, $schema, $allowed);
+        $contacts = saturne_entity_transfer_exported_rows(($obj->source === 'internal' ? 'user' : 'socpeople'), $schema, $allowed);
+
+        // An object left behind, or a contact the target install will not have: the link would point at nothing
+        if ($objects === null || $contacts === null) {
+            continue;
+        }
+
+        $types = 'SELECT rowid FROM ' . MAIN_DB_PREFIX . "c_type_contact WHERE element = '" . $db->escape($obj->element) . "' AND source = '" . $db->escape($obj->source) . "'";
+
+        $conditions[] = '(fk_c_type_contact IN (' . $types . ') AND element_id IN (' . $objects . ') AND fk_socpeople IN (' . $contacts . '))';
+    }
+    $db->free($resql);
+
+    if (empty($conditions)) {
+        return null;
+    }
+
+    return '(' . implode(' OR ', $conditions) . ')';
+}
+
+/**
+ * Build the WHERE template of llx_element_time: the time spent on the exported objects,
+ * read through the element type of each row.
+ *
+ * @param  DoliDB                            $db      Database handler
+ * @param  array<string,array<string,string>> $schema  Database structure
+ * @param  array<string>                     $allowed Unprefixed names of the tables selected for the export
+ * @return string|null                                WHERE template, null when no element type points at an exported table
+ */
+function saturne_entity_transfer_element_time_where(DoliDB $db, array $schema, array $allowed): ?string
+{
+    if (!isset($schema['element_time']['elementtype']) || !isset($schema['element_time']['fk_element'])) {
+        return null;
+    }
+
+    $resql = $db->query('SELECT DISTINCT elementtype FROM ' . MAIN_DB_PREFIX . 'element_time');
+    if (!$resql) {
+        return null;
+    }
+
+    $map        = saturne_entity_transfer_element_table_map();
+    $conditions = [];
+
+    while ($obj = $db->fetch_object($resql)) {
+        $objects = saturne_entity_transfer_exported_rows($map[$obj->elementtype] ?? $obj->elementtype, $schema, $allowed);
+        if ($objects === null) {
+            continue;
+        }
+
+        $conditions[] = "(elementtype = '" . $db->escape($obj->elementtype) . "' AND fk_element IN (" . $objects . '))';
+    }
+    $db->free($resql);
+
+    if (empty($conditions)) {
+        return null;
+    }
+
+    return '(' . implode(' OR ', $conditions) . ')';
+}
+
+/**
+ * Build the WHERE template of llx_user_rights or llx_usergroup_rights: the rights of the
+ * exported users or groups, whose definition exists in the exported entity.
+ *
+ * @param  string                            $short   user_rights or usergroup_rights
+ * @param  array<string,array<string,string>> $schema  Database structure
+ * @param  array<string>                     $allowed Unprefixed names of the tables selected for the export
+ * @return string|null                                WHERE template, null when the users or groups are not exported
+ */
+function saturne_entity_transfer_rights_where(string $short, array $schema, array $allowed): ?string
+{
+    $owner  = ($short === 'user_rights' ? 'user' : 'usergroup');
+    $owners = saturne_entity_transfer_exported_rows($owner, $schema, $allowed);
+
+    if ($owners === null || !isset($schema['rights_def']) || !isset($schema[$short]['fk_id'])) {
+        return null;
+    }
+
+    // A right whose definition is gone from the source (module removed, rights numbered
+    // again) has nothing to be matched with on the target: it is left out of the count too
+    return 'entity IN (' . SATURNE_TRANSFER_ENTITY_PLACEHOLDER . ') AND fk_' . $owner . ' IN (' . $owners . ')'
+        . ' AND fk_id IN (SELECT id FROM ' . MAIN_DB_PREFIX . 'rights_def WHERE entity IN (' . SATURNE_TRANSFER_ENTITY_PLACEHOLDER . '))';
+}
+
+/**
+ * Build the WHERE template of a table of saturne_entity_transfer_resolved_tables().
+ *
+ * @param  DoliDB                            $db      Database handler
+ * @param  string                            $short   Unprefixed table name
+ * @param  array<string,array<string,string>> $schema  Database structure
+ * @param  array<string>                     $allowed Unprefixed names of the tables selected for the export
+ * @return string|null                                WHERE template, null when none of its rows can follow
+ */
+function saturne_entity_transfer_resolved_where(DoliDB $db, string $short, array $schema, array $allowed): ?string
+{
+    switch ($short) {
+        case 'element_contact':
+            return saturne_entity_transfer_element_contact_where($db, $schema, $allowed);
+        case 'element_time':
+            return saturne_entity_transfer_element_time_where($db, $schema, $allowed);
+        case 'user_rights':
+        case 'usergroup_rights':
+            return saturne_entity_transfer_rights_where($short, $schema, $allowed);
+    }
+
+    return null;
+}
+
+/**
+ * Read the rows of a table written by saturne_entity_transfer_resolved_statement(), with
+ * what the target install needs to find their type or their right again.
+ *
+ * @param  string $short Unprefixed table name, element_contact, user_rights or usergroup_rights
+ * @param  string $where Compiled WHERE clause of the table
+ * @return string        SELECT statement, ordered by the rowid of the table for paging
+ */
+function saturne_entity_transfer_resolved_select(string $short, string $where): string
+{
+    // The WHERE clause names the columns of the table alone: applied in a derived table,
+    // it cannot clash with the columns of the joined definitions (entity, rowid)
+    $rows = '(SELECT * FROM ' . MAIN_DB_PREFIX . $short . ' WHERE ' . $where . ') AS t';
+
+    if ($short === 'element_contact') {
+        return 'SELECT t.rowid, t.datecreate, t.statut, t.element_id, t.fk_socpeople, tc.element, tc.source, tc.code FROM ' . $rows
+            . ' INNER JOIN ' . MAIN_DB_PREFIX . 'c_type_contact AS tc ON tc.rowid = t.fk_c_type_contact ORDER BY t.rowid';
+    }
+
+    $owner = ($short === 'user_rights' ? 'fk_user' : 'fk_usergroup');
+
+    return 'SELECT t.rowid, t.' . $owner . ' AS owner, d.module, d.perms, d.subperms FROM ' . $rows
+        . ' INNER JOIN ' . MAIN_DB_PREFIX . 'rights_def AS d ON d.id = t.fk_id AND d.entity = t.entity ORDER BY t.rowid';
+}
+
+/**
+ * Write one row of element_contact, user_rights or usergroup_rights as a statement that finds
+ * its contact type or its right on the target install: their ids are numbered there by the
+ * install and the module activation, and differ from those of the source.
+ * INSERT IGNORE: a row already there, replayed by an earlier import, is left alone.
+ * A right of a module disabled on the target finds no definition and inserts nothing.
+ *
+ * @param  string               $short        Unprefixed table name
+ * @param  array<string,mixed>  $row          Row read by saturne_entity_transfer_resolved_select()
+ * @param  int                  $targetEntity Entity written in the dump
+ * @param  callable             $quote        Turns a value into an SQL literal, NULL included
+ * @return string                             Statement, without its trailing semicolon
+ */
+function saturne_entity_transfer_resolved_statement(string $short, array $row, int $targetEntity, callable $quote): string
+{
+    if ($short === 'element_contact') {
+        return 'INSERT IGNORE INTO ' . MAIN_DB_PREFIX . 'element_contact (`datecreate`, `statut`, `element_id`, `fk_c_type_contact`, `fk_socpeople`)'
+            . ' SELECT ' . $quote($row['datecreate'] ?? null) . ', ' . ((int) ($row['statut'] ?? 4)) . ', ' . ((int) $row['element_id']) . ', rowid, ' . ((int) $row['fk_socpeople'])
+            . ' FROM ' . MAIN_DB_PREFIX . 'c_type_contact WHERE element = ' . $quote($row['element']) . ' AND source = ' . $quote($row['source'])
+            . ' AND code = ' . $quote($row['code']);
+    }
+
+    $owner = ($short === 'user_rights' ? 'fk_user' : 'fk_usergroup');
+
+    return 'INSERT IGNORE INTO ' . MAIN_DB_PREFIX . $short . ' (`entity`, `' . $owner . '`, `fk_id`)'
+        . ' SELECT ' . $targetEntity . ', ' . ((int) $row['owner']) . ', id FROM ' . MAIN_DB_PREFIX . 'rights_def'
+        . ' WHERE entity = ' . $targetEntity . ' AND module = ' . $quote($row['module']) . ' AND perms = ' . $quote($row['perms'])
+        . " AND COALESCE(subperms, '') = " . $quote((string) ($row['subperms'] ?? ''));
+}
+
+/**
  * Build the WHERE template of the tables shared by every module.
  *
  * @param  string              $short   Unprefixed table name
@@ -693,6 +962,11 @@ function saturne_entity_transfer_satellite_where(string $short, array $options):
                 return $entityWhere;
             }
             return $entityWhere . ' AND ' . saturne_entity_transfer_prefix_condition(($short === 'ecm_files' ? 'filepath' : 'label'), $prefixes);
+
+        case 'document_model':
+            // The type of a model names its object, not its module: the models chosen in the
+            // entity all travel, added next to those of the target (saturne_entity_transfer_table_options())
+            return $entityWhere;
     }
 
     return null;
@@ -800,8 +1074,9 @@ function saturne_entity_transfer_build_plan(DoliDB $db, array $options): array
     $excluded  = array_merge(saturne_entity_transfer_excluded_tables(), $options['exclude']);
     $satellite = saturne_entity_transfer_satellite_tables();
 
-    $tables  = [];
-    $skipped = [];
+    $tables   = [];
+    $skipped  = [];
+    $deferred = [];
 
     foreach ($schema as $short => $columns) {
         if (saturne_entity_transfer_match($short, $excluded)) {
@@ -813,8 +1088,12 @@ function saturne_entity_transfer_build_plan(DoliDB $db, array $options): array
             continue;
         }
 
-        // Deferred: its WHERE needs the list of the tables selected by this very loop
+        // Deferred: their WHERE needs the list of the tables selected by this very loop
         if ($short === 'element_element') {
+            continue;
+        }
+        if (in_array($short, saturne_entity_transfer_resolved_tables(), true)) {
+            $deferred[] = $short;
             continue;
         }
 
@@ -873,7 +1152,33 @@ function saturne_entity_transfer_build_plan(DoliDB $db, array $options): array
             'origin'         => $origin,
             'depth'          => $depth,
             'shared'         => $shared,
-            'primary_key'    => saturne_entity_transfer_primary_key($columns)
+            'primary_key'    => saturne_entity_transfer_primary_key($columns),
+            'options'        => saturne_entity_transfer_table_options($short)
+        ];
+    }
+
+    // Read before element_element joins the plan: a contact, a time spent or a right only
+    // follows rows of the tables above
+    $exportedTables = array_keys($tables);
+
+    foreach ($deferred as $short) {
+        $where = saturne_entity_transfer_resolved_where($db, $short, $schema, $exportedTables);
+
+        if ($where === null) {
+            $skipped[$short] = 'Its rows point at no exported object, user or group';
+            continue;
+        }
+
+        $tables[$short] = [
+            'name'           => MAIN_DB_PREFIX . $short,
+            'short'          => $short,
+            'columns'        => $schema[$short],
+            'where_template' => $where,
+            'origin'         => 'custom',
+            'depth'          => 0,
+            'shared'         => false,
+            'primary_key'    => saturne_entity_transfer_primary_key($schema[$short]),
+            'options'        => saturne_entity_transfer_table_options($short)
         ];
     }
 
@@ -1116,6 +1421,106 @@ function saturne_entity_transfer_count_plan(DoliDB $db, array $plan, array $enti
 }
 
 /**
+ * Build the condition keeping the rows of a column holding one of the given names.
+ *
+ * @param  string        $column Column name
+ * @param  array<string> $names  Values to keep
+ * @param  callable      $quote  Turns a value into an SQL literal
+ * @return string                Parenthesized condition, never true when the list is empty
+ */
+function saturne_entity_transfer_names_condition(string $column, array $names, callable $quote): string
+{
+    if (empty($names)) {
+        return '1 = 0';
+    }
+
+    return '(' . $column . ' IN (' . implode(', ', array_map($quote, array_values(array_unique($names)))) . '))';
+}
+
+/**
+ * Build the clauses applied on the target install to one table of the dump: the purge run
+ * before the replay, and the count checked after it. Both are the WHERE template compiled
+ * with the target entity, except for the tables of saturne_entity_transfer_table_options()
+ * whose rows sit next to those of the target: the constants purge the names the dump carries
+ * only, the document models purge nothing.
+ *
+ * @param  DoliDB              $db             Database handler
+ * @param  array<string,mixed> $table          Table of the plan
+ * @param  array<int>          $sourceEntities Entities exported
+ * @param  int                 $targetEntity   Entity written in the dump
+ * @return array{purge:string,check:string}    Empty purge: nothing to purge
+ */
+function saturne_entity_transfer_target_clauses(DoliDB $db, array $table, array $sourceEntities, int $targetEntity): array
+{
+    $compiled = saturne_entity_transfer_compile_where($table['where_template'], [$targetEntity]);
+    $purge    = (string) (((array) ($table['options'] ?? []))['purge'] ?? '');
+
+    if ($purge === 'none') {
+        return ['purge' => '', 'check' => $compiled];
+    }
+
+    if ($purge === 'names') {
+        $resql = $db->query('SELECT DISTINCT name FROM ' . $table['name'] . ' WHERE ' . saturne_entity_transfer_compile_where($table['where_template'], $sourceEntities));
+
+        // Unreadable names: the whole entity is purged, as before the names were kept
+        if ($resql) {
+            $names = [];
+            while ($row = $db->fetch_row($resql)) {
+                $names[] = (string) $row[0];
+            }
+            $db->free($resql);
+
+            $quote  = function ($value) use ($db) {
+                return "'" . $db->escape((string) $value) . "'";
+            };
+            $clause = $compiled . ' AND ' . saturne_entity_transfer_names_condition('name', $names, $quote);
+
+            return ['purge' => $clause, 'check' => $clause];
+        }
+    }
+
+    return ['purge' => $compiled, 'check' => $compiled];
+}
+
+/**
+ * Write the rows of one table of saturne_entity_transfer_resolved_tables() into the dump,
+ * one statement per row, read by pages.
+ *
+ * @param  DoliDB   $db           Database handler
+ * @param  resource $handle       Dump being written
+ * @param  string   $short        Unprefixed table name
+ * @param  string   $where        Compiled WHERE clause of the table
+ * @param  int      $targetEntity Entity written in the dump
+ * @param  callable $quote        Turns a value into an SQL literal, NULL included
+ * @return int                    Rows written, -1 when a page could not be read
+ */
+function saturne_entity_transfer_write_resolved(DoliDB $db, $handle, string $short, string $where, int $targetEntity, callable $quote): int
+{
+    $pageSize = 2000;
+    $offset   = 0;
+    $written  = 0;
+
+    do {
+        $resql = $db->query(saturne_entity_transfer_resolved_select($short, $where) . ' LIMIT ' . $pageSize . ' OFFSET ' . $offset);
+        if (!$resql) {
+            return -1;
+        }
+
+        $fetched = 0;
+        while ($row = $db->fetch_array($resql)) {
+            fwrite($handle, saturne_entity_transfer_resolved_statement($short, $row, $targetEntity, $quote) . ";\n");
+            $fetched++;
+            $written++;
+        }
+        $db->free($resql);
+
+        $offset += $pageSize;
+    } while ($fetched === $pageSize);
+
+    return $written;
+}
+
+/**
  * Export the tables of one entity into a dump replayable on a mono entity Dolibarr.
  * Shared by scripts/export_entity.php and admin/entity_transfer.php.
  *
@@ -1177,28 +1582,52 @@ function saturne_entity_transfer_export(DoliDB $db, array $options): array
     fwrite($handle, "SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';\n");
     fwrite($handle, "SET FOREIGN_KEY_CHECKS = 0;\n");
 
+    $clauses = [];
+    foreach ($counted['exported'] as $short => $table) {
+        $clauses[$short] = saturne_entity_transfer_target_clauses($db, $table, $options['entities'], (int) $options['target_entity']);
+    }
+
     if (!empty($options['purge'])) {
         fwrite($handle, "-- Purge of the target entity, children first\n");
-        foreach (array_reverse($counted['exported'], true) as $table) {
-            $purgeWhere = saturne_entity_transfer_compile_where($table['where_template'], [(int) $options['target_entity']]);
-            fwrite($handle, 'DELETE FROM ' . $table['name'] . ' WHERE ' . $purgeWhere . ";\n");
+        foreach (array_reverse($counted['exported'], true) as $short => $table) {
+            if ($clauses[$short]['purge'] !== '') {
+                fwrite($handle, 'DELETE FROM ' . $table['name'] . ' WHERE ' . $clauses[$short]['purge'] . ";\n");
+            }
         }
     }
 
     $manifestTables = [];
 
+    // Turns a value into an SQL literal, for the statements written row by row
+    $quote = function ($value) use ($db) {
+        return ($value === null ? 'NULL' : "'" . $db->escape((string) $value) . "'");
+    };
+
     foreach ($counted['exported'] as $short => $table) {
-        $where       = saturne_entity_transfer_compile_where($table['where_template'], $options['entities']);
-        $columnNames = array_keys($table['columns']);
-        $columnList  = '`' . implode('`, `', $columnNames) . '`';
-        $primaryKey  = $table['primary_key'];
+        $where        = saturne_entity_transfer_compile_where($table['where_template'], $options['entities']);
+        $tableOptions = (array) ($table['options'] ?? []);
+        $columnNames  = array_values(array_diff(array_keys($table['columns']), (array) ($tableOptions['drop_columns'] ?? [])));
+        $columnList   = '`' . implode('`, `', $columnNames) . '`';
+        $primaryKey   = $table['primary_key'];
 
         // The module activation already filled the dictionaries of the target install with
         // the very same primary keys: a plain INSERT would fail on each of them, so the rows
         // of the export take their place and carry the values edited on the source
-        $tableVerb = (!empty($table['shared']) ? 'REPLACE INTO' : $insertVerb);
+        $tableVerb = (!empty($table['shared']) ? 'REPLACE INTO' : ($tableOptions['verb'] ?? $insertVerb));
 
         fwrite($handle, '-- ' . $table['name'] . ' (' . $counted['counts'][$short] . " rows)\n");
+
+        if (!empty($tableOptions['resolve'])) {
+            $written = saturne_entity_transfer_write_resolved($db, $handle, $short, $where, (int) $options['target_entity'], $quote);
+            if ($written < 0) {
+                $result['errors'][] = $table['name'] . ' : ' . $db->lasterror();
+            } else {
+                $result['rows'] += $written;
+            }
+
+            $manifestTables[] = ['name' => $table['name'], 'short' => $short, 'rows' => $counted['counts'][$short]] + $clauses[$short];
+            continue;
+        }
 
         // Read by pages, a table like llx_actioncomm does not fit in memory as a whole.
         // A table without primary key cannot be paged safely, it is read in one go
@@ -1256,12 +1685,7 @@ function saturne_entity_transfer_export(DoliDB $db, array $options): array
             fwrite($handle, $tableVerb . ' ' . $table['name'] . ' (' . $columnList . ') VALUES ' . implode(', ', $rows) . ";\n");
         }
 
-        $manifestTables[] = [
-            'name'  => $table['name'],
-            'short' => $short,
-            'rows'  => $counted['counts'][$short],
-            'purge' => saturne_entity_transfer_compile_where($table['where_template'], [(int) $options['target_entity']])
-        ];
+        $manifestTables[] = ['name' => $table['name'], 'short' => $short, 'rows' => $counted['counts'][$short]] + $clauses[$short];
     }
 
     fwrite($handle, "SET FOREIGN_KEY_CHECKS = 1;\n");
@@ -1976,9 +2400,10 @@ function saturne_entity_transfer_import(DoliDB $db, string $sqlFile, array $opti
 
         foreach (array_merge($dependent, $standalone) as $table) {
             $name  = str_replace($sourcePrefix, MAIN_DB_PREFIX, $table['name']);
-            $where = str_replace($sourcePrefix, MAIN_DB_PREFIX, $table['purge']);
+            $where = str_replace($sourcePrefix, MAIN_DB_PREFIX, (string) ($table['purge'] ?? ''));
 
-            if (!isset($schema[strtolower((string) ($table['short'] ?? ''))])) {
+            // Rows added next to those of the target (document models): nothing to purge
+            if ($where === '' || !isset($schema[strtolower((string) ($table['short'] ?? ''))])) {
                 continue;
             }
 
@@ -2085,11 +2510,11 @@ function saturne_entity_transfer_import(DoliDB $db, string $sqlFile, array $opti
     if (!empty($manifest['tables']) && empty($options['dry_run'])) {
         foreach ($manifest['tables'] as $table) {
             $name  = str_replace($sourcePrefix, MAIN_DB_PREFIX, $table['name']);
-            $where = str_replace($sourcePrefix, MAIN_DB_PREFIX, $table['purge']);
+            $where = str_replace($sourcePrefix, MAIN_DB_PREFIX, (string) ($table['check'] ?? $table['purge'] ?? ''));
 
             // Already reported when its statements were skipped, counting its rows would
             // only repeat that the table is not here
-            if (!isset($schema[strtolower((string) ($table['short'] ?? ''))])) {
+            if ($where === '' || !isset($schema[strtolower((string) ($table['short'] ?? ''))])) {
                 continue;
             }
 
