@@ -1794,3 +1794,33 @@ function saturne_get_attendants_table_anchor(string $role, string $tableMode): s
 {
     return 'attendants-' . preg_replace('/[^A-Za-z0-9_-]/', '', $tableMode == 'advanced' ? $role : 'Attendant');
 }
+
+/**
+ * Check the module_name and object_type parameters of a page shared by the modules (agenda, documents, notes,
+ * attendants, mass signature) before the page loads the class and the library of the object.
+ *
+ * A missing or unknown value stops the page on an access denied message instead of a fatal require of
+ * '/class/.class.php' (Saturne#2045). Read both parameters with the aZ09 filter: they build a file path.
+ *
+ * @param  string $moduleName Module name of the page (module_name)
+ * @param  string $objectType Object type of the page (object_type)
+ * @param  bool   $needLib    True when the page also loads the library <module>_<object>.lib.php of the object
+ * @return void
+ */
+function saturne_check_shared_page_parameters(string $moduleName, string $objectType, bool $needLib = true): void
+{
+    $moduleNameLowerCase = dol_strtolower($moduleName);
+    if (empty($moduleNameLowerCase) || empty($objectType)) {
+        accessforbidden('ErrorBadParameters');
+    }
+
+    $files = [dol_buildpath('/' . $moduleNameLowerCase . '/class/' . $objectType . '.class.php')];
+    if ($needLib) {
+        $files[] = dol_buildpath('/' . $moduleNameLowerCase . '/lib/' . $moduleNameLowerCase . '_' . $objectType . '.lib.php');
+    }
+    foreach ($files as $file) {
+        if (!is_readable($file)) {
+            accessforbidden('ErrorBadParameters');
+        }
+    }
+}
