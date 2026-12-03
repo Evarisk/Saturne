@@ -1781,6 +1781,110 @@ function saturne_get_mail_failure(CMailFile $mailfile, string $recipient): array
 }
 
 /**
+ * Send its signature email to one attendant: the link to its own signature page, from the signature email template.
+ *
+ * The attendants page sends it to one attendant, a module may send it to many (DoliMeet, mass action of the session
+ * list). An attendant without an email takes the one of its user or contact, saved on it. Once sent, the attendant
+ * keeps the date and the content of the email, and is set back to pending.
+ *
+ * @param  SaturneSignature $signatory    Attendant
+ * @param  CommonObject     $object       Object the attendant signs
+ * @param  string           $moduleName   Name of the module of the object (DoliMeet...)
+ * @param  string           $documentType Type of the document signed, carried by the link
+ * @return array{status: string, email: string, message: string} Status: sent, noemail (no address), nosetup (email
+ *                                                                setup missing) or error. Message: HTML, escaped
+ * @throws Exception
+ */
+function saturne_send_signature_email(SaturneSignature $signatory, CommonObject $object, string $moduleName, string $documentType = ''): array
+{
+    global $conf, $db, $langs, $user;
+
+    require_once DOL_DOCUMENT_ROOT . '/core/class/CMailFile.class.php';
+    require_once __DIR__ . '/../class/saturnemail.class.php';
+
+    $langs->load('mails');
+
+    $attendantName = $langs->transnoentities($signatory->role) . ' ' . strtoupper($signatory->lastname) . ' ' . $signatory->firstname;
+
+    // No address on the attendant: the one of its user or contact, kept on the attendant for the next times
+    if (!dol_strlen($signatory->email)) {
+        $linkedEmail = '';
+        if ($signatory->element_type == 'user') {
+            // In its own object: $user is the logged-in user and must not be overwritten
+            $attendantUser = new User($db);
+            if ($attendantUser->fetch((int) $signatory->element_id) > 0) {
+                $linkedEmail = (string) $attendantUser->email;
+            }
+        } elseif ($signatory->element_type == 'socpeople') {
+            require_once DOL_DOCUMENT_ROOT . '/contact/class/contact.class.php';
+            $attendantContact = new Contact($db);
+            if ($attendantContact->fetch((int) $signatory->element_id) > 0) {
+                $linkedEmail = (string) $attendantContact->email;
+            }
+        }
+        if (dol_strlen($linkedEmail)) {
+            $signatory->email = $linkedEmail;
+            $signatory->update($user, 1);
+        }
+    }
+
+    $sendto = (string) $signatory->email;
+    if (!dol_strlen($sendto)) {
+        dol_syslog(__FUNCTION__ . ' no email for attendant ' . $signatory->id, LOG_WARNING);
+        return ['status' => 'noemail', 'email' => '', 'message' => dol_escape_htmltag($langs->transnoentities('NoEmailSet', $attendantName))];
+    }
+
+    $from = getDolGlobalString('MAIN_MAIL_EMAIL_FROM');
+    if (!dol_strlen($from) || (!getDolGlobalString('MAIN_MAIL_SMTPS_ID') && getDolGlobalInt('SATURNE_USE_ALL_EMAIL_MODE') <= 0)) {
+        $setupLink = '<a href="' . dol_buildpath('/admin/mails.php', 1) . '" target="_blank">' . $langs->trans('ConfigEmail') . '</a>';
+        return ['status' => 'nosetup', 'email' => $sendto, 'message' => $langs->trans('ErrorSetupEmail') . '<br>' . $setupLink];
+    }
+
+    // Substitutions of the template, then the link to the signature page of this attendant: the substitution function of
+    // Saturne only knows the attendant of the URL (signatoryID), absent when several attendants are emailed in a row
+    $substitutionarray                       = getCommonSubstitutionArray($langs, 0, null, $object);
+    $substitutionarray['__OBJECT_ELEMENT__'] = dol_strtolower($langs->transnoentities(ucfirst($object->element)));
+    complete_substitutions_array($substitutionarray, $langs, $object);
+    $signatureUrl = dol_buildpath('/saturne/public/signature/add_signature.php?track_id=' . $signatory->signature_url . '&entity=' . $conf->entity . '&module_name=' . strtolower($moduleName) . '&object_type=' . $object->element . '&document_type=' . $documentType, 3);
+    $substitutionarray['__SATURNE_SIGNATORY_URL__'] = '<a href=' . $signatureUrl . ' target="_blank">' . $langs->transnoentities('SignatureEmailURL') . '</a>';
+
+    $saturneMail = new SaturneMail($db, strtolower($moduleName), $object->element);
+    $result      = $saturneMail->fetch(getDolGlobalInt('SATURNE_EMAIL_TEMPLATE_SIGNATURE'));
+    $subject     = make_substitutions($result > 0 ? $saturneMail->topic : $langs->transnoentities('EmailSignatureTopic'), $substitutionarray);
+    $message     = make_substitutions($result > 0 ? $saturneMail->content : $langs->transnoentities('EmailSignatureContent'), $substitutionarray);
+
+    $mailfile = new CMailFile($subject, $sendto, $from, $message, [], [], [], '', '', 0, -1, '', '', '', '', 'mail');
+    if ($mailfile->error) {
+        return ['status' => 'error', 'email' => $sendto, 'message' => dol_escape_htmltag(implode(' ', array_filter(array_merge([$mailfile->error], (array) $mailfile->errors))))];
+    }
+
+    if (!$mailfile->sendfile()) {
+        // What happened and what to do first, the raw error of the mail server last
+        $failure      = saturne_get_mail_failure($mailfile, $sendto);
+        $errorMessage = dol_escape_htmltag($langs->transnoentities('SignatureEmailNotSentTo', $sendto)) . '<br>' . dol_escape_htmltag($failure['reason']);
+        // The setup and the raw error of the server are for the administrator, who can act on them
+        if ($failure['cause'] != 'recipient' && !empty($user->admin)) {
+            $errorMessage .= '<br><a href="' . DOL_URL_ROOT . '/admin/mails.php" target="_blank">' . $langs->trans('ConfigEmail') . '</a>';
+        }
+        if (dol_strlen($failure['detail']) && !empty($user->admin)) {
+            $errorMessage .= '<br><span class="opacitymedium">' . dol_escape_htmltag($langs->transnoentities('MailFailureTechnicalDetail', $failure['detail'])) . '</span>';
+        }
+        return ['status' => 'error', 'email' => $sendto, 'message' => $errorMessage];
+    }
+
+    $signatory->last_email_sent_date     = dol_now();
+    $signatory->context['email_msgid']   = $mailfile->msgid;
+    $signatory->context['email_from']    = $from;
+    $signatory->context['email_to']      = $sendto;
+    $signatory->context['email_subject'] = $subject;
+    $signatory->context['email_body']    = $message;
+    $signatory->update($user, 1);
+    $signatory->setPending($user, false);
+
+    return ['status' => 'sent', 'email' => $sendto, 'message' => dol_escape_htmltag($langs->transnoentities('SendEmailAt', $sendto))];
+}
+
+/**
  * Return the id of the attendants table of a role on the attendants page (view/saturne_attendants.php).
  *
  * The page comes back to that table after adding, deleting or emailing an attendant, instead of its top where the
