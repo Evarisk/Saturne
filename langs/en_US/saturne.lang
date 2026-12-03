@@ -160,6 +160,19 @@ PWAQRCodeGenerationManagement = Managing the generation of PWA QRCodes
 GeneratePWAQRCode             = PWA QRCode generation
 GeneratePWAQRCodeDescription  = This option generates the QRCode for the progressive web application
 
+# Install - Installation
+SaturnePwaInstallTitle            = Install the application
+SaturnePwaInstallDescription      = Open %s straight from your home screen
+SaturnePwaInstallButton           = Install
+SaturnePwaInstallLater            = Later
+SaturnePwaInstallIosStep1         = Tap the Safari <strong>Share</strong> button (at the bottom of the screen, or in the <strong>⋯</strong> menu)
+SaturnePwaInstallIosStep2         = Choose <strong>Add to Home Screen</strong>
+SaturnePwaInstallIosStep3         = Tap <strong>Add</strong>: the %s icon appears on your home screen
+SaturnePwaInstallOtherStep1       = Open the browser menu (<strong>⋮</strong> or <strong>☰</strong>)
+SaturnePwaInstallOtherStep2       = Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>
+SaturnePwaInstallOtherStep3       = Confirm: the %s icon appears on your home screen
+SaturnePwaInstallAlreadyInstalled = Already installed? Open %s from your phone's home screen.
+
 
 
 #
