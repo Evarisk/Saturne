@@ -862,6 +862,47 @@ function saturne_media_stored_name(string $fileName): string
 }
 
 /**
+ * Whether a file is a sound the media block lists and plays
+ *
+ * A browser records WebM (Chrome, Firefox) or MP4 (Safari, stored as m4a): both are listed with the usual formats
+ *
+ * @param  string $fileName File name
+ * @return bool             True for a sound
+ */
+function saturne_is_audio_file(string $fileName): bool
+{
+    return (bool) preg_match('/\.(wav|mp3|ogg|m4a|webm)$/i', $fileName);
+}
+
+/**
+ * Extension a recorded sound is stored under, from the type read in its content
+ *
+ * The name the browser sends says nothing of the content: the recorder names every record .wav. An audio-only WebM or
+ * MP4 may also be reported as a video, it is kept as a sound
+ *
+ * @param  string $mimeType Type read from the content (finfo)
+ * @return string           Extension, empty when the content is not a sound
+ */
+function saturne_audio_extension(string $mimeType): string
+{
+    $extensions = [
+        'audio/webm'     => 'webm',
+        'video/webm'     => 'webm',
+        'audio/ogg'      => 'ogg',
+        'video/ogg'      => 'ogg',
+        'audio/mp4'      => 'm4a',
+        'audio/x-m4a'    => 'm4a',
+        'video/mp4'      => 'm4a',
+        'audio/mpeg'     => 'mp3',
+        'audio/wav'      => 'wav',
+        'audio/x-wav'    => 'wav',
+        'audio/vnd.wave' => 'wav'
+    ];
+
+    return $extensions[$mimeType] ?? '';
+}
+
+/**
  * Path the ECM index keeps for the medias of a library: from the documents root, so the entity folder
  * comes first outside the main entity
  *
@@ -1761,7 +1802,7 @@ function saturne_render_media_block(string $moduleName, string $subDir = '', str
         if (dol_is_dir($uploadDir)) {
             $filearray = dol_dir_list($uploadDir, 'files', 0, '', '(\.meta|_preview.*\.png)$', 'date', SORT_DESC);
             foreach ($filearray as $file) {
-                if (preg_match('/\.(wav|mp3|ogg|m4a)$/i', $file['name'])) {
+                if (saturne_is_audio_file($file['name'])) {
                     $audioFiles[] = $file;
                 }
             }
@@ -2004,7 +2045,7 @@ function saturne_get_media_files(string $moduleName, string $subDir = '', string
 
         if (image_format_supported($fileName) >= 0) {
             $mediaType = 'image';
-        } elseif (preg_match('/\.(wav|mp3|ogg|m4a)$/i', $fileName)) {
+        } elseif (saturne_is_audio_file($fileName)) {
             $mediaType = 'audio';
         }
 
