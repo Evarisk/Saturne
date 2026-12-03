@@ -278,7 +278,7 @@ print load_fiche_titre($title, $linkback, 'title_setup');
 
 // Configuration header
 $head = saturne_admin_prepare_head();
-print dol_get_fiche_head($head, 'entitytransfer', $title, -1, 'saturne_color@saturne');
+print saturne_get_tabs_head($head, 'entitytransfer', $title, 'saturne_color@saturne');
 
 // Mode 1 is required, otherwise dol_dir_list() does not fill the size of the files
 $entityExports    = ($permissiontotransfer ? dol_dir_list($entityExportDir, 'files', 0, '\.zip$', '', 'date', SORT_DESC, 1) : []);

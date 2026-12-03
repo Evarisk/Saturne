@@ -276,4 +276,81 @@ class SaturneFunctionsTest extends TestCase
     {
         $this->assertSame('classic', saturne_get_list_filter_mode(''));
     }
+
+    // ─── saturne_admin_head_set_groups ────────────────────────────────────────
+
+    /**
+     * Tabs of a setup page, one per key, in the order of the keys
+     *
+     * @param  string[] $keys Keys of the tabs
+     * @return array          Tabs, as <module>_admin_prepare_head() builds them
+     */
+    private function adminHead(array $keys): array
+    {
+        return array_map(function ($key) {
+            return ['/admin/' . $key . '.php', $key, $key];
+        }, $keys);
+    }
+
+    /**
+     * Keys of the tabs of a group
+     *
+     * @param  array  $head     Tabs marked with their group
+     * @param  string $groupKey Key of the group
+     * @return string[]         Keys of its tabs, in the order of the bar
+     */
+    private function groupTabs(array $head, string $groupKey): array
+    {
+        return array_values(array_column(array_filter($head, function ($tab) use ($groupKey) {
+            return ($tab['group']['key'] ?? '') === $groupKey;
+        }), 2));
+    }
+
+    public function testAdminHeadOfSixTabsStaysFlat(): void
+    {
+        $head   = $this->adminHead(['question', 'sheet', 'control', 'documents', 'settings', 'about']);
+        $groups = ['objects' => ['label' => 'Objects', 'picto' => 'fas fa-list', 'tabs' => ['question', 'sheet']]];
+
+        $this->assertSame($head, saturne_admin_head_set_groups($head, $groups));
+    }
+
+    public function testAdminHeadPutsTheCommonTabsInTheSettingsGroup(): void
+    {
+        $head = $this->adminHead(['question', 'sheet', 'control', 'mapping', 'publicinterface', 'documents', 'settings', 'pwa', 'about']);
+
+        $result = saturne_admin_head_set_groups($head);
+
+        $this->assertSame(['publicinterface', 'documents', 'settings', 'pwa', 'about'], $this->groupTabs($result, 'settings'));
+        $this->assertSame('TabGroupSettings', $result[6]['group']['label']);
+        $this->assertSame('fas fa-cog', $result[6]['group']['picto']);
+        // The settings tab leads the group: the group tab of the bar opens it
+        $this->assertSame(0, $result[6]['group']['position']);
+    }
+
+    public function testAdminHeadPutsTheSettingsGroupLast(): void
+    {
+        $head   = $this->adminHead(['settings', 'question', 'questiongroup', 'answer', 'sheet', 'control', 'about']);
+        $groups = ['questions' => ['label' => 'Questions', 'picto' => 'fas fa-question', 'tabs' => ['question', 'questiongroup', 'answer']]];
+
+        $result = saturne_admin_head_set_groups($head, $groups);
+
+        $this->assertSame(['question', 'questiongroup', 'answer', 'sheet', 'control', 'settings', 'about'], array_column($result, 2));
+        $this->assertSame(range(0, 6), array_keys($result));
+        $this->assertSame(['question', 'questiongroup', 'answer'], $this->groupTabs($result, 'questions'));
+        $this->assertArrayNotHasKey('group', $result[3]);
+    }
+
+    public function testAdminHeadSettingsGroupTakesTheTabsOfTheModule(): void
+    {
+        $head   = $this->adminHead(['settings', 'pwa', 'pwa_app', 'calls', 'newsletter', 'propal', 'about']);
+        $groups = ['settings' => ['tabs' => ['settings', 'pwa', 'pwa_app', 'about']]];
+
+        $result = saturne_admin_head_set_groups($head, $groups);
+
+        $this->assertSame(['settings', 'pwa', 'pwa_app', 'about'], $this->groupTabs($result, 'settings'));
+        $this->assertSame(['calls', 'newsletter', 'propal'], array_slice(array_column($result, 2), 0, 3));
+        // Only the tabs are the module's: the label and the picto stay the common ones
+        $this->assertSame('TabGroupSettings', end($result)['group']['label']);
+        $this->assertSame('fas fa-cog', end($result)['group']['picto']);
+    }
 }

@@ -114,7 +114,7 @@ print load_fiche_titre($title, $linkback, 'title_setup');
 // Configuration header
 $preHead = $moduleNameLowerCase . '_admin_prepare_head';
 $head = $preHead();
-print dol_get_fiche_head($head, $object->element, $title, -1, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
+print saturne_get_tabs_head($head, $object->element, $title, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
 
 // Warns a user allowed to read the settings but not to change them
 require_once __DIR__ . '/../core/tpl/admin/admin_write_access_notice.tpl.php';

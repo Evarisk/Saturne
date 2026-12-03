@@ -434,12 +434,75 @@ function saturne_get_fiche_head(CommonObject $object, string $tabactive = '', st
         $conf->dol_optimize_smallscreen = 0;
     }
 
-    // Tabs put in groups by the module (saturne_head_set_groups()): one tab per group in the bar, the tabs of the
-    // group of the open page under it
-    $groupedHead = saturne_head_group_tabs($head, $tabactive);
+    print saturne_get_tabs_head($head, $tabactive, $title, $picto, $conf->browser->layout != 'phone' ? 0 : 5, 'saturne');
+}
 
-    print dol_get_fiche_head($groupedHead['head'], $groupedHead['tabActive'], $title, -1, $picto, 0, '', '', $conf->browser->layout != 'phone' ? 0 : 5, 'saturne');
-    print saturne_get_head_sub_tabs($groupedHead['subTabs'], $tabactive);
+/**
+ * Bar of tabs of a card or of a setup page, with the groups of saturne_head_set_groups(): one tab per group in the
+ * bar, the tabs of the group of the open page under it. A bar without any group is the one of Dolibarr
+ *
+ * @param  array  $head           Tabs
+ * @param  string $tabActive      Key of the tab of the open page
+ * @param  string $title          Title of the bar
+ * @param  string $picto          Picto of the bar
+ * @param  int    $limitToShow    Tabs shown before the others go in a menu, 0 for the setting of Dolibarr
+ * @param  string $moreTabsSuffix Suffix of the id of that menu
+ * @return string                 HTML
+ */
+function saturne_get_tabs_head(array $head, string $tabActive, string $title = '', string $picto = '', int $limitToShow = 0, string $moreTabsSuffix = ''): string
+{
+    $groupedHead = saturne_head_group_tabs($head, $tabActive);
+    if (empty($groupedHead['subTabs'])) {
+        return dol_get_fiche_head($groupedHead['head'], $groupedHead['tabActive'], $title, -1, $picto, 0, '', '', $limitToShow, $moreTabsSuffix);
+    }
+
+    // The tabs of the group go between the bar and the content, which dol_get_fiche_end() closes: they span the
+    // width of the page above what the content puts on its side, as the sections of a setup page
+    $out  = dol_get_fiche_head($groupedHead['head'], $groupedHead['tabActive'], $title, 1, $picto, 0, '', '', $limitToShow, $moreTabsSuffix);
+    $out .= saturne_get_head_sub_tabs($groupedHead['subTabs'], $tabActive);
+    $out .= "\n" . '<div id="dragDropAreaTabBar" class="tabBar">' . "\n";
+
+    return $out;
+}
+
+/**
+ * Put the tabs of the setup pages of a module in groups, as saturne_head_set_groups(), with a group for the tabs
+ * every module has: its settings, public interface, documents, PWA and about page. A bar of six tabs or less holds
+ * on one line and stays flat
+ *
+ * @param  array $head   Tabs of the setup pages, from <module>_admin_prepare_head()
+ * @param  array $groups Groups of the module, as for saturne_head_set_groups(). A group 'settings' changes the
+ *                       common one: only the values it gives, its tabs for instance
+ * @return array         Tabs, the ones of a group marked with it
+ */
+function saturne_admin_head_set_groups(array $head, array $groups = []): array
+{
+    global $langs;
+
+    if (count($head) <= 6) {
+        return $head;
+    }
+
+    $allGroups = [
+        'settings' => [
+            'label' => $langs->trans('TabGroupSettings'),
+            'picto' => 'fas fa-cog',
+            'tabs'  => ['settings', 'publicinterface', 'documents', 'pwa', 'about'],
+        ],
+    ];
+    foreach ($groups as $groupKey => $group) {
+        $allGroups[$groupKey] = array_merge($allGroups[$groupKey] ?? [], $group);
+    }
+
+    $head = saturne_head_set_groups($head, $allGroups);
+
+    // The common group closes the bar wherever the module puts its settings tab: the same bar in every module
+    ksort($head);
+    $settingsTabs = array_filter($head, function ($tab) {
+        return ($tab['group']['key'] ?? '') === 'settings';
+    });
+
+    return array_merge(array_diff_key($head, $settingsTabs), $settingsTabs);
 }
 
 /**
