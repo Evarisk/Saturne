@@ -38,6 +38,11 @@ class EntityTransferLibTest extends TestCase
      */
     public static function setUpBeforeClass(): void
     {
+        // The WHERE templates and the statements name their tables with the prefix of the install
+        if (!defined('MAIN_DB_PREFIX')) {
+            define('MAIN_DB_PREFIX', 'llx_');
+        }
+
         require_once __DIR__ . '/../../../lib/entity_transfer.lib.php';
     }
 
@@ -242,6 +247,137 @@ class EntityTransferLibTest extends TestCase
         $this->assertFalse(saturne_entity_transfer_is_external_module('user'));
         $this->assertFalse(saturne_entity_transfer_is_external_module('unknown'));
         $this->assertFalse(saturne_entity_transfer_is_external_module(''));
+    }
+
+    // ─── Tables that used to stay behind (#2049) ──────────────────────────────
+
+    public function testRightsAndDocumentModelsAreNoLongerExcluded(): void
+    {
+        $excluded = saturne_entity_transfer_excluded_tables();
+
+        $this->assertNotContains('user_rights', $excluded);
+        $this->assertNotContains('usergroup_rights', $excluded);
+        $this->assertNotContains('document_model', $excluded);
+        $this->assertContains('rights_def', $excluded);
+    }
+
+    public function testCoreScopeTakesContactsTimeAndRightsAlong(): void
+    {
+        $patterns = saturne_entity_transfer_core_patterns();
+
+        foreach (saturne_entity_transfer_resolved_tables() as $table) {
+            $this->assertContains($table, $patterns);
+        }
+    }
+
+    public function testConstantsAreWrittenWithoutTheirRowidAndPurgedByName(): void
+    {
+        $options = saturne_entity_transfer_table_options('const');
+
+        $this->assertSame(['rowid'], $options['drop_columns']);
+        $this->assertSame('names', $options['purge']);
+    }
+
+    public function testDocumentModelsAreAddedNextToThoseOfTheTarget(): void
+    {
+        $options = saturne_entity_transfer_table_options('document_model');
+
+        $this->assertSame('INSERT IGNORE INTO', $options['verb']);
+        $this->assertSame('none', $options['purge']);
+        $this->assertSame([], saturne_entity_transfer_table_options('societe'));
+    }
+
+    public function testStockMovementsFollowTheirWarehouse(): void
+    {
+        $schema = [
+            'entrepot'        => ['rowid' => 'int(11)', 'entity' => 'int(11)'],
+            'stock_mouvement' => ['rowid' => 'int(11)', 'fk_product' => 'int(11)', 'fk_entrepot' => 'int(11)']
+        ];
+
+        $child = saturne_entity_transfer_child_where('stock_mouvement', $schema);
+
+        $this->assertSame('fk_entrepot IN (SELECT rowid FROM llx_entrepot WHERE entity IN ({{ENTITIES}}))', $child['where']);
+    }
+
+    public function testRightsFollowTheExportedUsersOnly(): void
+    {
+        $schema = [
+            'user'        => ['rowid' => 'int(11)', 'entity' => 'int(11)'],
+            'usergroup'   => ['rowid' => 'int(11)', 'entity' => 'int(11)'],
+            'rights_def'  => ['id' => 'int(11)', 'entity' => 'int(11)'],
+            'user_rights' => ['rowid' => 'int(11)', 'entity' => 'int(11)', 'fk_user' => 'int(11)', 'fk_id' => 'int(11)']
+        ];
+
+        $where = saturne_entity_transfer_rights_where('user_rights', $schema, ['user']);
+
+        $this->assertStringContainsString('fk_user IN (SELECT rowid FROM llx_user WHERE entity IN ({{ENTITIES}}))', $where);
+        $this->assertStringContainsString('fk_id IN (SELECT id FROM llx_rights_def WHERE entity IN ({{ENTITIES}}))', $where);
+        $this->assertNull(saturne_entity_transfer_rights_where('usergroup_rights', $schema, ['user']));
+    }
+
+    public function testResolvedSelectFiltersTheTableBeforeTheJoin(): void
+    {
+        $sql = saturne_entity_transfer_resolved_select('usergroup_rights', 'entity IN (10)');
+
+        $this->assertStringContainsString('FROM (SELECT * FROM llx_usergroup_rights WHERE entity IN (10)) AS t', $sql);
+        $this->assertStringContainsString('d.id = t.fk_id AND d.entity = t.entity', $sql);
+        $this->assertStringEndsWith('ORDER BY t.rowid', $sql);
+    }
+
+    public function testAContactFindsItsTypeByCodeOnTheTarget(): void
+    {
+        $row = ['datecreate' => '2024-12-18 10:00:00', 'statut' => '4', 'element_id' => '13', 'fk_socpeople' => '20',
+            'element' => 'project', 'source' => 'internal', 'code' => 'PROJECTCONTRIBUTOR'];
+
+        $statement = saturne_entity_transfer_resolved_statement('element_contact', $row, 1, $this->quote());
+
+        $this->assertSame(
+            'INSERT IGNORE INTO llx_element_contact (`datecreate`, `statut`, `element_id`, `fk_c_type_contact`, `fk_socpeople`)'
+            . " SELECT '2024-12-18 10:00:00', 4, 13, rowid, 20 FROM llx_c_type_contact"
+            . " WHERE element = 'project' AND source = 'internal' AND code = 'PROJECTCONTRIBUTOR'",
+            $statement
+        );
+    }
+
+    public function testARightFindsItsDefinitionInTheTargetEntity(): void
+    {
+        $row = ['owner' => '41', 'module' => 'digiriskdolibarr', 'perms' => 'risk', 'subperms' => null];
+
+        $statement = saturne_entity_transfer_resolved_statement('usergroup_rights', $row, 1, $this->quote());
+
+        $this->assertSame(
+            'INSERT IGNORE INTO llx_usergroup_rights (`entity`, `fk_usergroup`, `fk_id`) SELECT 1, 41, id FROM llx_rights_def'
+            . " WHERE entity = 1 AND module = 'digiriskdolibarr' AND perms = 'risk' AND COALESCE(subperms, '') = ''",
+            $statement
+        );
+    }
+
+    public function testResolvedStatementsSurviveThePrefixRewriting(): void
+    {
+        $row = ['owner' => '7', 'module' => 'user', 'perms' => 'user', 'subperms' => 'lire'];
+
+        $statement = saturne_entity_transfer_resolved_statement('user_rights', $row, 1, $this->quote());
+
+        $this->assertStringContainsString('INTO llx_user_rights', $statement);
+        $this->assertSame($statement, saturne_entity_transfer_drop_unknown_columns($statement, ['entity']));
+    }
+
+    public function testNamesConditionNeverMatchesWithoutNames(): void
+    {
+        $this->assertSame('1 = 0', saturne_entity_transfer_names_condition('name', [], $this->quote()));
+        $this->assertSame("(name IN ('A', 'B'))", saturne_entity_transfer_names_condition('name', ['A', 'B', 'A'], $this->quote()));
+    }
+
+    /**
+     * Quote a value as the export does, without a database handler.
+     *
+     * @return callable Turns a value into an SQL literal
+     */
+    private function quote(): callable
+    {
+        return function ($value) {
+            return ($value === null ? 'NULL' : "'" . addslashes((string) $value) . "'");
+        };
     }
 
     /**
