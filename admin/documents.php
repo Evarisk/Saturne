@@ -338,7 +338,7 @@ print load_fiche_titre($title, $selectorAnchor, 'title_setup');
 $preHead = $moduleNameLowerCase . '_admin_prepare_head';
 $head    = $preHead();
 
-print dol_get_fiche_head($head, 'documents', $title, -1, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
+print saturne_get_tabs_head($head, 'documents', $title, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
 
 // Deleting a template file can not be undone: its delete button asks first
 if ($action == 'deletefile' && $modulepart == 'ecm' && $permissiontowrite) {

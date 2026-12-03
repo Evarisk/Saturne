@@ -513,3 +513,15 @@ TicketQuickEventTypeOther              = Other
 TicketQuickEventLabelPlaceholder       = E.g. Answer sent from Gmail
 TicketQuickEventDescriptionPlaceholder = E.g. a copy of the email sent, the minutes of the call
 TicketQuickEventCreated                = Event added to the ticket
+
+#
+# Tab groups - Groupes d'onglets
+#
+
+# Data - Donnée
+TabGroupSettings  = Settings
+TabGroupTools     = Tools
+TabGroupEcosystem = Ecosystem
+TabGroupSheet     = Sheet
+TabGroupDocuments = Documents
+TabGroupSpread    = Spread

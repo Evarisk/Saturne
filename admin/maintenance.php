@@ -94,7 +94,7 @@ print load_fiche_titre($title, $linkback, 'title_setup');
 
 // Configuration header
 $head = saturne_admin_prepare_head();
-print dol_get_fiche_head($head, 'maintenance', $title, -1, 'saturne_color@saturne');
+print saturne_get_tabs_head($head, 'maintenance', $title, 'saturne_color@saturne');
 
 // Both the listing and the deletion read the same scope, so what is displayed is what is removed
 $scope           = saturne_maintenance_scope($user, $conf);

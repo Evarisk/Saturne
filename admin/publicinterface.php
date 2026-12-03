@@ -131,7 +131,7 @@ print load_fiche_titre($title, $linkBack, 'title_setup');
 // Configuration header
 $preHead = $moduleNameLowerCase . '_admin_prepare_head';
 $head    = $preHead();
-print dol_get_fiche_head($head, 'publicinterface', $title, -1, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
+print saturne_get_tabs_head($head, 'publicinterface', $title, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
 
 require __DIR__ . '/../core/tpl/admin/object/object_const_view.tpl.php';
 

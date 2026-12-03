@@ -521,3 +521,15 @@ TicketQuickEventTypeOther              = Autre
 TicketQuickEventLabelPlaceholder       = Ex. : Réponse envoyée depuis Gmail
 TicketQuickEventDescriptionPlaceholder = Ex. : la copie du mail envoyé, le compte rendu de l'appel
 TicketQuickEventCreated                = Événement ajouté au ticket
+
+#
+# Tab groups - Groupes d'onglets
+#
+
+# Data - Donnée
+TabGroupSettings  = Paramètres
+TabGroupTools     = Outils
+TabGroupEcosystem = Écosystème
+TabGroupSheet     = Fiche
+TabGroupDocuments = Documents
+TabGroupSpread    = Diffusion

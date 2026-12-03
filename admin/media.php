@@ -127,7 +127,7 @@ print load_fiche_titre($title, $linkback, 'title_setup');
 
 // Configuration header
 $head = saturne_admin_prepare_head();
-print dol_get_fiche_head($head, 'media', $title, -1, 'saturne_color@saturne');
+print saturne_get_tabs_head($head, 'media', $title, 'saturne_color@saturne');
 
 // Build configuration values
 $dolibarrLimit = !empty($conf->global->MAIN_UPLOAD_DOC) ? $conf->global->MAIN_UPLOAD_DOC . ' Ko' : $langs->trans('NotDefined');

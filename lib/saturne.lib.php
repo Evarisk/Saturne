@@ -93,5 +93,19 @@ function saturne_admin_prepare_head(): array
 
     complete_head_from_modules($conf, $langs, null, $head, $h, 'saturne@saturne', 'remove');
 
-    return $head;
+    return saturne_admin_head_set_groups($head, [
+        'settings' => [
+            'tabs' => ['settings', 'about'],
+        ],
+        'tools' => [
+            'label' => $langs->trans('TabGroupTools'),
+            'picto' => 'fas fa-tools',
+            'tabs'  => ['media', 'entitytransfer', 'maintenance', 'redirection', 'javascripts'],
+        ],
+        'ecosystem' => [
+            'label' => $langs->trans('TabGroupEcosystem'),
+            'picto' => 'fas fa-puzzle-piece',
+            'tabs'  => ['evariskModule', 'eoxiaModule', 'information'],
+        ],
+    ]);
 }
