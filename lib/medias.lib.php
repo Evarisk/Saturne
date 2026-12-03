@@ -374,9 +374,12 @@ function saturne_show_medias_linked(string $modulepart, string $sdir, $size = 0,
                         if (empty($nolink)) {
                             $return .= saturne_media_editor_link($modulepart, $pdir . $photo, $galleryId, (is_object($object) ? (int) $object->id : 0), $mediaEntity);
                         }
-                        $widthName  = $moduleNameUpperCase . '_MEDIA_MAX_WIDTH_' . strtoupper($size);
-                        $heightName = $moduleNameUpperCase . '_MEDIA_MAX_HEIGHT_' . strtoupper($size);
-                        $return .= '<img width="' . $conf->global->$widthName . '" height="' . $conf->global->$heightName . '" class="photo photowithmargin"' . saturne_media_image_source(DOL_URL_ROOT . '/viewimage.php?modulepart=' . $modulepart . '&entity=' . $mediaEntity . '&file=' . urlencode($pdir . $photo), $dir . $photo, $deferImages) . ' data-object-id="' . (is_object($object) ? $object->id : 0) . '" loading="lazy" decoding="async">';
+                        // The size of the module, else the one of Saturne, as for the thumbs above: a page without
+                        // module, or a module without these constants, read an undefined property. A size set nowhere
+                        // leaves the image its own size, as the empty attribute did
+                        $imageWidth  = getDolGlobalInt($moduleNameUpperCase . '_MEDIA_MAX_WIDTH_' . strtoupper($size), getDolGlobalInt('SATURNE_MEDIA_MAX_WIDTH_' . strtoupper($size)));
+                        $imageHeight = getDolGlobalInt($moduleNameUpperCase . '_MEDIA_MAX_HEIGHT_' . strtoupper($size), getDolGlobalInt('SATURNE_MEDIA_MAX_HEIGHT_' . strtoupper($size)));
+                        $return .= '<img' . ($imageWidth > 0 ? ' width="' . $imageWidth . '"' : '') . ($imageHeight > 0 ? ' height="' . $imageHeight . '"' : '') . ' class="photo photowithmargin"' . saturne_media_image_source(DOL_URL_ROOT . '/viewimage.php?modulepart=' . $modulepart . '&entity=' . $mediaEntity . '&file=' . urlencode($pdir . $photo), $dir . $photo, $deferImages) . ' data-object-id="' . (is_object($object) ? $object->id : 0) . '" loading="lazy" decoding="async">';
                         if ($showfilename) {
                             $return .= '<br>' . $viewfilename;
                         }
