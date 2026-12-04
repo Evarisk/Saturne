@@ -126,6 +126,10 @@ window.saturne.menu.setMenu = function setMenu() {
     minimizeMenu();
   }
 
+  // Digirisk (GP/UT tree) and DigiQuali (sheet tree) hide the whole menu while their page loads, so that the
+  // full menu never shows before it is reduced: show it again once reduced, or it stays hidden (#2069)
+  menuLeft.promise().done(() => $('#id-left').css('display', ''));
+
   // Toggle au clic
   $('#id-left').off('click', '.blockvmenulast').on('click', '.blockvmenulast', function () {
     if (menuLeft.width() > 50) {
