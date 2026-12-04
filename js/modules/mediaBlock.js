@@ -270,8 +270,10 @@ window.saturne.mediaBlock.analysePhoto = function(filename, block, button) {
   var querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
   var formData       = new FormData();
 
+  // A reading the AI could not do is a warning, not a fault of the photo: yellow triangle, and the wand can be tried again
   var onFailure = function(error) {
-    icon.attr('class', 'fas fa-times');
+    icon.attr('class', 'fas fa-exclamation-triangle');
+    button.addClass('saturne-media-ai--warning');
     $.jnotify(button.data('error'), 'error', true);
     if (error) {
       console.error(error);
@@ -283,6 +285,7 @@ window.saturne.mediaBlock.analysePhoto = function(filename, block, button) {
   formData.append('sub_dir', context.subdir);
 
   button.prop('disabled', true);
+  button.removeClass('saturne-media-ai--warning');
   icon.attr('class', 'fas fa-circle-notch fa-spin');
 
   $.ajax({

@@ -113,6 +113,42 @@ if ($action == 'uploadPhoto' && !empty($mediaBlockDir) && !empty($conf->global->
     }
 }
 
+// Record a voice message through the media block. Stored under the type read in its content, not the name the
+// recorder sends (always .wav): anything but a sound is refused
+if ($action == 'add_audio' && !empty($mediaBlockDir) && !empty($mediaBlockSubDir) && !empty($conf->global->MAIN_UPLOAD_DOC)) {
+    $mediaBlockAudio    = isset($_FILES['audio']) ? $_FILES['audio'] : [];
+    $mediaBlockAudioExt = '';
+    $mediaBlockAudioTmp = (!empty($mediaBlockAudio['tmp_name']) && !is_array($mediaBlockAudio['tmp_name'])) ? $mediaBlockAudio['tmp_name'] : '';
+
+    if ($mediaBlockAudioTmp !== '' && empty($mediaBlockAudio['error'])) {
+        $finfo              = new finfo(FILEINFO_MIME_TYPE);
+        $mediaBlockAudioExt = saturne_audio_extension((string) $finfo->file($mediaBlockAudioTmp));
+    }
+
+    if ($mediaBlockAudioExt === '') {
+        setEventMessages($langs->trans('ErrorFileNotAnAudio'), null, 'errors');
+    } else {
+        if (!dol_is_dir($mediaBlockDir)) {
+            dol_mkdir($mediaBlockDir);
+        }
+
+        $mediaBlockAudioName = dol_print_date(dol_now(), 'dayhourlog', 'tzuser') . '_audio.' . $mediaBlockAudioExt;
+        $mediaBlockResult    = dol_move_uploaded_file($mediaBlockAudioTmp, $mediaBlockDir . '/' . $mediaBlockAudioName, 0, 0, (int) $mediaBlockAudio['error'], 0, 'audio');
+        if (!is_int($mediaBlockResult) || $mediaBlockResult <= 0) {
+            setEventMessages($langs->trans('ErrorFileNotUploaded'), null, 'errors');
+        }
+    }
+}
+
+// Remove a voice message through the media block: a sound of the block folder only
+if ($action == 'delete_audio' && !empty($mediaBlockDir) && !empty($mediaBlockSubDir)) {
+    $mediaBlockAudioName = dol_sanitizeFileName(GETPOST('filename', 'alphanohtml'));
+
+    if (saturne_is_audio_file($mediaBlockAudioName) && dol_is_file($mediaBlockDir . '/' . $mediaBlockAudioName)) {
+        dol_delete_file($mediaBlockDir . '/' . $mediaBlockAudioName);
+    }
+}
+
 // Link medias of the module library to the block: they are copied, the library keeps its own
 if ($action == 'linkPhoto' && !empty($mediaBlockDir)) {
     require_once DOL_DOCUMENT_ROOT . '/core/lib/images.lib.php';

@@ -160,6 +160,19 @@ PWAQRCodeGenerationManagement = Gestion de la génération des QRCodes PWA
 GeneratePWAQRCode             = Génération du QRCode PWA
 GeneratePWAQRCodeDescription  = Cette option permet de générer le QRCode de l'application web progressive
 
+# Install - Installation
+SaturnePwaInstallTitle            = Installer l'application
+SaturnePwaInstallDescription      = Ouvrez %s directement depuis votre écran d'accueil
+SaturnePwaInstallButton           = Installer
+SaturnePwaInstallLater            = Plus tard
+SaturnePwaInstallIosStep1         = Touchez le bouton <strong>Partager</strong> de Safari (en bas de l'écran, ou dans le menu <strong>⋯</strong>)
+SaturnePwaInstallIosStep2         = Choisissez <strong>Sur l'écran d'accueil</strong>
+SaturnePwaInstallIosStep3         = Touchez <strong>Ajouter</strong> : l'icône %s apparaît sur votre écran d'accueil
+SaturnePwaInstallOtherStep1       = Ouvrez le menu du navigateur (<strong>⋮</strong> ou <strong>☰</strong>)
+SaturnePwaInstallOtherStep2       = Choisissez <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>
+SaturnePwaInstallOtherStep3       = Confirmez : l'icône %s apparaît sur votre écran d'accueil
+SaturnePwaInstallAlreadyInstalled = Déjà installée ? Ouvrez %s depuis l'écran d'accueil de votre téléphone.
+
 
 
 #
@@ -508,3 +521,15 @@ TicketQuickEventTypeOther              = Autre
 TicketQuickEventLabelPlaceholder       = Ex. : Réponse envoyée depuis Gmail
 TicketQuickEventDescriptionPlaceholder = Ex. : la copie du mail envoyé, le compte rendu de l'appel
 TicketQuickEventCreated                = Événement ajouté au ticket
+
+#
+# Tab groups - Groupes d'onglets
+#
+
+# Data - Donnée
+TabGroupSettings  = Paramètres
+TabGroupTools     = Outils
+TabGroupEcosystem = Écosystème
+TabGroupSheet     = Fiche
+TabGroupDocuments = Documents
+TabGroupSpread    = Diffusion

@@ -32,8 +32,9 @@ if (file_exists('../saturne.main.inc.php')) {
 }
 
 // Get module parameters
-$moduleName = GETPOST('module_name', 'alpha');
+$moduleName = GETPOST('module_name', 'aZ09');
 $objectType = GETPOST('object_type', 'aZ09');
+saturne_check_shared_page_parameters($moduleName, $objectType, false);
 
 $moduleNameLowerCase = strtolower($moduleName);
 

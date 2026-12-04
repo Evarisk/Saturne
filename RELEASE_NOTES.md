@@ -1,68 +1,65 @@
-# [Saturne] [23.12.0] - Onglets des fiches regroupés - Corbeille et participants fiabilisés
+# [Saturne] [23.13.0] - Onglets d'administration regroupés - Transfert d'entité complet
 
-Description : les modules peuvent regrouper les onglets de leurs fiches, avec un onglet par groupe et les onglets du groupe ouvert juste en dessous. Un élément mis à la corbeille affiche un statut traduit et sa suppression peut être tracée, et la page des participants revient sur le bon tableau après chaque action.
+Description : les pages d'administration regroupent leurs onglets, comme les fiches depuis la 23.12.0, en commençant par celles de Saturne. Le transfert d'une entité vers une autre instance emmène désormais contacts, droits, modèles, temps passés et mouvements de stock sans manquer de mémoire, et plusieurs erreurs PHP disparaissent.
 
 ## Nouvelles fonctionnalités et innovations
 
-### Fiches
+### Administration
 
-* Un module peut regrouper les onglets de ses fiches. La barre n'affiche plus qu'un onglet par groupe, et les onglets du groupe ouvert s'affichent en pastilles juste en dessous, celui de la page en surbrillance. Les pages et leurs adresses ne changent pas.
-* Première utilisation : Digirisk 23.12.0. Sa page société passe de 15 onglets à 5, et la fiche d'un groupement ou d'une unité de travail de 18 à 6.
-* Un module peut aussi nommer l'onglet des événements « Événements » au lieu de « Événements/Agenda », quand la place manque.
+* Les pages d'administration regroupent leurs onglets, comme les fiches depuis la 23.12.0 : la barre n'affiche plus qu'un onglet par groupe, et les onglets du groupe ouvert s'affichent juste en dessous, sur toute la largeur de la page. Les pages et leurs adresses ne changent pas.
+* L'administration de Saturne passe à trois groupes : **Outils** (Bibliothèque médias, Transfert d'entité, Maintenance, Redirections, Javascripts), **Écosystème** (modules Evarisk, modules Eoxia, Contribution) et **Paramètres** (Réglages, À propos).
+* Dans les modules, le groupe **Paramètres** réunit Réglages, Interface publique, Documents, PWA et À propos, et ferme toujours la barre : on le retrouve au même endroit dans chaque module. Une barre de six onglets ou moins reste à plat.
+* Les prochaines versions de DigiQuali, Digirisk, DoliMeet, DoliSIRH et ReedCRM regroupent ainsi leur administration.
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.12.0/onglets-groupes.png" alt="Page société de Digirisk : cinq onglets (Information, Évaluation, Documents, Événements, Diffusion), le groupe Documents ouvert et ses sept sous-onglets en pastilles sous la barre, Document unique en surbrillance">
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.13.0/onglets-admin-groupes.png" alt="Administration de Saturne : trois onglets (Outils, Écosystème, Paramètres), le groupe Outils ouvert et ses cinq sous-onglets en pastilles sous la barre, Bibliothèque médias en surbrillance">
+
+### Pour les modules
+
+* Un module peut créer ses groupes d'utilisateurs par défaut, avec leurs droits, à son activation. Chaque groupe n'est créé qu'une fois : renommé, retouché ou supprimé à la main, il reste tel quel aux activations suivantes, et un groupe du même nom déjà présent est repris sans toucher à ses droits. Première utilisation : les groupes Commercial et Direction commerciale de ReedCRM.
+* Les applications mobiles (PWA) des modules disposent d'un bandeau commun « Installer l'application », avec une aide pas à pas quand le navigateur n'offre pas de bouton d'installation (iPhone, iPad, Firefox). Le bandeau disparaît quand l'application est déjà installée, et pour la session après « Plus tard ».
+* Le mail de signature d'un participant passe par une fonction commune : un module peut l'envoyer à plusieurs participants d'un coup (action de masse des sessions de DoliMeet). Depuis la page des participants, l'envoi ne change pas.
 
 ## Améliorations & corrections
 
-### Corbeille
+### Transfert d'entité
 
-* Un élément mis à la corbeille affiche son statut traduit, « Dans la corbeille », au lieu de « Trashed ».
-* La mise à la corbeille d'un élément est transmise aux autres modules comme une suppression : ils peuvent l'enregistrer dans les événements de l'élément.
-
-### Participants
-
-* Après l'ajout, la suppression ou l'envoi d'un e-mail à un participant, la page revient sur son tableau au lieu de remonter en haut, et le titre du tableau n'est plus caché par la barre du haut.
-* Sur téléphone, le tableau des participants défile dans son propre cadre au lieu d'élargir toute la page.
+* Le transfert emmène aussi les contacts des objets, les droits des utilisateurs et des groupes, les modèles de documents, les temps passés et les mouvements de stock, qu'il fallait jusqu'ici reprendre à la main après l'import.
+* L'import ne retire plus de l'instance cible que les constantes présentes dans l'export : celles posées par l'installation et par l'activation des modules sur la cible sont gardées.
+* L'export d'une grosse entité ne s'arrête plus sur une erreur de mémoire : les tables à gros contenus (signatures, textes longs) sont lues par petits lots, et chaque lot reprend après le dernier lu au lieu de tout relire.
 
 ### Médias
 
-* Dans la fenêtre de la médiathèque, l'en-tête tient sur la ligne du titre, la croix de fermeture reste en haut à droite et l'icône de recherche est dans son champ. Les photos s'affichent entières au lieu d'être rognées, et la case de sélection se voit sur une photo claire comme sur une photo sombre.
-* Un clic sur l'étoile de la photo favorite ne vide plus toutes les étoiles du bloc.
-* Une image illisible (fichier tronqué, ou qui n'est pas une image malgré son extension) n'affiche plus d'avertissement PHP au calcul de sa vignette.
+* Les enregistrements audio du bloc média sont gardés sur toutes les pages qui l'affichent, et plus seulement sur la page de démonstration de Saturne. Ils sont enregistrés sous leur vrai format (WebM ou MP4 selon le navigateur), et seul un son est accepté.
+* Quand l'IA ne peut pas lire une photo, la baguette affiche un triangle jaune d'avertissement au lieu d'une croix : la lecture n'a pas abouti et peut être relancée.
+* Les photos liées affichées hors d'un module prennent la taille réglée dans Saturne, sans avertissement PHP.
 
-### Tableaux de bord
+### Pages partagées
 
-* L'export CSV d'un graphique ne s'arrête plus sur une erreur fatale quand le dossier temporaire du module a été purgé.
+* Les pages Agenda, Documents, Notes, Participants et Signature appelées sans leurs paramètres affichent « Paramètres incorrects » au lieu d'une erreur fatale.
 
-### Multi-société
+### Documents
 
-* En mode transverse, les listes de choix d'utilisateurs (création d'un contrôle ou d'un questionnaire DigiQuali, applications mobiles) ne proposent plus que les membres de l'entité, comme les listes de Dolibarr.
+* Une signature qui n'est pas une image lisible (fichier vide ou abîmé) est laissée de côté à la génération du document, sans avertissement PHP, et signalée dans le journal de Dolibarr.
 
 ### Compatibilité
 
-* Plus d'avertissement de dépréciation sous PHP 8.4 sur les paramètres facultatifs.
-* Les modules peuvent nommer leurs tâches planifiées par une clé de traduction : réactiver un module dans une autre langue ne duplique plus ses tâches planifiées.
+* Plus d'avertissement d'obsolescence sous PHP 8.5 sur l'accueil de Saturne.
 
 ## Testez les nouveautés maintenant
 
-**Allez tester les onglets regroupés sur la page société de Digirisk, sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
+**Allez voir les onglets regroupés de l'administration de Saturne sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
 
-## Comparaison des versions [23.11.0](https://github.com/Evarisk/Saturne/compare/23.11.0...23.12.0) et 23.12.0
+## Comparaison des versions [23.12.0](https://github.com/Evarisk/Saturne/compare/23.12.0...23.13.0) et 23.13.0
 
-* [#2037] [Medias] fix: gallery header, whole photos, readable selection box and search icon [`4eb95ff9`](https://github.com/Evarisk/Saturne/commit/4eb95ff9)
-* [#2031] [Tabs] feat: libellé de l'onglet agenda au choix du module (agendaTabName) [`a8e66ab0`](https://github.com/Evarisk/Saturne/commit/a8e66ab0)
-* [#2031] [Tabs] feat: onglets d'une fiche regroupés, un onglet par groupe et les sous-onglets du groupe ouvert sous la barre [`02faffe9`](https://github.com/Evarisk/Saturne/commit/02faffe9)
-* [#2033] [Element] fix: statut « Dans la corbeille » traduit [`cb777ca2`](https://github.com/Evarisk/Saturne/commit/cb777ca2)
-* [#2029] [Element] fix: la mise à la corbeille d'un élément envoie son déclencheur _DELETE [`facd930b`](https://github.com/Evarisk/Saturne/commit/facd930b)
-* [#2024] [Object] fix: sélecteurs d'utilisateurs limités aux membres de l'entité en mode transverse de Multi-société [`65bc7474`](https://github.com/Evarisk/Saturne/commit/65bc7474)
-* [#2023] [Dashboard] fix: CSV export of a graph creates the temp directory of the module instead of ending on a fatal error [`09c976a6`](https://github.com/Evarisk/Saturne/commit/09c976a6)
-* Fix PHP 8.4 implicit nullable parameter deprecations. [`984c3b83`](https://github.com/Evarisk/Saturne/commit/984c3b83)
-* [#637] [Attendants] fix: attendants table scrolling within its own frame on a phone [`4f39ad07`](https://github.com/Evarisk/Saturne/commit/4f39ad07)
-* [#2018] [Media] fix: saturne_vignette() sans warning sur une image illisible [`a48a659a`](https://github.com/Evarisk/Saturne/commit/a48a659a)
-* [#991] [Attendants] fix: title of the attendants table clear of the sticky top bar when the page scrolls to it [`a58580c3`](https://github.com/Evarisk/Saturne/commit/a58580c3)
-* [#991] [Attendants] fix: back on the table of the attendant after adding, deleting or emailing one [`abc49e6e`](https://github.com/Evarisk/Saturne/commit/abc49e6e)
-* [#2015] [Doc] docs: étape « Mise en ligne » de la vidéo dans le mémo de release (youtube-page, chaîne, fiche) [`dd64c4a2`](https://github.com/Evarisk/Saturne/commit/dd64c4a2)
-* [#2014] [Medias] fix: a click on the star of the favorite photo no longer empties every star [`473e4217`](https://github.com/Evarisk/Saturne/commit/473e4217)
-* [#2012] [JS] style: the last six excluded files pass JSHint, .jshintignore emptied [`ad13be6a`](https://github.com/Evarisk/Saturne/commit/ad13be6a)
-* [#1311] [JS] style: mediaGallery.js passes JSHint, ignore markers removed [`917a3896`](https://github.com/Evarisk/Saturne/commit/917a3896)
-* [#2006] [Cron] fix: helper giving the scheduled jobs of a module their translation key as label [`0b108ed3`](https://github.com/Evarisk/Saturne/commit/0b108ed3)
+* [#2060] [Tabs] feat: onglets regroupés sur toutes les barres, pages d'administration comprises [`44499760`](https://github.com/Evarisk/Saturne/commit/44499760)
+* [#2058] [Medias] fix: l'audio du bloc média est enregistré par le gabarit commun, sous son vrai format [`1b0b2541`](https://github.com/Evarisk/Saturne/commit/1b0b2541)
+* [#2055] [Medias] fix: plus de warnings « Undefined property _MEDIA_MAX_WIDTH_LARGE » dans saturne_show_medias_linked() [`1eb9f168`](https://github.com/Evarisk/Saturne/commit/1eb9f168)
+* [#2043] [Documents] fix: signature qui n'est pas une image lisible laissée de côté sans avertissement, curl_close() retiré [`c2881836`](https://github.com/Evarisk/Saturne/commit/c2881836)
+* Evarisk/dolimeet#817 [Signature] rework: envoi du mail de signature d'un participant dans saturne_send_signature_email() [`d7a6a189`](https://github.com/Evarisk/Saturne/commit/d7a6a189)
+* [#2051] [EntityTransfer] fix: export lu par pages adaptées aux colonnes et par clé, sans dépasser la mémoire [`54d74629`](https://github.com/Evarisk/Saturne/commit/54d74629)
+* [#2049] [EntityTransfer] fix: contacts, droits, modèles, temps et stock suivent l'entité, la purge garde les constantes de la cible [`281143e0`](https://github.com/Evarisk/Saturne/commit/281143e0)
+* [#2047] [PWA] add: bandeau « Installer l'application » commun aux PWA des modules [`8d0429b8`](https://github.com/Evarisk/Saturne/commit/8d0429b8)
+* [#2045] [Documents] fix: pied de page sans objet chargé (page refusée) sans avertissement [`28ce00dc`](https://github.com/Evarisk/Saturne/commit/28ce00dc)
+* [#2045] [Vues] fix: pages partagées sans module_name ou object_type refusées proprement, plus d'erreur fatale [`e6545dcc`](https://github.com/Evarisk/Saturne/commit/e6545dcc)
+* Eoxia/reedcrm#422 [Medias] fix: lecture IA d'une photo en échec signalée par un triangle jaune, plus par une croix [`08507184`](https://github.com/Evarisk/Saturne/commit/08507184)
+* [#2032] [Module] feat: créer les groupes d'utilisateurs par défaut d'un module à son activation [`237000bb`](https://github.com/Evarisk/Saturne/commit/237000bb)

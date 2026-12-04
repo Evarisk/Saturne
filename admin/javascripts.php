@@ -75,7 +75,7 @@ print load_fiche_titre($title, $linkback, 'title_setup');
 
 // Configuration header
 $head = saturne_admin_prepare_head();
-print dol_get_fiche_head($head, 'javascripts', $title, -1, 'saturne_color@saturne');
+print saturne_get_tabs_head($head, 'javascripts', $title, 'saturne_color@saturne');
 
 print load_fiche_titre($langs->trans('JavascriptsConfig'), '', '');
 

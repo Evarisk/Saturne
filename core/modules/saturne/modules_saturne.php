@@ -618,7 +618,8 @@ class SaturneDocumentModel extends CommonDocGenerator
                             // Scale the sharp _small thumbnail of the logo down into the 128x72 px box of the former
                             // _mini one, keeping its aspect ratio
                             $ratio     = 1;
-                            $imageSize = getimagesize($val);
+                            // An empty or unreadable file warns and gives false: the ratio stays 1
+                            $imageSize = @getimagesize($val);
                             if (is_array($imageSize) && $imageSize[0] > 0 && $imageSize[1] > 0) {
                                 $ratio = min(128 / $imageSize[0], 72 / $imageSize[1], 1);
                             }
@@ -636,14 +637,19 @@ class SaturneDocumentModel extends CommonDocGenerator
                         $listLines->setVars($key, '', true, 'UTF-8');
                     }
                 } elseif (preg_match('/signature/', $key) && is_file($val)) {
-                    $imageSize = getimagesize($val);
-                    $newWidth  = 200;
-                    if ($imageSize[0]) {
+                    // A signature file that is not a readable image (empty, damaged) is left out of the document: it warned
+                    // in getimagesize(), then read an offset of false (Saturne#2043)
+                    $imageSize = @getimagesize($val);
+                    if (is_array($imageSize) && $imageSize[0] > 0) {
+                        $newWidth  = 200;
                         $ratio     = $newWidth / $imageSize[0];
                         $newHeight = $ratio * $imageSize[1];
                         dol_imageResizeOrCrop($val, 0, $newWidth, $newHeight);
+                        $listLines->setImage($key, $val);
+                    } else {
+                        dol_syslog(__METHOD__ . ' signature ' . $key . ' is not a readable image: ' . $val, LOG_WARNING);
+                        $listLines->setVars($key, '', true, 'UTF-8');
                     }
-                    $listLines->setImage($key, $val);
                 } elseif (preg_match('/nocheck/', $key)) { // Text without check
                     $listLines->setVars($key, $val, true, 'UTF-8');
                 } elseif (empty($val) && $val != '0') { // Text.

@@ -277,5 +277,10 @@
     &:disabled {
       cursor: progress;
     }
+
+    // The AI could not read the photo: a warning, not an error (mediaBlock.js)
+    &--warning {
+      background-color: $color__yellow;
+    }
   }
 }
