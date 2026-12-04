@@ -40,6 +40,8 @@
     font-size: 13px;
     font-weight: 600;
     color: $theme-text-soft !important;
+    // The background marks the hover: the underline of the core theme would only repeat it
+    text-decoration: none;
     transition: background-color $theme-transition, color $theme-transition;
   }
 
