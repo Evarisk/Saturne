@@ -58,12 +58,13 @@ window.saturne.menu.event = function initializeEvents() {};
  * Action set menu
  *
  * @since   8.5.0
- * @version 22.0.0
+ * @version 23.14.0
  *
  * @return {void}
  */
 window.saturne.menu.setMenu = function setMenu() {
-  const menuLeft        = $('#id-left .vmenu');
+  // The div only: the menu links carry the vmenu class too, and would get the animated width
+  const menuLeft        = $('#id-left div.vmenu');
   const menuElement     = menuLeft.find('a.vmenu, span.vmenudisabled, span.vmenu, a.vsmenu, a.help');
   const minimizeElement = menuElement.find('.saturne-toggle-menu');
   const searchBox       = menuLeft.find('.blockvmenusearch');
@@ -92,6 +93,9 @@ window.saturne.menu.setMenu = function setMenu() {
     menuLeft.css('overflow', 'hidden');
     menuLeft.find('.menu_titre, .menu_contenu, .blockvmenu, .blockvmenupair, .blockvmenuimpair').css({ 'max-width': '40px', 'overflow': 'hidden' });
 
+    // State class: the theme centres the remaining pictos in the narrow column (css/scss/theme/_navigation.scss)
+    $('#id-left').addClass('saturne-menu-minimized');
+
     minimizeElement.attr('title', 'Agrandir le menu');
     minimizeElement.removeClass('fa-chevron-circle-left').addClass('fa-chevron-circle-right');
 
@@ -110,6 +114,7 @@ window.saturne.menu.setMenu = function setMenu() {
     $('#id-left').css('overflow', '');
     menuLeft.css('overflow', '');
     menuLeft.find('.menu_titre, .menu_contenu, .blockvmenu, .blockvmenupair, .blockvmenuimpair').css({ 'max-width': '', 'overflow': '' });
+    $('#id-left').removeClass('saturne-menu-minimized');
 
     minimizeElement.attr('title', 'Réduire le menu');
     minimizeElement.removeClass('fa-chevron-circle-right').addClass('fa-chevron-circle-left');

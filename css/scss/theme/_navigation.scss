@@ -93,4 +93,49 @@
       border: none;
     }
   }
+
+  /* Reduced left menu (js/modules/menu.js): only the pictos are left, centred in the 30px column */
+  #id-left.saturne-menu-minimized div.vmenu {
+    /* eldy puts 8px on the left but 2px plus a 10px padding on the right: even them out */
+    margin-right: 0;
+    margin-left: 10px;
+
+    /* eldy also gives the blocks and the links (which carry the vmenu class) a left margin */
+    .blockvmenu {
+      margin-right: 0;
+      margin-left: 0;
+      padding-right: 0;
+      padding-left: 0;
+    }
+
+    /* eldy sizes them to the full menu (238px): let them follow the narrow block instead */
+    div.menu_titre,
+    div.menu_contenu {
+      width: auto;
+    }
+
+    a.vmenu:link,
+    a.vmenu:visited,
+    span.vmenu,
+    span.vmenudisabled,
+    a.vsmenu:link,
+    a.vsmenu:visited,
+    span.vsmenu,
+    span.vsmenudisabled,
+    a.help:link {
+      width: auto;
+      margin-right: 0;
+      margin-left: 0;
+      padding-right: 0;
+      padding-left: 0;
+      text-align: center;
+    }
+
+    /* Some module menus print their picto with an inline padding-right, which would push it off centre */
+    .pictofixedwidth {
+      margin-right: 0;
+      padding-right: 0 !important;
+      text-align: center;
+    }
+  }
 }
