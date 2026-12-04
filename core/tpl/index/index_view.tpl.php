@@ -182,7 +182,8 @@ if (getDolGlobalInt($moduleShowPatchNote) > 0 && getDolGlobalInt('SATURNE_SHOW_P
                     $data = json_decode($output);
                 }
 
-                curl_close($ch);
+                // curl_close() does nothing since PHP 8.0 and is deprecated in 8.5: freeing the handle is enough
+                unset($ch);
 
                 $html = '';
                 if ($data && isset($data->body)) {

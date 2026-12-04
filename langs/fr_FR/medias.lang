@@ -78,6 +78,7 @@ Recording                 = Enregistrement en cours...
 NoAudioYet                = Aucun enregistrement audio pour le moment
 UploadInProgress          = Téléchargement en cours
 ErrorFileNotAnImage       = Le fichier envoyé n'est pas une image valide
+ErrorFileNotAnAudio       = Le fichier envoyé n'est pas un enregistrement audio valide
 AddFile                   = Ajouter un document
 NoFile                    = Aucun document
 AudioLibrary              = Bibliothèque audio

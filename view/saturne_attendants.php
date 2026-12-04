@@ -32,9 +32,10 @@ if (file_exists('../saturne.main.inc.php')) {
 }
 
 // Get module parameters
-$moduleName   = GETPOST('module_name', 'alpha');
-$objectType   = GETPOST('object_type', 'alpha');
+$moduleName   = GETPOST('module_name', 'aZ09');
+$objectType   = GETPOST('object_type', 'aZ09');
 $documentType = GETPOST('document_type', 'alpha');
+saturne_check_shared_page_parameters($moduleName, $objectType);
 
 $moduleNameLowerCase = strtolower($moduleName);
 
@@ -194,89 +195,15 @@ if (empty($resHook)) {
         $signatoryID = GETPOST('signatoryID', 'int');
         $signatory->fetch((int) $signatoryID);
 
-        $langs->load('mails');
-        if (!dol_strlen($signatory->email)) {
-            if ($signatory->element_type == 'user') {
-                // Load the attendant in its own object: $user is the logged-in user and must not be overwritten
-                $usertmp = new User($db);
-                $usertmp->fetch((int) $signatory->element_id);
-                if (dol_strlen($usertmp->email)) {
-                    $signatory->email = $usertmp->email;
-                    $signatory->update($user, 1);
-                } else {
-                    setEventMessage($langs->trans('NoEmailSet', $langs->transnoentities($signatory->role) . ' ' . strtoupper($signatory->lastname) . ' ' . $signatory->firstname), 'warnings');
-                }
-            } elseif ($signatory->element_type == 'socpeople') {
-                $contact->fetch((int) $signatory->element_id);
-                if (dol_strlen($contact->email)) {
-                    $signatory->email = $contact->email;
-                    $signatory->update($user, 1);
-                } else {
-                    setEventMessage($langs->trans('NoEmailSet', $langs->transnoentities($signatory->role) . ' ' . strtoupper($signatory->lastname) . ' ' . $signatory->firstname), 'warnings');
-                }
-            }
+        // The same sending as the mass action of the modules (saturne_send_signature_email())
+        $sendResult = saturne_send_signature_email($signatory, $object, $moduleName, $documentType);
+        if ($sendResult['status'] == 'sent') {
+            setEventMessages($sendResult['message'], []);
+            // Prevent form reloading page, back on the table of the attendant
+            header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode . '#' . saturne_get_attendants_table_anchor($signatory->role, $attendantTableMode));
+            exit;
         }
-
-        $sendto = $signatory->email;
-        if (dol_strlen($sendto) && (!empty($conf->global->MAIN_MAIL_EMAIL_FROM))) {
-            require_once DOL_DOCUMENT_ROOT . '/core/class/CMailFile.class.php';
-
-            $from = $conf->global->MAIN_MAIL_EMAIL_FROM;
-
-            // Make substitution in email content
-            $substitutionarray                       = getCommonSubstitutionArray($langs, 0, null, $object);
-            $substitutionarray['__OBJECT_ELEMENT__'] = dol_strtolower($langs->transnoentities(ucfirst($object->element)));
-            complete_substitutions_array($substitutionarray, $langs, $object, $parameters);
-
-            $result  = $saturneMail->fetch(getDolGlobalInt('SATURNE_EMAIL_TEMPLATE_SIGNATURE'));
-            $subject = $result > 0 ? $saturneMail->topic : $langs->transnoentities('EmailSignatureTopic');
-            $message = $result > 0 ? $saturneMail->content : $langs->transnoentities('EmailSignatureContent');
-
-            $subject = make_substitutions($subject, $substitutionarray);
-            $message = make_substitutions($message, $substitutionarray);
-
-            // Create form object
-            // Send mail (substitutionarray must be done just before this)
-            $mailfile = new CMailFile($subject, $sendto, $from, $message, [], [], [], '', '', 0, -1, '', '', '', '', 'mail');
-            if ($mailfile->error) {
-                setEventMessages($mailfile->error, $mailfile->errors, 'errors');
-            } elseif (!empty($conf->global->MAIN_MAIL_SMTPS_ID) || $conf->global->SATURNE_USE_ALL_EMAIL_MODE > 0) {
-                $result = $mailfile->sendfile();
-                if ($result) {
-                    $signatory->last_email_sent_date      = dol_now();
-                    $signatory->context['email_msgid']    = $mailfile->msgid;
-                    $signatory->context['email_from']     = $from;
-                    $signatory->context['email_to']       = $sendto;
-                    $signatory->context['email_subject']  = $subject;
-                    $signatory->context['email_body']     = $message;
-                    $signatory->update($user, 1);
-                    $signatory->setPending($user, false);
-                    setEventMessages($langs->trans('SendEmailAt', $signatory->email), []);
-                    // Prevent form reloading page, back on the table of the attendant
-                    header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode . '#' . saturne_get_attendants_table_anchor($signatory->role, $attendantTableMode));
-                    exit;
-                } else {
-                    // What happened and what to do first, the raw error of the mail server last
-                    $failure      = saturne_get_mail_failure($mailfile, $sendto);
-                    $errorMessage = dol_escape_htmltag($langs->transnoentities('SignatureEmailNotSentTo', $sendto)) . '<br>' . dol_escape_htmltag($failure['reason']);
-                    // The setup and the raw error of the server are for the administrator, who can act on them
-                    if ($failure['cause'] != 'recipient' && !empty($user->admin)) {
-                        $errorMessage .= '<br><a href="' . DOL_URL_ROOT . '/admin/mails.php" target="_blank">' . $langs->trans('ConfigEmail') . '</a>';
-                    }
-                    if (dol_strlen($failure['detail']) && !empty($user->admin)) {
-                        $errorMessage .= '<br><span class="opacitymedium">' . dol_escape_htmltag($langs->transnoentities('MailFailureTechnicalDetail', $failure['detail'])) . '</span>';
-                    }
-                    setEventMessages($errorMessage, [], 'errors');
-                }
-            } else {
-                $url = '<a href="' . dol_buildpath('/admin/mails.php', 1) . '" target="_blank">' . $langs->trans('ConfigEmail') . '</a>';
-                setEventMessages($langs->trans('ErrorSetupEmail') . '<br>' . $url, [], 'warnings');
-            }
-        } else {
-            $langs->load('errors');
-            setEventMessages($langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('MailTo')), [], 'warnings');
-            dol_syslog('Try to send email with no recipient defined', LOG_WARNING);
-        }
+        setEventMessages($sendResult['message'], [], $sendResult['status'] == 'error' ? 'errors' : 'warnings');
     }
 
     $paramname2 = 'module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode';

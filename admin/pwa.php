@@ -105,7 +105,7 @@ print load_fiche_titre($title, $linkBack, 'title_setup');
 // Configuration header
 $preHead = $moduleNameLowerCase . '_admin_prepare_head';
 $head    = $preHead();
-print dol_get_fiche_head($head, 'pwa', $title, -1, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
+print saturne_get_tabs_head($head, 'pwa', $title, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
 
 print '<a class="marginrightonly" href="' . $startUrl . '" target="_blank">' . img_picto('', 'url', 'class="pictofixedwidth"') . $langs->trans('PWA') . '</a>';
 print showValueWithClipboardCPButton($startUrl, 0, 'none');
