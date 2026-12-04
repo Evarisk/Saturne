@@ -107,7 +107,8 @@ saturne_header(0, '', $title, $help_url);
 
 if ($id > 0 || !empty($ref)) {
     saturne_get_fiche_head($object, 'note', $title);
-    saturne_banner_tab($object, 'ref', '', 1, 'ref', 'ref', '', ((!empty($object->photo) && dol_strlen($handlePhoto) > 0) ? $handlePhoto : false));
+    // handle_photo is the module's choice, made like its card: an object may have no photo field (Digirisk standard: company logo given by a hook)
+    saturne_banner_tab($object, 'ref', '', 1, 'ref', 'ref', '', dol_strlen($handlePhoto) > 0);
 
     print '<div class="fichecenter">';
 
