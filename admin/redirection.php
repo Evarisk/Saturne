@@ -146,7 +146,7 @@ print load_fiche_titre($title, '', 'title_setup');
 // Configuration header
 $preHead = $moduleNameLowerCase . '_admin_prepare_head';
 $head    = $preHead();
-print dol_get_fiche_head($head, 'redirection', $title, -1, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
+print saturne_get_tabs_head($head, 'redirection', $title, $moduleNameLowerCase . '_color@' . $moduleNameLowerCase);
 
 print load_fiche_titre($langs->trans('ShortUrlRoot'), '', '');
 

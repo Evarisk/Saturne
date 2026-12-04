@@ -1492,7 +1492,9 @@ window.saturne.mediaGallery.readFileAI = function(e) {
 
   let fullButton = $(this);
   let icon = fullButton.find('.button-icon');
-  icon.removeClass('fa-magic').addClass('fa-circle-notch fa-spin');
+  // A new try clears the warning of the previous one
+  fullButton.removeClass('colorerror');
+  icon.removeClass('fa-magic fa-exclamation-triangle').addClass('fa-circle-notch fa-spin');
 
   let descriptionTextarea = $('textarea#description');
 
@@ -1532,14 +1534,15 @@ window.saturne.mediaGallery.readFileAI = function(e) {
         descriptionTextarea.val(descValue);
 
       } else {
+        // A reading the AI could not do is a warning (yellow triangle), not a fault of the photo
         fullButton.addClass('colorerror');
-        icon.removeClass('fa-circle-notch fa-spin').addClass('fa-times');
+        icon.removeClass('fa-circle-notch fa-spin').addClass('fa-exclamation-triangle');
         console.error(response.error);
       }
     },
     error: function(xhr, status, error) {
       fullButton.addClass('colorerror');
-      icon.removeClass('fa-circle-notch fa-spin').addClass('fa-times');
+      icon.removeClass('fa-circle-notch fa-spin').addClass('fa-exclamation-triangle');
     }
   });
 };

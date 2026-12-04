@@ -719,3 +719,128 @@ function saturne_migrate_cronjob_labels(DolibarrModules $module): int
 
     return $changes;
 }
+
+/**
+ * Create the default user groups of a module in the current entity, to call in init() after _init()
+ *
+ * Before _init(), the rights of the module are not in llx_rights_def yet. A group is created once and its id kept in a
+ * constant of the entity: a group renamed or with rights removed by hand is never changed again, and a group deleted
+ * by hand does not come back when the module is enabled again (the Saturne index page does it after each update). A
+ * group of the same name already in the entity, made by hand, is taken over as it is, without any right added or
+ * removed. The right of a module that is not enabled does not exist yet and is skipped.
+ *
+ * A right is given by its id, or by its module, perms and subperms. The id suits the rights of the core: it never
+ * changes, while the names stored in llx_rights_def stay those of the version that enabled the module (an instance
+ * migrated from an older Dolibarr keeps propale/cloturer for right 26, the descriptor now declares propal_advance/close).
+ * The names suit the rights of the module itself, written again by remove() and _init() at each activation
+ *
+ * @param  DolibarrModules $module Descriptor of the module being enabled
+ * @param  array           $groups Groups to create, each ['const' => constant keeping its id, 'label' => translation
+ *                                 key of its name, 'note' => translation key of its description (optional),
+ *                                 'rights' => [id, [module, perms], [module, perms, subperms], ...]]
+ * @return int                     Number of groups created, -1 if KO (error in $module->error)
+ */
+function saturne_create_default_user_groups(DolibarrModules $module, array $groups): int
+{
+    global $conf, $langs;
+
+    require_once DOL_DOCUMENT_ROOT . '/core/lib/admin.lib.php';
+    require_once DOL_DOCUMENT_ROOT . '/user/class/usergroup.class.php';
+
+    $db      = $module->db;
+    $created = 0;
+
+    if (!empty($module->langfiles)) {
+        $langs->loadLangs($module->langfiles);
+    }
+
+    foreach ($groups as $group) {
+        $constName = $group['const'] ?? '';
+        $name      = !empty($group['label']) ? $langs->transnoentities($group['label']) : '';
+        if ($constName === '' || $name === '') {
+            continue;
+        }
+
+        // Created or taken over before: whatever the group became since, it belongs to the users of the instance
+        if (getDolGlobalInt($constName) > 0) {
+            continue;
+        }
+
+        $sql   = 'SELECT rowid FROM ' . MAIN_DB_PREFIX . 'usergroup';
+        $sql  .= " WHERE nom = '" . $db->escape($name) . "'";
+        $sql  .= ' AND entity = ' . ((int) $conf->entity);
+        $resql = $db->query($sql);
+        if (!$resql) {
+            $module->error = $db->lasterror();
+            return -1;
+        }
+        $existingGroup = $db->fetch_object($resql);
+        $db->free($resql);
+
+        if ($existingGroup) {
+            dolibarr_set_const($db, $constName, (int) $existingGroup->rowid, 'integer', 0, '', $conf->entity);
+            continue;
+        }
+
+        $db->begin();
+
+        $userGroup         = new UserGroup($db);
+        $userGroup->name   = $name;
+        $userGroup->entity = $conf->entity;
+        $userGroup->note   = !empty($group['note']) ? $langs->transnoentities($group['note']) : '';
+        $groupId           = $userGroup->create();
+        if ($groupId <= 0) {
+            $module->error = $userGroup->error ?: $db->lasterror();
+            $db->rollback();
+            return -1;
+        }
+
+        foreach ($group['rights'] ?? [] as $right) {
+            $sql  = 'SELECT id FROM ' . MAIN_DB_PREFIX . 'rights_def';
+            $sql .= ' WHERE entity = ' . ((int) $conf->entity);
+            if (!is_array($right)) {
+                $sql .= ' AND id = ' . ((int) $right);
+            } else {
+                $sql .= " AND module = '" . $db->escape($right[0] ?? '') . "'";
+                $sql .= " AND perms = '" . $db->escape($right[1] ?? '') . "'";
+                if (!empty($right[2])) {
+                    $sql .= " AND subperms = '" . $db->escape($right[2]) . "'";
+                } else {
+                    $sql .= " AND (subperms IS NULL OR subperms = '')";
+                }
+            }
+            $resql = $db->query($sql);
+            if (!$resql) {
+                $module->error = $db->lasterror();
+                $db->rollback();
+                return -1;
+            }
+            $rightDefinition = $db->fetch_object($resql);
+            $db->free($resql);
+            if (!$rightDefinition) {
+                continue;
+            }
+
+            if ($userGroup->addrights((int) $rightDefinition->id) < 0) {
+                $module->error = $userGroup->error ?: $db->lasterror();
+                $db->rollback();
+                return -1;
+            }
+        }
+
+        if (dolibarr_set_const($db, $constName, $groupId, 'integer', 0, '', $conf->entity) < 0) {
+            $module->error = $db->lasterror();
+            $db->rollback();
+            return -1;
+        }
+
+        $db->commit();
+        $created++;
+    }
+
+    if ($created > 0) {
+        dol_syslog(__FUNCTION__ . ' ' . $module->name . ': ' . $created . ' user groups created', LOG_NOTICE);
+    }
+
+    return $created;
+}

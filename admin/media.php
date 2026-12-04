@@ -106,49 +106,9 @@ if ($action == 'uploadPhoto' && !empty($moduleName) && !empty($conf->global->MAI
     }
 }
 
-if ($action == 'delete_audio') {
-    $audioModule    = GETPOST('module_name', 'alpha');
-    $audioSubDir    = GETPOST('sub_dir', 'alpha');
-    $audioFilename  = GETPOST('filename', 'alpha');
-    $audioModLower  = !empty($audioModule) ? dol_strtolower($audioModule) : 'saturne';
-    $audioSubDirRes = !empty($audioSubDir) ? $audioSubDir : 'test_medias';
-
-    $uploadDir = !empty($conf->$audioModLower->dir_output)
-        ? $conf->$audioModLower->dir_output
-        : $conf->ecm->dir_output . '/' . $audioModLower;
-    $uploadDir .= '/' . $audioSubDirRes;
-
-    $filePath = $uploadDir . '/' . basename($audioFilename);
-    if (!empty($audioFilename) && file_exists($filePath) && dol_delete_file($filePath)) {
-        setEventMessages($langs->trans('FileDeleted'), null, 'mesgs');
-    } else {
-        setEventMessages($langs->trans('ErrorFileNotDeleted'), null, 'errors');
-    }
-}
-
-if ($action == 'add_audio' && !empty($_FILES['audio']['tmp_name'])) {
-    $audioModule    = GETPOST('module_name', 'alpha');
-    $audioSubDir    = GETPOST('sub_dir', 'alpha');
-    $audioModLower  = !empty($audioModule) ? dol_strtolower($audioModule) : 'saturne';
-    $audioSubDirRes = !empty($audioSubDir) ? $audioSubDir : 'test_medias';
-
-    $uploadDir = !empty($conf->$audioModLower->dir_output)
-        ? $conf->$audioModLower->dir_output
-        : $conf->ecm->dir_output . '/' . $audioModLower;
-    $uploadDir .= '/' . $audioSubDirRes;
-
-    if (!dol_is_dir($uploadDir)) {
-        dol_mkdir($uploadDir);
-    }
-
-    $fileName = dol_print_date(dol_now(), 'dayhourlog') . '_audio.wav';
-    $destFile = $uploadDir . '/' . $fileName;
-
-    if (move_uploaded_file($_FILES['audio']['tmp_name'], $destFile)) {
-        setEventMessages($langs->trans('PhotoWellSent'), null, 'mesgs');
-    } else {
-        setEventMessages($langs->trans('PhotoNotSent'), null, 'errors');
-    }
+// The voice messages of the demonstration blocks go through the template every page rendering the block includes
+if (in_array($action, ['add_audio', 'delete_audio'], true)) {
+    require_once __DIR__ . '/../core/tpl/actions/media_block_actions.tpl.php';
 }
 
 /*
@@ -167,7 +127,7 @@ print load_fiche_titre($title, $linkback, 'title_setup');
 
 // Configuration header
 $head = saturne_admin_prepare_head();
-print dol_get_fiche_head($head, 'media', $title, -1, 'saturne_color@saturne');
+print saturne_get_tabs_head($head, 'media', $title, 'saturne_color@saturne');
 
 // Build configuration values
 $dolibarrLimit = !empty($conf->global->MAIN_UPLOAD_DOC) ? $conf->global->MAIN_UPLOAD_DOC . ' Ko' : $langs->trans('NotDefined');
@@ -196,7 +156,7 @@ if ($dirExists) {
     $photoFiles   = dol_dir_list($uploadDirRaw, 'files', 0, '\.(png|jpg|jpeg|gif|webp|PNG|JPG|JPEG|GIF|WEBP)$', '(\.meta|_preview.*\.png)$', 'date', SORT_DESC);
     $nbFilesPhoto = is_array($photoFiles) ? count($photoFiles) : 0;
 
-    $audioFiles   = dol_dir_list($uploadDirRaw, 'files', 0, '\.(wav|mp3|ogg|m4a|WAV|MP3|OGG|M4A)$', '(\.meta)$', 'date', SORT_DESC);
+    $audioFiles   = dol_dir_list($uploadDirRaw, 'files', 0, '\.(wav|mp3|ogg|m4a|webm|WAV|MP3|OGG|M4A|WEBM)$', '(\.meta)$', 'date', SORT_DESC);
     $nbFilesAudio = is_array($audioFiles) ? count($audioFiles) : 0;
 }
 
@@ -315,7 +275,7 @@ print '</tr>';
 
 print '<tr class="oddeven">';
 print '  <td>' . $langs->trans('MediaAllowedTypesAudio') . '</td>';
-print '  <td><strong>.wav, .mp3, .ogg, .m4a</strong></td>';
+print '  <td><strong>.wav, .mp3, .ogg, .m4a, .webm</strong></td>';
 print '</tr>';
 
 print '</tbody>';

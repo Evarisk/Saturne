@@ -434,12 +434,75 @@ function saturne_get_fiche_head(CommonObject $object, string $tabactive = '', st
         $conf->dol_optimize_smallscreen = 0;
     }
 
-    // Tabs put in groups by the module (saturne_head_set_groups()): one tab per group in the bar, the tabs of the
-    // group of the open page under it
-    $groupedHead = saturne_head_group_tabs($head, $tabactive);
+    print saturne_get_tabs_head($head, $tabactive, $title, $picto, $conf->browser->layout != 'phone' ? 0 : 5, 'saturne');
+}
 
-    print dol_get_fiche_head($groupedHead['head'], $groupedHead['tabActive'], $title, -1, $picto, 0, '', '', $conf->browser->layout != 'phone' ? 0 : 5, 'saturne');
-    print saturne_get_head_sub_tabs($groupedHead['subTabs'], $tabactive);
+/**
+ * Bar of tabs of a card or of a setup page, with the groups of saturne_head_set_groups(): one tab per group in the
+ * bar, the tabs of the group of the open page under it. A bar without any group is the one of Dolibarr
+ *
+ * @param  array  $head           Tabs
+ * @param  string $tabActive      Key of the tab of the open page
+ * @param  string $title          Title of the bar
+ * @param  string $picto          Picto of the bar
+ * @param  int    $limitToShow    Tabs shown before the others go in a menu, 0 for the setting of Dolibarr
+ * @param  string $moreTabsSuffix Suffix of the id of that menu
+ * @return string                 HTML
+ */
+function saturne_get_tabs_head(array $head, string $tabActive, string $title = '', string $picto = '', int $limitToShow = 0, string $moreTabsSuffix = ''): string
+{
+    $groupedHead = saturne_head_group_tabs($head, $tabActive);
+    if (empty($groupedHead['subTabs'])) {
+        return dol_get_fiche_head($groupedHead['head'], $groupedHead['tabActive'], $title, -1, $picto, 0, '', '', $limitToShow, $moreTabsSuffix);
+    }
+
+    // The tabs of the group go between the bar and the content, which dol_get_fiche_end() closes: they span the
+    // width of the page above what the content puts on its side, as the sections of a setup page
+    $out  = dol_get_fiche_head($groupedHead['head'], $groupedHead['tabActive'], $title, 1, $picto, 0, '', '', $limitToShow, $moreTabsSuffix);
+    $out .= saturne_get_head_sub_tabs($groupedHead['subTabs'], $tabActive);
+    $out .= "\n" . '<div id="dragDropAreaTabBar" class="tabBar">' . "\n";
+
+    return $out;
+}
+
+/**
+ * Put the tabs of the setup pages of a module in groups, as saturne_head_set_groups(), with a group for the tabs
+ * every module has: its settings, public interface, documents, PWA and about page. A bar of six tabs or less holds
+ * on one line and stays flat
+ *
+ * @param  array $head   Tabs of the setup pages, from <module>_admin_prepare_head()
+ * @param  array $groups Groups of the module, as for saturne_head_set_groups(). A group 'settings' changes the
+ *                       common one: only the values it gives, its tabs for instance
+ * @return array         Tabs, the ones of a group marked with it
+ */
+function saturne_admin_head_set_groups(array $head, array $groups = []): array
+{
+    global $langs;
+
+    if (count($head) <= 6) {
+        return $head;
+    }
+
+    $allGroups = [
+        'settings' => [
+            'label' => $langs->trans('TabGroupSettings'),
+            'picto' => 'fas fa-cog',
+            'tabs'  => ['settings', 'publicinterface', 'documents', 'pwa', 'about'],
+        ],
+    ];
+    foreach ($groups as $groupKey => $group) {
+        $allGroups[$groupKey] = array_merge($allGroups[$groupKey] ?? [], $group);
+    }
+
+    $head = saturne_head_set_groups($head, $allGroups);
+
+    // The common group closes the bar wherever the module puts its settings tab: the same bar in every module
+    ksort($head);
+    $settingsTabs = array_filter($head, function ($tab) {
+        return ($tab['group']['key'] ?? '') === 'settings';
+    });
+
+    return array_merge(array_diff_key($head, $settingsTabs), $settingsTabs);
 }
 
 /**
@@ -1781,6 +1844,110 @@ function saturne_get_mail_failure(CMailFile $mailfile, string $recipient): array
 }
 
 /**
+ * Send its signature email to one attendant: the link to its own signature page, from the signature email template.
+ *
+ * The attendants page sends it to one attendant, a module may send it to many (DoliMeet, mass action of the session
+ * list). An attendant without an email takes the one of its user or contact, saved on it. Once sent, the attendant
+ * keeps the date and the content of the email, and is set back to pending.
+ *
+ * @param  SaturneSignature $signatory    Attendant
+ * @param  CommonObject     $object       Object the attendant signs
+ * @param  string           $moduleName   Name of the module of the object (DoliMeet...)
+ * @param  string           $documentType Type of the document signed, carried by the link
+ * @return array{status: string, email: string, message: string} Status: sent, noemail (no address), nosetup (email
+ *                                                                setup missing) or error. Message: HTML, escaped
+ * @throws Exception
+ */
+function saturne_send_signature_email(SaturneSignature $signatory, CommonObject $object, string $moduleName, string $documentType = ''): array
+{
+    global $conf, $db, $langs, $user;
+
+    require_once DOL_DOCUMENT_ROOT . '/core/class/CMailFile.class.php';
+    require_once __DIR__ . '/../class/saturnemail.class.php';
+
+    $langs->load('mails');
+
+    $attendantName = $langs->transnoentities($signatory->role) . ' ' . strtoupper($signatory->lastname) . ' ' . $signatory->firstname;
+
+    // No address on the attendant: the one of its user or contact, kept on the attendant for the next times
+    if (!dol_strlen($signatory->email)) {
+        $linkedEmail = '';
+        if ($signatory->element_type == 'user') {
+            // In its own object: $user is the logged-in user and must not be overwritten
+            $attendantUser = new User($db);
+            if ($attendantUser->fetch((int) $signatory->element_id) > 0) {
+                $linkedEmail = (string) $attendantUser->email;
+            }
+        } elseif ($signatory->element_type == 'socpeople') {
+            require_once DOL_DOCUMENT_ROOT . '/contact/class/contact.class.php';
+            $attendantContact = new Contact($db);
+            if ($attendantContact->fetch((int) $signatory->element_id) > 0) {
+                $linkedEmail = (string) $attendantContact->email;
+            }
+        }
+        if (dol_strlen($linkedEmail)) {
+            $signatory->email = $linkedEmail;
+            $signatory->update($user, 1);
+        }
+    }
+
+    $sendto = (string) $signatory->email;
+    if (!dol_strlen($sendto)) {
+        dol_syslog(__FUNCTION__ . ' no email for attendant ' . $signatory->id, LOG_WARNING);
+        return ['status' => 'noemail', 'email' => '', 'message' => dol_escape_htmltag($langs->transnoentities('NoEmailSet', $attendantName))];
+    }
+
+    $from = getDolGlobalString('MAIN_MAIL_EMAIL_FROM');
+    if (!dol_strlen($from) || (!getDolGlobalString('MAIN_MAIL_SMTPS_ID') && getDolGlobalInt('SATURNE_USE_ALL_EMAIL_MODE') <= 0)) {
+        $setupLink = '<a href="' . dol_buildpath('/admin/mails.php', 1) . '" target="_blank">' . $langs->trans('ConfigEmail') . '</a>';
+        return ['status' => 'nosetup', 'email' => $sendto, 'message' => $langs->trans('ErrorSetupEmail') . '<br>' . $setupLink];
+    }
+
+    // Substitutions of the template, then the link to the signature page of this attendant: the substitution function of
+    // Saturne only knows the attendant of the URL (signatoryID), absent when several attendants are emailed in a row
+    $substitutionarray                       = getCommonSubstitutionArray($langs, 0, null, $object);
+    $substitutionarray['__OBJECT_ELEMENT__'] = dol_strtolower($langs->transnoentities(ucfirst($object->element)));
+    complete_substitutions_array($substitutionarray, $langs, $object);
+    $signatureUrl = dol_buildpath('/saturne/public/signature/add_signature.php?track_id=' . $signatory->signature_url . '&entity=' . $conf->entity . '&module_name=' . strtolower($moduleName) . '&object_type=' . $object->element . '&document_type=' . $documentType, 3);
+    $substitutionarray['__SATURNE_SIGNATORY_URL__'] = '<a href=' . $signatureUrl . ' target="_blank">' . $langs->transnoentities('SignatureEmailURL') . '</a>';
+
+    $saturneMail = new SaturneMail($db, strtolower($moduleName), $object->element);
+    $result      = $saturneMail->fetch(getDolGlobalInt('SATURNE_EMAIL_TEMPLATE_SIGNATURE'));
+    $subject     = make_substitutions($result > 0 ? $saturneMail->topic : $langs->transnoentities('EmailSignatureTopic'), $substitutionarray);
+    $message     = make_substitutions($result > 0 ? $saturneMail->content : $langs->transnoentities('EmailSignatureContent'), $substitutionarray);
+
+    $mailfile = new CMailFile($subject, $sendto, $from, $message, [], [], [], '', '', 0, -1, '', '', '', '', 'mail');
+    if ($mailfile->error) {
+        return ['status' => 'error', 'email' => $sendto, 'message' => dol_escape_htmltag(implode(' ', array_filter(array_merge([$mailfile->error], (array) $mailfile->errors))))];
+    }
+
+    if (!$mailfile->sendfile()) {
+        // What happened and what to do first, the raw error of the mail server last
+        $failure      = saturne_get_mail_failure($mailfile, $sendto);
+        $errorMessage = dol_escape_htmltag($langs->transnoentities('SignatureEmailNotSentTo', $sendto)) . '<br>' . dol_escape_htmltag($failure['reason']);
+        // The setup and the raw error of the server are for the administrator, who can act on them
+        if ($failure['cause'] != 'recipient' && !empty($user->admin)) {
+            $errorMessage .= '<br><a href="' . DOL_URL_ROOT . '/admin/mails.php" target="_blank">' . $langs->trans('ConfigEmail') . '</a>';
+        }
+        if (dol_strlen($failure['detail']) && !empty($user->admin)) {
+            $errorMessage .= '<br><span class="opacitymedium">' . dol_escape_htmltag($langs->transnoentities('MailFailureTechnicalDetail', $failure['detail'])) . '</span>';
+        }
+        return ['status' => 'error', 'email' => $sendto, 'message' => $errorMessage];
+    }
+
+    $signatory->last_email_sent_date     = dol_now();
+    $signatory->context['email_msgid']   = $mailfile->msgid;
+    $signatory->context['email_from']    = $from;
+    $signatory->context['email_to']      = $sendto;
+    $signatory->context['email_subject'] = $subject;
+    $signatory->context['email_body']    = $message;
+    $signatory->update($user, 1);
+    $signatory->setPending($user, false);
+
+    return ['status' => 'sent', 'email' => $sendto, 'message' => dol_escape_htmltag($langs->transnoentities('SendEmailAt', $sendto))];
+}
+
+/**
  * Return the id of the attendants table of a role on the attendants page (view/saturne_attendants.php).
  *
  * The page comes back to that table after adding, deleting or emailing an attendant, instead of its top where the
@@ -1793,4 +1960,34 @@ function saturne_get_mail_failure(CMailFile $mailfile, string $recipient): array
 function saturne_get_attendants_table_anchor(string $role, string $tableMode): string
 {
     return 'attendants-' . preg_replace('/[^A-Za-z0-9_-]/', '', $tableMode == 'advanced' ? $role : 'Attendant');
+}
+
+/**
+ * Check the module_name and object_type parameters of a page shared by the modules (agenda, documents, notes,
+ * attendants, mass signature) before the page loads the class and the library of the object.
+ *
+ * A missing or unknown value stops the page on an access denied message instead of a fatal require of
+ * '/class/.class.php' (Saturne#2045). Read both parameters with the aZ09 filter: they build a file path.
+ *
+ * @param  string $moduleName Module name of the page (module_name)
+ * @param  string $objectType Object type of the page (object_type)
+ * @param  bool   $needLib    True when the page also loads the library <module>_<object>.lib.php of the object
+ * @return void
+ */
+function saturne_check_shared_page_parameters(string $moduleName, string $objectType, bool $needLib = true): void
+{
+    $moduleNameLowerCase = dol_strtolower($moduleName);
+    if (empty($moduleNameLowerCase) || empty($objectType)) {
+        accessforbidden('ErrorBadParameters');
+    }
+
+    $files = [dol_buildpath('/' . $moduleNameLowerCase . '/class/' . $objectType . '.class.php')];
+    if ($needLib) {
+        $files[] = dol_buildpath('/' . $moduleNameLowerCase . '/lib/' . $moduleNameLowerCase . '_' . $objectType . '.lib.php');
+    }
+    foreach ($files as $file) {
+        if (!is_readable($file)) {
+            accessforbidden('ErrorBadParameters');
+        }
+    }
 }
