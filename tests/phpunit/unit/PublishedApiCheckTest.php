@@ -149,4 +149,36 @@ class PublishedApiCheckTest extends TestCase
             array_keys($analysis['guards'])
         );
     }
+
+    // ─── API defined nowhere (#2075) ──────────────────────────────────────────
+
+    public function testUnknownApiKeepsSaturneNamesDefinedNowhere(): void
+    {
+        $known    = [
+            'function' => ['saturne_published' => true, 'saturne_on_develop' => true],
+            'class'    => ['saturneobject' => true],
+            'file'     => ['lib/object.lib.php' => true],
+        ];
+        $analyses = [
+            'a.php' => SaturnePublishedApiCheck::analyse("<?php\nsaturne_published();\nsaturne_on_develop();\nsaturne_admin_head_set_groups(\$h);\n\$x = new SaturneObject(\$db);\n\$y = new SaturneMissing(\$db);\n"),
+            'b.php' => SaturnePublishedApiCheck::analyse("<?php\ndol_include_once('/saturne/lib/object.lib.php');\ndol_include_once('/saturne/lib/missing.lib.php');\nSaturne_Admin_Head_Set_Groups();\n"),
+        ];
+
+        $unknown = SaturnePublishedApiCheck::unknownApi($known, $analyses, 'e385cb07aa');
+
+        $this->assertSame(['class:saturnemissing', 'file:lib/missing.lib.php', 'function:saturne_admin_head_set_groups'], array_keys($unknown));
+        $this->assertSame('saturne_admin_head_set_groups()', $unknown['function:saturne_admin_head_set_groups']['name']);
+        $this->assertSame('nulle part : ni publié, ni sur `e385cb07`', $unknown['function:saturne_admin_head_set_groups']['where']);
+    }
+
+    public function testUnknownApiIgnoresOtherNamesAndWhatTheModuleDeclares(): void
+    {
+        $known    = ['function' => [], 'class' => [], 'file' => []];
+        $analyses = [
+            'lib.php'  => SaturnePublishedApiCheck::analyse("<?php\nfunction saturne_module_helper() {}\nclass SaturneModuleTool {}\n"),
+            'page.php' => SaturnePublishedApiCheck::analyse("<?php\nsaturne_module_helper();\n\$t = new SaturneModuleTool();\ndol_print_error();\n\$o->saturne_method();\n\$d = new DateTime();\n// saturne_commented();\n"),
+        ];
+
+        $this->assertSame([], SaturnePublishedApiCheck::unknownApi($known, $analyses, 'e385cb07aa'));
+    }
 }
