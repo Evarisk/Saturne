@@ -124,7 +124,7 @@ $mediaLoadRecord = function (string $className, int $objectId) use ($db, $module
     return ($objectId <= 0 || $record->fetch($objectId) > 0) ? $record : null;
 };
 
-if (!(isset($error) && $error) && $subaction == 'uploadPhoto' && ! empty($conf->global->MAIN_UPLOAD_DOC)) {
+if (!(isset($error) && $error) && $subaction == 'uploadPhoto' && getDolGlobalString('MAIN_UPLOAD_DOC')) {
     // Define relativepath and upload_dir
     $relativepath                                             = $moduleNameLowerCase . '/medias';
     $uploadDir                                                = $conf->ecm->dir_output . '/' . $relativepath;
@@ -152,7 +152,7 @@ if (!(isset($error) && $error) && $subaction == 'uploadPhoto' && ! empty($conf->
 
         if (empty($_FILES['userfile']['tmp_name'][$key])) {
             $error++;
-            $maxUploadSizeMo = round($conf->global->MAIN_UPLOAD_DOC / 1024, 1);
+            $maxUploadSizeMo = round(getDolGlobalInt('MAIN_UPLOAD_DOC') / 1024, 1);
             $linkToSettings = '<a href="' . DOL_URL_ROOT . '/admin/security_file.php?mainmenu=home&leftmenu=setup_security" target="_blank" style="text-decoration: underline;">' . $langs->trans("Setup") . '</a>';
             $errorMessage = $langs->transnoentitiesnoconv('ErrorThisFileSizeTooLarge', (string) ($_FILES['userfile']['name'][$key] ?? '')) . ' (' . $maxUploadSizeMo . ' Mo) - ' . $linkToSettings;
 
@@ -354,7 +354,7 @@ if ($subaction == 'addFiles' && $object !== null) {
 
 // An edited media is written back over the file it came from, in the folder of the object that
 // owns it: the shared gallery library keeps the untouched original
-if ($subaction == 'editObjectMedia' && !empty($conf->global->MAIN_UPLOAD_DOC)) {
+if ($subaction == 'editObjectMedia' && getDolGlobalString('MAIN_UPLOAD_DOC')) {
     $objectType = GETPOST('object_type', 'aZ09');
     $objectId   = GETPOSTINT('object_id');
     $objectSubDir = str_replace('..', '', GETPOST('object_subdir', 'alphanohtml'));
@@ -798,7 +798,7 @@ include __DIR__ . '/photo_editor_modal.tpl.php'; ?>
                         <div class="media-gallery-title-wrapper" style="display: flex; flex-direction: column; align-items: center; margin-right: 10px;">
                 <h2 class="modal-title" style="text-transform: none; margin-bottom: 0; line-height: 1;"><?php echo $langs->trans('MediaGallery')?></h2>
                 <?php
-                $maxUploadSizeMo = round($conf->global->MAIN_UPLOAD_DOC / 1024, 1);
+                $maxUploadSizeMo = round(getDolGlobalInt('MAIN_UPLOAD_DOC') / 1024, 1);
                 $linkToSettings = DOL_URL_ROOT . '/admin/security_file.php?mainmenu=home&leftmenu=setup_security';
                 ?>
                 <a href="<?php echo $linkToSettings; ?>" target="_blank" class="media-gallery-max-size" style="font-size: 0.65rem; color: #888; text-decoration: none; margin-top: 2px;">(<?php echo $maxUploadSizeMo; ?> Mo)</a>
