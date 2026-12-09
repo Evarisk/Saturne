@@ -75,3 +75,15 @@ if (!$res) {
 require_once __DIR__ . '/lib/saturne_functions.lib.php';
 
 saturne_check_modules_enabled();
+
+// Documents generated in the background (class/saturnedocumentgeneration.class.php): the documents boxes of the pages
+// loading Saturne hand their generation to the server, the pages of Dolibarr showing one by a hook keep theirs
+if (!defined('NOLOGIN') && !defined('SATURNE_DOCUMENT_GENERATION')) {
+    define('SATURNE_DOCUMENT_GENERATION', 1);
+
+    // The form of a box posted for a job: the page answers at once, then generates alone
+    if (GETPOST('saturne_generation_job', 'aZ09') !== '' && GETPOST('action', 'aZ09') == 'builddoc' && !empty($user->id)) {
+        require_once __DIR__ . '/class/saturnedocumentgeneration.class.php';
+        SaturneDocumentGeneration::bootWorker($user, GETPOST('saturne_generation_job', 'aZ09'));
+    }
+}
