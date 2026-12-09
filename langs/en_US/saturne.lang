@@ -24,6 +24,8 @@ ModuleConfig        = Configuration %s
 ModuleConfigSaturne = Configuration Saturne
 MinimizeMenu        = Minimize the menu
 TutoImage           = Image
+TutoWatchAnimation  = Watch the animation
+TutoEnlargeImage    = Enlarge the picture
 
 # Right
 LireModule                  = Read %s

@@ -1,0 +1,122 @@
+// Tutorial pictures and animations of the modules (saturne_tuto_media(), saturne_tuto_button() and
+// js/modules/tuto.js). The thumbnail sits in the "Image" column of a settings table; the button sits
+// next to a title or an action. Both open the same viewer above the page.
+
+.saturne-tuto {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 0;
+  cursor: zoom-in;
+
+  img {
+    width: 150px;
+    max-width: 100%;
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+  }
+
+  &--animated {
+    cursor: pointer;
+  }
+
+  &__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    background: rgba(15, 23, 42, 0.78);
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1;
+    transition: transform 0.15s ease-out, background 0.15s ease-out;
+
+    i {
+      margin-left: 2px;
+    }
+  }
+
+  &:hover &__play,
+  &:focus-visible &__play {
+    background: #263c5c;
+    transform: scale(1.12);
+  }
+}
+
+.saturne-tuto-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #eef4fd;
+  border: 1px solid #cfe0fa;
+  border-radius: 999px;
+  color: #1f5fbf;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+
+  i {
+    font-size: 14px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: #dde9fb;
+    border-color: #a9c7f3;
+  }
+}
+
+.saturne-tuto-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  cursor: zoom-out;
+
+  &.is-open {
+    display: flex;
+  }
+
+  &__media {
+    line-height: 0;
+    cursor: default;
+
+    video,
+    img {
+      max-width: 92vw;
+      max-height: 88vh;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  &__close {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    color: #ffffff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.85;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
