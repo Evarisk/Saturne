@@ -559,3 +559,12 @@ TabGroupEcosystem = Écosystème
 TabGroupSheet     = Fiche
 TabGroupDocuments = Documents
 TabGroupSpread    = Diffusion
+
+# Quick creation of a user - Création rapide d'un utilisateur
+UserQuickCreate              = Créer un utilisateur
+UserQuickCreateTitle         = Nouvel utilisateur
+UserQuickCreateEmailOptional = Adresse e-mail (facultatif)
+UserQuickCreateSubmit        = Créer l'utilisateur
+UserQuickCreateOffer         = Créer l'utilisateur « %s »
+UserQuickCreateExisting      = Déjà dans la liste :
+UserQuickCreateCreated       = Utilisateur %s créé
