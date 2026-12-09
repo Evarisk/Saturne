@@ -5,7 +5,6 @@ global $conf, $db, $langs, $hookmanager, $moduleName, $moduleNameLowerCase, $use
 // Load Dolibarr libraries.
 require_once DOL_DOCUMENT_ROOT . '/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT . '/core/lib/functions2.lib.php';
-require_once DOL_DOCUMENT_ROOT . '/includes/parsedown/Parsedown.php';
 
 // Load Saturne libraries.
 if (!isset($showDashboard) || $showDashboard === true) {
@@ -24,7 +23,6 @@ $action = GETPOST('action', 'aZ09');
 // Initialize technical objects.
 $classname = 'mod' . $moduleName;
 $modModule = new $classname($db);
-$parse     = new Parsedown();
 if (!isset($showDashboard) || $showDashboard === true) {
     $dashboard = new SaturneDashboard($db, $moduleNameLowerCase);
 }
@@ -64,6 +62,16 @@ $title   = $langs->trans('ModuleArea', $moduleName);
 $helpUrl = 'FR:Module_' . $moduleName;
 
 saturne_header(0, '', $title . ' ' . $modModule->version, $helpUrl);
+
+// Release notes of every version, read from GitHub when the modal opens (core/tpl/modal/modal_release_notes.tpl.php):
+// always reachable from the title, the notice after an update opens the same modal
+$showReleaseNotes = getDolGlobalInt('SATURNE_SHOW_PATCH_NOTE_FROM_GITHUB') > 0;
+if ($showReleaseNotes) {
+    // The repository stays on the server: the modal only names its module (core/ajax/release_notes.php)
+    $_SESSION['saturne_release_notes_repository'][$moduleName] = !empty($moreParams['specialModuleNameLowerCase']) ? $moreParams['specialModuleNameLowerCase'] : $moduleNameLowerCase;
+
+    $morehtmlright = ($morehtmlright ?? '') . dolGetButtonTitle($langs->trans('ReleaseNotes'), $langs->trans('ShowReleaseNotes'), 'fa fa-bullhorn', '#', '', 1, ['attr' => ['class' => 'saturne-release-notes-open'], 'forcenohideoftext' => 1]);
+}
 
 // The nogreyscale class keeps the module's colored logo visible: Dolibarr v23 applies grayscale(90%) to fiche-title pictos (see style.scss override).
 print load_fiche_titre($title . ' ' . $modModule->version, $morehtmlright ?? '', $moduleNameLowerCase . '_color.png@' . $moduleNameLowerCase, 0, '', 'nogreyscale');
@@ -137,73 +145,23 @@ if (getDolGlobalInt($moduleJustUpdated) === 1) : ?>
     <?php dolibarr_set_const($db, $moduleJustUpdated, 0, 'integer', 0, '', $conf->entity);
 endif;
 
-$data = null;
-
-if (getDolGlobalInt($moduleShowPatchNote) > 0 && getDolGlobalInt('SATURNE_SHOW_PATCH_NOTE_FROM_GITHUB')) : ?>
+if ($showReleaseNotes && getDolGlobalInt($moduleShowPatchNote) > 0) : ?>
     <div class="wpeo-notice notice-info">
         <input type="hidden" name="token" value="<?php echo newToken(); ?>">
         <div class="notice-content">
             <div class="notice-title"><?php echo $langs->trans('ModulePatchNote', $moduleName, $modModule->version); ?>
-                <div class="show-patchnote wpeo-button button-square-40 button-blue wpeo-tooltip-event modal-open" aria-label="<?php echo $langs->trans('ShowPatchNote'); ?>">
-                    <input hidden class="modal-options" data-modal-to-open="patch-note">
+                <div class="show-patchnote wpeo-button button-square-40 button-blue wpeo-tooltip-event saturne-release-notes-open" aria-label="<?php echo $langs->trans('ShowPatchNote'); ?>">
                     <i class="fas fa-list button-icon"></i>
                 </div>
             </div>
         </div>
         <div class="notice-close notice-close-forever wpeo-tooltip-event" aria-label="<?php echo $langs->trans('DontShowPatchNote'); ?>" data-direction="left"><i class="fas fa-times"></i></div>
     </div>
-
-    <div class="wpeo-modal wpeo-modal-patchnote" id="patch-note">
-        <div class="modal-container wpeo-modal-event">
-            <!-- Modal-Header -->
-            <div class="modal-header">
-                <h2 class="modal-title"><?php echo $langs->trans('ModulePatchNote', $moduleName, $modModule->version);  ?></h2>
-                <div class="modal-close"><i class="fas fa-times"></i></div>
-            </div>
-            <!-- Modal Content-->
-            <div class="modal-content">
-                <?php
-                $ch = curl_init();
-
-                curl_setopt($ch, CURLOPT_URL, 'https://api.github.com/repos/' . strtolower($modModule->editor_name) . '/' . (!empty($moreParams['specialModuleNameLowerCase']) ? $moreParams['specialModuleNameLowerCase'] : $moduleNameLowerCase) . '/releases/tags/' . $modModule->version);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($ch, CURLOPT_USERAGENT, $moduleName);
-
-                curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
-                curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-
-                $output = curl_exec($ch);
-
-                if (curl_errno($ch)) {
-                    // Gestion d'erreur : log et continuer
-                    error_log("Erreur curl GitHub : " . curl_error($ch));
-                } else {
-                    $data = json_decode($output);
-                }
-
-                // curl_close() does nothing since PHP 8.0 and is deprecated in 8.5: freeing the handle is enough
-                unset($ch);
-
-                $html = '';
-                if ($data && isset($data->body)) {
-                    $data->body = preg_replace('/- #\b\d{1,4}\b/', '-', $data->body);
-                    $data->body = preg_replace('/- #\b\d{1,4}\b/', '-', $data->body);
-                    $html = $parse->text($data->body);
-                }
-
-                print $html;
-                ?>
-            </div>
-            <!-- Modal-Footer -->
-            <div class="modal-footer">
-                <div class="wpeo-button button-grey button-uppercase modal-close">
-                    <span><?php echo $langs->trans('CloseModal'); ?></span>
-                </div>
-            </div>
-        </div>
-    </div>
 <?php endif;
+
+if ($showReleaseNotes) {
+    require __DIR__ . '/../modal/modal_release_notes.tpl.php';
+}
 
 $parameters = [];
 $reshook    = $hookmanager->executeHooks('saturneIndex', $parameters, $object, $action); // Note that $action and $object may have been modified by some hooks
