@@ -236,6 +236,32 @@ DocumentsNone                           = No document yet
 DocumentsNoMatch                        = No file matches the search
 DocumentsShowMore                       = Show the %s other files
 DocumentsShowLess                       = Collapse the list
+DocumentGenerationStarting              = Starting the generation…
+DocumentGenerationResuming              = Resuming the generation…
+DocumentGenerationStopping              = Stop requested: the current step finishes first
+DocumentGenerationStepShort             = Step %s / %s
+DocumentGenerationStepsUnit             = steps
+DocumentGenerationRunning               = Generating
+DocumentGenerationDone                  = Document generated
+DocumentGenerationFailed                = The generation failed
+DocumentGenerationStopped               = Generation stopped
+DocumentGenerationBadgeRunning          = Running
+DocumentGenerationBadgeDone             = Done
+DocumentGenerationPillDone              = Ready
+DocumentGenerationPillFailed            = Failed
+DocumentGenerationPillStopped           = Stopped
+DocumentGenerationStartedBy             = Started by %s · %s
+DocumentGenerationDuration              = in %s
+DocumentGenerationBackground            = You can leave this page: the generation goes on on the server.
+DocumentGenerationDetails               = Step details
+DocumentGenerationArchive               = ZIP archive
+DocumentGenerationUnexpected            = Unexpected answer of the server (%s)
+DocumentGenerationShowMore              = Show more
+DocumentGenerationHide                  = Minimize
+DocumentGenerationStop                  = Stop
+DocumentGenerationDismiss               = Close
+DocumentGenerationInterrupted           = The server stopped several times during this generation: it ends here
+DocumentGenerationServerError           = Server error during the generation, see the Dolibarr log
 
 
 

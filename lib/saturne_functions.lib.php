@@ -70,7 +70,8 @@ function saturne_header(int $load_media_gallery = 0, string $head = '', string $
 
     // Modern back office theme (css/scss/theme): logged-in pages only, the public pages and the PWAs
     // keep their own design
-    if (!defined('NOLOGIN') && !preg_match('/(^|\s)(template-pwa|page-public[\w-]*)(\s|$)/', $morecssonbody)) {
+    $isBackOffice = !defined('NOLOGIN') && !preg_match('/(^|\s)(template-pwa|page-public[\w-]*)(\s|$)/', $morecssonbody);
+    if ($isBackOffice) {
         $morecssonbody = trim('saturne-theme ' . $morecssonbody);
     }
 
@@ -116,6 +117,11 @@ function saturne_header(int $load_media_gallery = 0, string $head = '', string $
     if ($loadLibrary) {
         //Media gallery
         include __DIR__ . '/../core/tpl/medias/medias_gallery_modal.tpl.php';
+    }
+
+    // Documents generated in the background: followed from every page of the back office
+    if ($isBackOffice && is_object($user) && !empty($user->id)) {
+        include __DIR__ . '/../core/tpl/documents/saturne_document_generation.tpl.php';
     }
 }
 

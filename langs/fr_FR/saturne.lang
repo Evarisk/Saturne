@@ -236,6 +236,32 @@ DocumentsNone                           = Aucun document pour le moment
 DocumentsNoMatch                        = Aucun fichier ne correspond à la recherche
 DocumentsShowMore                       = Afficher les %s autres fichiers
 DocumentsShowLess                       = Réduire la liste
+DocumentGenerationStarting              = Démarrage de la génération…
+DocumentGenerationResuming              = Reprise de la génération…
+DocumentGenerationStopping              = Arrêt demandé : l'étape en cours se termine d'abord
+DocumentGenerationStepShort             = Étape %s / %s
+DocumentGenerationStepsUnit             = étapes
+DocumentGenerationRunning               = Génération en cours
+DocumentGenerationDone                  = Document généré
+DocumentGenerationFailed                = La génération a échoué
+DocumentGenerationStopped               = Génération arrêtée
+DocumentGenerationBadgeRunning          = En cours
+DocumentGenerationBadgeDone             = Terminé
+DocumentGenerationPillDone              = Prêt
+DocumentGenerationPillFailed            = Échec
+DocumentGenerationPillStopped           = Arrêtée
+DocumentGenerationStartedBy             = Lancée par %s · %s
+DocumentGenerationDuration              = en %s
+DocumentGenerationBackground            = Vous pouvez quitter cette page : la génération continue sur le serveur.
+DocumentGenerationDetails               = Détail des étapes
+DocumentGenerationArchive               = Archive ZIP
+DocumentGenerationUnexpected            = Réponse inattendue du serveur (%s)
+DocumentGenerationShowMore              = Voir plus
+DocumentGenerationHide                  = Réduire
+DocumentGenerationStop                  = Arrêter
+DocumentGenerationDismiss               = Fermer
+DocumentGenerationInterrupted           = Le serveur s'est arrêté plusieurs fois pendant cette génération : elle s'arrête là
+DocumentGenerationServerError           = Erreur du serveur pendant la génération, voir le journal de Dolibarr
 
 
 
