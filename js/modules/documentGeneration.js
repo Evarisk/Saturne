@@ -27,8 +27,6 @@
  * and posts again a job no request runs any more.
  */
 
-'use strict';
-
 /**
  * Init documentGeneration JS
  *
@@ -518,39 +516,11 @@ window.saturne.documentGeneration.renderModal = function($modal, job) {
   const $container  = $('#saturneDocumentGenerations');
   const isRunning   = job.status === 'running';
   const isMultiStep = job.total > 1;
-  const trans       = key => $container.attr('data-trans-' + key) || '';
 
   $modal.find('.saturne-document-generation__title').text(job.subtitle ? job.title + ' · ' + job.subtitle : job.title);
-  $modal.find('.saturne-document-generation__meta').text(generation.format(trans('started-by'), [job.userName, job.created]));
+  $modal.find('.saturne-document-generation__meta').text(generation.format($container.attr('data-trans-started-by'), [job.userName, job.created]));
   generation.renderBadge($modal.find('.saturne-document-generation__badge'), job);
-
-  // Progress: the steps done of a generation made of several, the state of one made of a single step
-  const $count = $modal.find('.saturne-document-generation__count').empty();
-  if (isMultiStep) {
-    $('<strong>').text(job.done + ' / ' + job.total).appendTo($count);
-    $count.append(document.createTextNode(' ' + trans('steps-unit')));
-  } else {
-    $count.text(trans(isRunning ? 'running' : job.status));
-  }
-  const duration = generation.formatDuration(job.elapsed);
-  $modal.find('.saturne-document-generation__elapsed').text(isRunning ? duration : generation.format(trans('duration'), [duration]));
-  $modal.find('.saturne-document-generation__bar').attr('aria-valuenow', generation.percent(job));
-  $modal.find('.saturne-document-generation__bar-value').css('width', generation.percent(job) + '%');
-
-  // What the server does now
-  let current = '';
-  if (isRunning) {
-    const runningStep = job.steps.find(step => step.state === 'running');
-    if (job.stopRequested) {
-      current = trans('stopping');
-    } else if (!job.workerAlive) {
-      current = trans(job.workers > 0 ? 'resuming' : 'starting');
-    } else if (isMultiStep && runningStep) {
-      current = runningStep.label;
-    }
-  }
-  $modal.find('.saturne-document-generation__current').prop('hidden', !current);
-  $modal.find('.saturne-document-generation__current-label').text(current);
+  generation.renderProgress($modal, job);
 
   $modal.find('.saturne-document-generation__error').prop('hidden', job.status !== 'failed' || !job.error).text(job.error);
   $modal.find('.saturne-document-generation__hint').prop('hidden', !isRunning || !job.mine);
@@ -565,6 +535,68 @@ window.saturne.documentGeneration.renderModal = function($modal, job) {
   $modal.find('.saturne-document-generation__stop').prop('hidden', !isRunning || !job.mine || !isMultiStep).prop('disabled', job.stopRequested);
   $modal.find('.saturne-document-generation__dismiss').prop('hidden', isRunning);
   $modal.find('.saturne-document-generation__hide').prop('hidden', !isRunning);
+};
+
+/**
+ * Show the progress of a job in the modal: the steps done of a generation made of several, the state of one made of
+ * a single step, how long it took, and what the server does now
+ *
+ * @memberof Saturne_Document_Generation
+ *
+ * @since   23.14.0
+ * @version 23.14.0
+ *
+ * @param  {jQuery} $modal Modal
+ * @param  {Object} job    Job
+ * @return {void}
+ */
+window.saturne.documentGeneration.renderProgress = function($modal, job) {
+  const generation = window.saturne.documentGeneration;
+  const $container = $('#saturneDocumentGenerations');
+  const $count     = $modal.find('.saturne-document-generation__count').empty();
+  const duration   = generation.formatDuration(job.elapsed);
+  const current    = generation.currentLabel(job);
+
+  if (job.total > 1) {
+    $('<strong>').text(job.done + ' / ' + job.total).appendTo($count);
+    $count.append(document.createTextNode(' ' + $container.attr('data-trans-steps-unit')));
+  } else {
+    $count.text($container.attr('data-trans-' + (job.status === 'running' ? 'running' : job.status)));
+  }
+
+  $modal.find('.saturne-document-generation__elapsed').text(job.status === 'running' ? duration : generation.format($container.attr('data-trans-duration'), [duration]));
+  $modal.find('.saturne-document-generation__bar').attr('aria-valuenow', generation.percent(job));
+  $modal.find('.saturne-document-generation__bar-value').css('width', generation.percent(job) + '%');
+  $modal.find('.saturne-document-generation__current').prop('hidden', !current);
+  $modal.find('.saturne-document-generation__current-label').text(current);
+};
+
+/**
+ * Return what the server does now for a running job: stopping, starting, resuming, or the step it generates
+ *
+ * @memberof Saturne_Document_Generation
+ *
+ * @since   23.14.0
+ * @version 23.14.0
+ *
+ * @param  {Object} job Job
+ * @return {string}     '' when there is nothing to tell
+ */
+window.saturne.documentGeneration.currentLabel = function(job) {
+  const $container  = $('#saturneDocumentGenerations');
+  const runningStep = job.steps.find(step => step.state === 'running');
+
+  if (job.status !== 'running') {
+    return '';
+  }
+  if (job.stopRequested) {
+    return $container.attr('data-trans-stopping');
+  }
+  if (!job.workerAlive) {
+    return $container.attr(job.workers > 0 ? 'data-trans-resuming' : 'data-trans-starting');
+  }
+
+  return job.total > 1 && runningStep ? runningStep.label : '';
 };
 
 /**

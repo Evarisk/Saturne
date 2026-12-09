@@ -819,7 +819,7 @@ class SaturneDocumentGeneration
     {
         $path = $this->path($job['id'], 'json');
 
-        return $path !== '' && file_put_contents($path, json_encode($job, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false;
+        return $path !== '' && file_put_contents($path, json_encode($job)) !== false;
     }
 
     /**
