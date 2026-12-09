@@ -13,23 +13,19 @@ Description : les documents se génèrent désormais en arrière-plan, suivis pa
 * « Voir plus » ouvre le détail : état, nombre d'étapes et durée, étape en cours, fichiers produits (type et taille) et liste des étapes. La génération peut être arrêtée en route.
 * Un document long se découpe en étapes : si la génération s'interrompt, elle reprend à l'étape atteinte à la page suivante ouverte, sans refaire ce qui est fait. Le Document Unique de Digirisk sera le premier à en profiter.
 
-<!-- 📸 Ajouter une screenshot ici : pastille pendant la génération et modale « Voir plus » -->
-
 ### Notes de version de toutes les releases
 
 * Un bouton « Notes de version » est toujours présent dans le titre de l'accueil des modules, et plus seulement après une mise à jour.
 * La modale présente toutes les versions, groupées par année : la version installée, celles qui sont disponibles et les pré-versions signalées. On y cherche un mot (sans tenir compte des majuscules ni des accents, mots surlignés dans les notes), on filtre par année et par mois, et on passe d'une version à l'autre avec les boutons ou les flèches du clavier.
 * L'accueil ne fait plus attendre : les notes ne sont demandées à GitHub qu'à l'ouverture de la modale, et gardées quelques heures. Si GitHub ne répond pas, la dernière liste connue reste affichée.
 
-<!-- 📸 Ajouter une screenshot ici : modale des notes de version, recherche et filtres -->
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.14.0/modale-notes-de-version.png" alt="Modale Notes de version de Digirisk, version installée 23.12.0 à jour : recherche « signature », filtres Toutes les années et Tous les mois, 35 versions groupées par année (2026, 2025, 2024, 2023), la version 20.0.1 du 13 janvier 2025 sélectionnée avec le mot signature surligné dans ses notes, et les boutons Version précédente et Version suivante">
 
 ### Création rapide d'un utilisateur
 
 * Les modules peuvent proposer, à côté d'une liste d'utilisateurs, un « + » qui ouvre un petit formulaire (nom, prénom, adresse e-mail facultative) : l'utilisateur est créé, ajouté à la liste et sélectionné sans quitter la page.
 * Une recherche sans résultat dans la liste propose « Créer l'utilisateur « … » », avec le formulaire déjà rempli ; en tapant le nom, les homonymes déjà présents sont proposés.
 * Seuls les utilisateurs qui ont le droit de créer des utilisateurs voient le « + ». Digirisk l'utilise dès sa prochaine version, sur la fiche accident.
-
-<!-- 📸 Ajouter une screenshot ici : formulaire de création rapide sous une liste d'utilisateurs -->
 
 ## Améliorations & corrections
 
