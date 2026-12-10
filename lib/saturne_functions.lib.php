@@ -1797,6 +1797,98 @@ function saturne_constant_onoff(string $constName, int $permissionToWrite = 1, ?
 }
 
 /**
+ * Return the web paths of a tutorial picture and of its animation, shipped by a module.
+ *
+ * Both live in the module under img/config_tuto/<page>/: <slug>.png is the picture (the first frame
+ * of the animation when there is one), <slug>.mp4 a short muted animation played in a loop.
+ * Either file may be missing.
+ *
+ * @param  string $moduleName Module directory name, as under htdocs/custom (e.g. digiriskdolibarr)
+ * @param  string $page       Sub directory of img/config_tuto, usually the page showing the tutorial
+ * @param  string $slug       File name, without its extension
+ * @return array{image: string, video: string} Web paths, empty string for a missing file
+ */
+function saturne_tuto_files(string $moduleName, string $page, string $slug): array
+{
+    $base  = '/' . $moduleName . '/img/config_tuto/' . $page . '/' . $slug;
+    $files = [];
+    foreach (['image' => '.png', 'video' => '.mp4'] as $kind => $extension) {
+        $files[$kind] = dol_is_file(dol_buildpath($base . $extension, 0)) ? dol_buildpath($base . $extension, 1) : '';
+    }
+
+    return $files;
+}
+
+/**
+ * Return the tutorial thumbnail of a setting, playing its animation when the module ships one.
+ *
+ * Meant for the 'tutoImage' key of the settings shown by core/tpl/admin/object/object_const_view.tpl.php.
+ * A click opens the animation in a viewer (js/modules/tuto.js), or the picture full size when there is no
+ * animation. Without the picture the result is empty, so that the cell stays empty instead of broken.
+ *
+ * @param  string $moduleName Module directory name, as under htdocs/custom (e.g. digiriskdolibarr)
+ * @param  string $page       Sub directory of img/config_tuto, usually the page showing the tutorial
+ * @param  string $slug       File name, without its extension
+ * @param  string $alt        Alternative text, usually the label of the setting
+ * @return string             HTML of the thumbnail, empty string without picture
+ */
+function saturne_tuto_media(string $moduleName, string $page, string $slug, string $alt = ''): string
+{
+    global $langs;
+
+    $files = saturne_tuto_files($moduleName, $page, $slug);
+    if (empty($files['image'])) {
+        return '';
+    }
+
+    $langs->load('saturne@saturne');
+    $title = !empty($files['video']) ? $langs->transnoentities('TutoWatchAnimation') : $langs->transnoentities('TutoEnlargeImage');
+
+    $out  = '<span class="saturne-tuto' . (!empty($files['video']) ? ' saturne-tuto--animated' : '') . '" role="button" tabindex="0"';
+    $out .= ' data-image="' . dol_escape_htmltag($files['image']) . '" data-video="' . dol_escape_htmltag($files['video']) . '"';
+    $out .= ' title="' . dol_escape_htmltag($title) . '">';
+    $out .= '<img loading="lazy" src="' . dol_escape_htmltag($files['image']) . '" alt="' . dol_escape_htmltag($alt) . '">';
+    if (!empty($files['video'])) {
+        $out .= '<span class="saturne-tuto__play"><i class="fas fa-play"></i></span>';
+    }
+    $out .= '</span>';
+
+    return $out;
+}
+
+/**
+ * Return a help button playing a tutorial animation, for a page that is not a table of settings.
+ *
+ * Placed next to a title or an action, it opens the same viewer as saturne_tuto_media(). Without the
+ * animation the result is empty: the button only shows once the module ships the file.
+ *
+ * @param  string $moduleName Module directory name, as under htdocs/custom (e.g. digiriskdolibarr)
+ * @param  string $page       Sub directory of img/config_tuto, usually the page showing the tutorial
+ * @param  string $slug       File name, without its extension
+ * @param  string $label      Text of the button, "Watch the animation" when empty
+ * @return string             HTML of the button, empty string without animation
+ */
+function saturne_tuto_button(string $moduleName, string $page, string $slug, string $label = ''): string
+{
+    global $langs;
+
+    $files = saturne_tuto_files($moduleName, $page, $slug);
+    if (empty($files['video'])) {
+        return '';
+    }
+
+    $langs->load('saturne@saturne');
+    $label = $label !== '' ? $label : $langs->transnoentities('TutoWatchAnimation');
+
+    $out  = '<span class="saturne-tuto-button" role="button" tabindex="0"';
+    $out .= ' data-image="' . dol_escape_htmltag($files['image']) . '" data-video="' . dol_escape_htmltag($files['video']) . '">';
+    $out .= '<i class="fas fa-play-circle"></i><span class="saturne-tuto-button__label">' . dol_escape_htmltag($label) . '</span>';
+    $out .= '</span>';
+
+    return $out;
+}
+
+/**
  * Explain in plain words why an email could not be sent, for the person who asked to send it.
  *
  * CMailFile leaves a technical error, in English, followed for the PHP mail() method by a generic
