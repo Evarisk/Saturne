@@ -60,13 +60,13 @@
   .butAction:visited {
     background: $theme-primary;
     color: #ffffff !important;
-    box-shadow: 0 1px 2px rgba(13, 138, 255, 0.35);
+    box-shadow: 0 1px 2px color-mix(in srgb, #{$theme-primary} 35%, transparent);
   }
 
   .butAction:hover,
   .dropdown-holder.open > .butAction {
     background: $theme-primary-strong;
-    box-shadow: 0 4px 12px rgba(13, 138, 255, 0.3);
+    box-shadow: 0 4px 12px color-mix(in srgb, #{$theme-primary} 30%, transparent);
   }
 
   .butAction:active {
@@ -168,12 +168,12 @@
     font-size: 13px;
     font-weight: 600;
     text-transform: none;
-    box-shadow: 0 1px 2px rgba(13, 138, 255, 0.35);
+    box-shadow: 0 1px 2px color-mix(in srgb, #{$theme-primary} 35%, transparent);
     transition: background-color $theme-transition;
 
     &:hover {
       background: $theme-primary-strong;
-      box-shadow: 0 4px 12px rgba(13, 138, 255, 0.3);
+      box-shadow: 0 4px 12px color-mix(in srgb, #{$theme-primary} 30%, transparent);
     }
   }
 

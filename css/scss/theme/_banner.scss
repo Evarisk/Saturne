@@ -129,19 +129,19 @@
 
     /* Rows that keep a background (header of the attendants tables, hovered row) */
     > tbody > tr:first-of-type > td:first-child {
-      border-top-left-radius: $theme-radius-lg - 1px;
+      border-top-left-radius: calc(#{$theme-radius-lg} - 1px);
     }
 
     > tbody > tr:first-of-type > td:last-child {
-      border-top-right-radius: $theme-radius-lg - 1px;
+      border-top-right-radius: calc(#{$theme-radius-lg} - 1px);
     }
 
     > tbody > tr:last-of-type > td:first-child {
-      border-bottom-left-radius: $theme-radius-lg - 1px;
+      border-bottom-left-radius: calc(#{$theme-radius-lg} - 1px);
     }
 
     > tbody > tr:last-of-type > td:last-child {
-      border-bottom-right-radius: $theme-radius-lg - 1px;
+      border-bottom-right-radius: calc(#{$theme-radius-lg} - 1px);
     }
 
     > tbody > tr > td.titlefield,
