@@ -514,8 +514,7 @@ function saturne_get_document_tabs(array $tabs, string $documentType, bool $isGe
     $firstTab    = (string) key($tabs);
     $tabsByModel = [];
     foreach ($tabs as $key => $tab) {
-        $tabs[$key]['files'] = [];
-        $tabsByModel        += array_fill_keys($tab['models'], (string) $key);
+        $tabsByModel += array_fill_keys($tab['models'], (string) $key);
     }
 
     $tabsByDocument = [];
@@ -536,10 +535,11 @@ function saturne_get_document_tabs(array $tabs, string $documentType, bool $isGe
         $db->free($resql);
     }
 
+    $filesByTab = [];
     foreach ($fileList as $file) {
-        $key = $tabsByDocument[pathinfo($file['name'], PATHINFO_FILENAME)] ?? $firstTab;
+        $key = $tabsByDocument[pathinfo((string) $file['name'], PATHINFO_FILENAME)] ?? $firstTab;
 
-        $tabs[$key]['files'][] = $file['name'];
+        $filesByTab[$key][] = (string) $file['name'];
     }
 
     $modelNames = [];
@@ -550,11 +550,15 @@ function saturne_get_document_tabs(array $tabs, string $documentType, bool $isGe
         }
     }
 
-    $tabs = array_filter($tabs, function (array $tab) use ($modelNames): bool {
-        return !empty($tab['files']) || !empty(array_intersect($tab['models'], $modelNames));
-    });
+    $shownTabs = [];
+    foreach ($tabs as $key => $tab) {
+        $files = $filesByTab[$key] ?? [];
+        if (!empty($files) || !empty(array_intersect($tab['models'], $modelNames))) {
+            $shownTabs[$key] = ['label' => $tab['label'], 'models' => $tab['models'], 'files' => $files];
+        }
+    }
 
-    return (count($tabs) > 1 ? $tabs : []);
+    return (count($shownTabs) > 1 ? $shownTabs : []);
 }
 
 /**
