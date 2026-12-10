@@ -58,11 +58,17 @@ if (!function_exists('dol_escape_htmltag')) {
     }
 }
 
-if (!function_exists('dol_sanitize_filename')) {
-    /** @return string */
-    function dol_sanitize_filename(string $s): string
+if (!function_exists('dol_sanitizeFileName')) {
+    /**
+     * Same name as the Dolibarr function (core/lib/functions.lib.php): a call to a misspelled name fails here too
+     *
+     * @param  string $str    File name to clean
+     * @param  string $newstr String put in place of each forbidden character
+     * @return string
+     */
+    function dol_sanitizeFileName(string $str, string $newstr = '_'): string
     {
-        return preg_replace('/[^a-zA-Z0-9_\-.]/', '', $s) ?? $s;
+        return preg_replace('/[^a-zA-Z0-9_\-.]/', $newstr, $str) ?? $str;
     }
 }
 

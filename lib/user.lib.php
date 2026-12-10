@@ -223,3 +223,194 @@ function get_nom_url_user(User $object, $withpictoimg = 0, $option = '', $infolo
 
     return $result;
 }
+
+/**
+ * Return whether a user may create users, with the check of the user card of Dolibarr (user/card.php).
+ *
+ * In the transverse mode of Multicompany a user reaches an entity through their groups in it only: the new
+ * user has to be put in a group of the current entity, so the author must also be allowed to edit groups.
+ *
+ * @param  User $user User to check, the logged-in user in general
+ * @return bool       True if the user may create a user from the current entity
+ */
+function saturne_user_can_create_user(User $user): bool
+{
+    if (!empty($user->socid) || (empty($user->admin) && !$user->hasRight('user', 'user', 'write'))) {
+        return false;
+    }
+
+    if (isModEnabled('multicompany') && getDolGlobalInt('MULTICOMPANY_TRANSVERSE_MODE') && getDolGlobalString('MAIN_USE_ADVANCED_PERMS')) {
+        return !empty($user->admin) || $user->hasRight('user', 'group_advance', 'write');
+    }
+
+    return true;
+}
+
+/**
+ * Create a user from a name only, for the quick creation of a user from a user select.
+ *
+ * The login is built as Dolibarr suggests it on its user card (dol_buildlogin()), followed by a number when
+ * it is already taken. The entity is the one the user card of Dolibarr would give.
+ *
+ * @param  User     $author    User creating the account, also checked for the permission
+ * @param  string   $lastname  Last name, required
+ * @param  string   $firstname First name
+ * @param  string   $email     Email address, may be empty
+ * @param  int      $groupId   Group of the current entity to put the user in, required in the transverse mode of Multicompany
+ * @param  array    $errors    Translated error messages, filled on failure
+ * @return int                 Id of the new user, < 0 on error
+ */
+function saturne_create_user_from_name(User $author, string $lastname, string $firstname = '', string $email = '', int $groupId = 0, array &$errors = []): int
+{
+    global $conf, $db, $langs;
+
+    require_once DOL_DOCUMENT_ROOT . '/core/lib/functions2.lib.php';
+    require_once DOL_DOCUMENT_ROOT . '/user/class/usergroup.class.php';
+
+    $langs->loadLangs(['users', 'errors']);
+
+    $lastname  = trim($lastname);
+    $firstname = trim($firstname);
+    $email     = preg_replace('/\s+/', '', $email);
+
+    if (!saturne_user_can_create_user($author)) {
+        $errors[] = $langs->trans('NotEnoughPermissions');
+        return -1;
+    }
+
+    if ($lastname === '') {
+        $errors[] = $langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('LastName'));
+    }
+    if ($email !== '' && !isValidEmail($email)) {
+        $errors[] = $langs->trans('ErrorBadEMail', $email);
+    }
+
+    $transverseMode = isModEnabled('multicompany') && getDolGlobalInt('MULTICOMPANY_TRANSVERSE_MODE');
+    $group          = new UserGroup($db);
+    if ($groupId > 0) {
+        // Only a group of the current entity may be given: the list of the form shows no other
+        if ($group->fetch($groupId) <= 0 || !in_array((int) $group->entity, array_map('intval', explode(',', getEntity('usergroup'))), true)) {
+            $errors[] = $langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('Group'));
+        }
+    } elseif ($transverseMode) {
+        $errors[] = $langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('Group'));
+    }
+
+    $newUser = new User($db);
+    if (!empty($conf->file->main_limit_users) && $newUser->getNbOfUsers('active') >= $conf->file->main_limit_users) {
+        $errors[] = $langs->trans('YourQuotaOfUsersIsReached');
+    }
+
+    if (!empty($errors)) {
+        return -1;
+    }
+
+    // All users are in the master entity in the transverse mode, as on the user card of Dolibarr
+    $newUser->entity    = $transverseMode ? 1 : (int) $conf->entity;
+    $newUser->lastname  = $lastname;
+    $newUser->firstname = $firstname;
+    $newUser->email     = $email;
+
+    // A name with no latin letter leaves the built login empty
+    $baseLogin = dol_buildlogin($lastname, $firstname) ?: 'user';
+    $login     = $baseLogin;
+    $userTmp   = new User($db);
+    for ($i = 2; $userTmp->fetch(0, $login, '', 0, $newUser->entity) > 0; $i++) {
+        $login   = $baseLogin . $i;
+        $userTmp = new User($db);
+    }
+    $newUser->login = $login;
+
+    $db->begin();
+
+    $result = $newUser->create($author);
+    if ($result > 0 && $groupId > 0 && $newUser->SetInGroup($groupId, $conf->entity) < 0) {
+        $result = -1;
+    }
+    if ($result <= 0) {
+        $db->rollback();
+        $errors[] = $langs->trans($newUser->error ?: 'Error');
+        $errors   = array_merge($errors, $newUser->errors);
+        return -1;
+    }
+
+    $db->commit();
+
+    return $newUser->id;
+}
+
+/**
+ * Return the label a user has in the lists of Form::select_dolusers(), without the details in brackets.
+ *
+ * @param  User   $user User to show
+ * @return string       Full name in the order of the MAIN_FIRSTNAME_NAME_POSITION setting
+ */
+function saturne_get_user_select_label(User $user): string
+{
+    global $langs;
+
+    $label = $user->getFullName($langs, getDolGlobalString('MAIN_FIRSTNAME_NAME_POSITION') ? 0 : 1, -1);
+
+    return $label !== '' ? $label : $user->login;
+}
+
+/**
+ * Return the "+" button and the quick creation form of a user, to print right after a user select.
+ *
+ * The button opens, under the select, a form asking the last name, the first name and optionally the email;
+ * the user created is added to the select and selected (js/modules/userQuickCreate.js). A search of the
+ * select that finds nobody offers to create the person searched for. Nothing is returned to a user who may
+ * not create users.
+ *
+ * The fields have no name: the form is printed inside the form of the page and must not post with it.
+ *
+ * @param  string $selectId Id of the user select (the htmlname given to selectarray() or select_dolusers())
+ * @param  array  $args     Options: 'defaultGroupId' (int) group preselected in the transverse mode of Multicompany
+ * @return string           HTML of the button and of the form
+ */
+function saturne_get_user_quick_create_html(string $selectId, array $args = []): string
+{
+    global $conf, $db, $form, $langs, $user;
+
+    if (!saturne_user_can_create_user($user)) {
+        return '';
+    }
+
+    $langs->load('users');
+
+    if (!is_object($form)) {
+        require_once DOL_DOCUMENT_ROOT . '/core/class/html.form.class.php';
+        $form = new Form($db);
+    }
+
+    $panelId = 'saturne-user-quick-create-' . dol_sanitizeFileName($selectId);
+
+    $out  = ' <span class="saturne-user-quick-create-open fas fa-plus-circle valignmiddle paddingleft cursorpointer" data-panel="' . dol_escape_htmltag($panelId) . '" title="' . dol_escape_htmltag($langs->transnoentities('UserQuickCreate')) . '" role="button" tabindex="0"></span>';
+    $out .= '<div class="saturne-user-quick-create hidden" id="' . dol_escape_htmltag($panelId) . '"';
+    $out .= ' data-select-id="' . dol_escape_htmltag($selectId) . '"';
+    $out .= ' data-firstname-first="' . (getDolGlobalString('MAIN_FIRSTNAME_NAME_POSITION') ? 0 : 1) . '"';
+    $out .= ' data-offer-label="' . dol_escape_htmltag($langs->transnoentities('UserQuickCreateOffer', '%s')) . '"';
+    $out .= ' data-lastname-required="' . dol_escape_htmltag($langs->transnoentities('ErrorFieldRequired', $langs->transnoentitiesnoconv('LastName'))) . '"';
+    $out .= ' data-created-label="' . dol_escape_htmltag($langs->transnoentities('UserQuickCreateCreated', '%s')) . '">';
+    $out .= '<div class="saturne-user-quick-create__title">' . img_picto('', 'user', 'class="pictofixedwidth"') . $langs->trans('UserQuickCreateTitle') . '</div>';
+    $out .= '<div class="saturne-user-quick-create__fields">';
+    $out .= '<input type="text" class="flat saturne-user-quick-create__lastname" placeholder="' . dol_escape_htmltag($langs->transnoentities('LastName')) . ' *" aria-label="' . dol_escape_htmltag($langs->transnoentities('LastName')) . '" autocomplete="off">';
+    $out .= '<input type="text" class="flat saturne-user-quick-create__firstname" placeholder="' . dol_escape_htmltag($langs->transnoentities('FirstName')) . '" aria-label="' . dol_escape_htmltag($langs->transnoentities('FirstName')) . '" autocomplete="off">';
+    $out .= '<input type="email" class="flat saturne-user-quick-create__email" placeholder="' . dol_escape_htmltag($langs->transnoentities('UserQuickCreateEmailOptional')) . '" aria-label="' . dol_escape_htmltag($langs->transnoentities('Email')) . '" autocomplete="off">';
+    if (isModEnabled('multicompany') && getDolGlobalInt('MULTICOMPANY_TRANSVERSE_MODE')) {
+        // Without a group in the entity, the user would not be listed in the selects of this entity
+        $out .= '<span class="saturne-user-quick-create__group">' . $langs->trans('Group') . ' * ';
+        $out .= $form->select_dolgroups((int) ($args['defaultGroupId'] ?? 0), $panelId . '-group', 1, '', 0, '', [], (string) $conf->entity, false, 'minwidth200');
+        $out .= '</span>';
+    }
+    $out .= '</div>';
+    $out .= '<div class="saturne-user-quick-create__existing hidden"><span class="opacitymedium">' . $langs->trans('UserQuickCreateExisting') . '</span> <span class="saturne-user-quick-create__existing-list"></span></div>';
+    $out .= '<div class="saturne-user-quick-create__error hidden"></div>';
+    $out .= '<div class="saturne-user-quick-create__actions">';
+    $out .= '<button type="button" class="button small saturne-user-quick-create__submit">' . $langs->trans('UserQuickCreateSubmit') . '</button>';
+    $out .= '<button type="button" class="button button-cancel small saturne-user-quick-create__cancel">' . $langs->trans('Cancel') . '</button>';
+    $out .= '</div>';
+    $out .= '</div>';
+
+    return $out;
+}

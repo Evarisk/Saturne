@@ -76,8 +76,19 @@ if (($action == 'builddoc' || GETPOST('forcebuilddoc')) && $permissiontoadd) {
         $parameters = ['model' => $model, 'outputlangs' => $outputLangs, 'hidedetails' => $hideDetails, 'hidedesc' => $hideDesc, 'hideref' => $hideRef, 'moreparams' => $moreParams];
         $hookmanager->executeHooks('saturneBuildDoc', $parameters, $object, $action);
 
+        // Generation sent to the background by the documents box: the page answered the browser already, the job
+        // tells the user how it goes
+        require_once __DIR__ . '/../../../class/saturnedocumentgeneration.class.php';
+        $generation = SaturneDocumentGeneration::current();
+        if ($generation !== null) {
+            $generation->startStep('document');
+        }
+
         $result = $document->generateDocument($model, $outputLangs, $hideDetails, $hideDesc, $hideRef, $moreParams);
         if ($result <= 0) {
+            if ($generation !== null) {
+                $generation->abort(dol_string_nohtmltag(implode(' ', array_unique(array_filter(array_merge([$document->error], (array) $document->errors))))));
+            }
             setEventMessages($document->error, $document->errors, 'errors');
             $action = '';
         } else {
@@ -85,7 +96,18 @@ if (($action == 'builddoc' || GETPOST('forcebuilddoc')) && $permissiontoadd) {
             if ($document->element != $documentType[0]) {
                 $document->element = $documentType[0];
             }
-            setEventMessages($langs->trans('FileGenerated') . ' - ' . '<a href=' . DOL_URL_ROOT . '/document.php?modulepart=' . (!empty($moreParams['modulePart']) ? $moreParams['modulePart'] : $object->module) . '&file=' . urlencode((empty($moreParams['modulePart']) ? $document->element . '/' : '') . (dol_strlen($object->ref) > 0 ? $object->ref . '/' : '') . basename($document->last_main_doc)) . '&entity=' . $conf->entity . '"' . '>' . basename($document->last_main_doc) . '</a>', []);
+            $fileName     = basename($document->last_main_doc);
+            $relativePath = (empty($moreParams['modulePart']) ? $document->element . '/' : '') . (dol_strlen($object->ref) > 0 ? $object->ref . '/' : '') . $fileName;
+            $fileUrl      = DOL_URL_ROOT . '/document.php?modulepart=' . (!empty($moreParams['modulePart']) ? $moreParams['modulePart'] : $object->module) . '&file=' . urlencode($relativePath) . '&entity=' . $conf->entity;
+            if ($generation !== null) {
+                // Not every document class gives the full path of its file: the folder of the page tells it then
+                $filePath = $document->result['fullpath'] ?? '';
+                if ((!dol_strlen($filePath) || !is_file($filePath)) && !empty($upload_dir)) {
+                    $filePath = $upload_dir . '/' . $relativePath;
+                }
+                $generation->finish([['name' => $fileName, 'url' => $fileUrl, 'size' => is_file($filePath) ? (int) dol_filesize($filePath) : 0]]);
+            }
+            setEventMessages($langs->trans('FileGenerated') . ' - ' . '<a href="' . $fileUrl . '">' . $fileName . '</a>', []);
             $urlToRedirect = $_SERVER['REQUEST_URI'];
             $urlToRedirect = preg_replace('/#builddoc$/', '', $urlToRedirect);
             // To avoid infinite loop.
