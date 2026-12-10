@@ -27,6 +27,11 @@ Description : les documents se génèrent désormais en arrière-plan, suivis pa
 * Une recherche sans résultat dans la liste propose « Créer l'utilisateur « … » », avec le formulaire déjà rempli ; en tapant le nom, les homonymes déjà présents sont proposés.
 * Seuls les utilisateurs qui ont le droit de créer des utilisateurs voient le « + ». Digirisk l'utilise dès sa prochaine version, sur la fiche accident.
 
+### Aide animée dans les réglages
+
+* Un module peut montrer un réglage par une courte animation : la vignette de la colonne Image porte alors une pastille « lecture », et un clic ouvre l'animation en grand, en boucle et sans le son. Une vignette sans animation s'agrandit au clic, comme avant.
+* Sur une page qui n'est pas une configuration (formulaire, titre de liste), un bouton « Voir en animation » peut ouvrir la même visionneuse. Échap ou un clic à côté la ferme.
+
 ## Améliorations & corrections
 
 ### Menu de gauche
@@ -44,12 +49,19 @@ Description : les documents se génèrent désormais en arrière-plan, suivis pa
 * Les onglets Agenda, Documents et Notes affichent de nouveau la photo du bandeau dès que le module la demande : logo de la société sur le standard Digirisk, image par défaut d'un groupement ou d'une unité sans photo.
 * Les onglets de la barre ne se soulignent plus au survol : le fond suffit à le signaler.
 
+### Galerie de médias
+
+* Plus d'avertissement PHP sur les pages qui affichent la galerie de médias, dans une entité Multi-société où la taille maximale d'envoi n'est pas réglée.
+
 ## Testez les nouveautés maintenant
 
 **Allez tester la génération des documents et les notes de version sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
 
 ## Comparaison des versions [23.13.0](https://github.com/Evarisk/Saturne/compare/23.13.0...23.14.0) et 23.14.0
 
+* [#2087] [Médias] fix: MAIN_UPLOAD_DOC lu par getDolGlobal*() dans la modale de galerie [`4561c109`](https://github.com/Evarisk/Saturne/commit/4561c109)
+* [#2084] [Admin] fix: vignette d'au moins 120 px dans la colonne Image, pastille « lecture » dans le coin [`cd485457`](https://github.com/Evarisk/Saturne/commit/cd485457)
+* [#2084] [Admin] feat: animation de tuto en boucle (MP4) sur les vignettes des réglages, et bouton d'aide animée pour les modules [`f7a24d5e`](https://github.com/Evarisk/Saturne/commit/f7a24d5e)
 * [#2089] [Theme] fix: champs numériques coupés à partir de quatre chiffres, maxwidth75 élargi des marges du thème [`4889721a`](https://github.com/Evarisk/Saturne/commit/4889721a)
 * [#2082] [Index] feat: notes de version de toutes les releases, filtrées par mots et période, dans une modale refaite [`9b7774dc`](https://github.com/Evarisk/Saturne/commit/9b7774dc)
 * [#2081] [User] feat: création rapide d'un utilisateur (nom, prénom) depuis une liste d'utilisateurs [`f3eb8959`](https://github.com/Evarisk/Saturne/commit/f3eb8959)
