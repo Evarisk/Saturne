@@ -101,7 +101,7 @@ abstract class SaturneDocuments extends SaturneObject
     public int $parent_id;
 
     /**
-     * @var array Result of the generation: 'fullpath', the file the model wrote, for the models that give it
+     * @var array{fullpath?: string} Result of the generation: 'fullpath', the file the model wrote, for the models that give it
      */
     public $result = [];
 
@@ -172,8 +172,6 @@ abstract class SaturneDocuments extends SaturneObject
      */
     public function generateDocument(string $modele, Translate $outputlangs, int $hidedetails = 0, int $hidedesc = 0, int $hideref = 0, ?array $moreparams = null): int
     {
-        $this->result = []; // Of this generation, never of the previous one
-
         $baseModulePath = $this->module . '/core/modules/' . $this->module . '/' . $this->module . 'documents/';
 
         $classFilePath = dol_buildpath('/' . $baseModulePath);
