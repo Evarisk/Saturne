@@ -1,0 +1,622 @@
+@use "../../variable/variable" as *;
+@use "../../theme/tokens" as *;
+
+// Documents generated in the background (core/tpl/documents/saturne_document_generation.tpl.php, run by
+// js/modules/documentGeneration.js): a pill per generation at the bottom right of the page, the details of one in
+// a modal.
+
+// Pills stacked at the bottom right: above the page, under the modals
+.saturne-document-generations {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 40px);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.saturne-document-generation-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 380px;
+  max-width: 100%;
+  padding: 10px 10px 10px 14px;
+  border-radius: 10px;
+  background: $color__secondary;
+  color: $color__secondary-text;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+  line-height: 1.3;
+
+  // Something hidden by the JS stays hidden, whatever display its own classes give it
+  [hidden] {
+    display: none !important;
+  }
+
+  &__icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+  }
+
+  &__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  &__title {
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__bar {
+    position: relative;
+    flex: 1 1 auto;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+  }
+
+  &__bar-value {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: $color__primary;
+    transition: width 0.3s ease-out;
+  }
+
+  // The steps: what the user follows from the corner of the page
+  &__count {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__more {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 5px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover, &:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  &__download, &__dismiss {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover, &:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  // Above the colour the theme gives to the links
+  & &__download {
+    color: $color__green;
+  }
+
+  &[data-status="done"] &__icon {
+    color: $color__green;
+  }
+  &[data-status="failed"] &__icon {
+    color: $color__red;
+  }
+  &[data-status="stopped"] &__icon {
+    opacity: 0.7;
+  }
+
+  // A document made of a single step tells no share: the bar moves to show the work goes on
+  &--indeterminate &__bar-value {
+    width: 35% !important;
+    animation: saturne-document-generation-indeterminate 1.2s ease-in-out infinite;
+  }
+
+  // Just sent to the background: the pill shows where the generation went
+  &--flash {
+    animation: saturne-document-generation-flash 0.9s ease-out;
+  }
+}
+
+@keyframes saturne-document-generation-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes saturne-document-generation-flash {
+  from {
+    box-shadow: 0 0 0 0 rgba($color__primary, 0.8);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgba($color__primary, 0);
+  }
+}
+
+// Details of a generation, on "Show more": its state in the header, its progress, its files once done, its steps
+// folded in a block. The container hugs its content up to the height of the window, only the list of the steps
+// scrolls, however many they are. The colours are those of the modern theme (theme/_tokens.scss)
+.wpeo-modal.saturne-document-generation {
+  [hidden] {
+    display: none !important;
+  }
+
+  .modal-container {
+    width: 640px;
+    max-width: calc(100% - 2em);
+    height: auto;
+    max-height: calc(100% - 4em);
+    padding: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    color: $theme-text;
+    font-size: 13.5px;
+  }
+
+  // Header: what is generated, who started it, how it stands
+  .saturne-document-generation__head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid $theme-border;
+  }
+
+  .saturne-document-generation__head-icon {
+    display: inline-flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border-radius: $theme-radius;
+    background: $theme-primary-soft;
+    color: $theme-primary;
+    font-size: 18px;
+  }
+
+  .saturne-document-generation__head-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .saturne-document-generation__title {
+    margin: 0;
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-transform: none;
+  }
+
+  .saturne-document-generation__meta {
+    margin: 2px 0 0;
+    color: $theme-muted;
+    font-size: 12.5px;
+  }
+
+  .saturne-document-generation__badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: $theme-radius-pill;
+    background: $theme-primary-soft;
+    color: $theme-primary-strong;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &[data-status="done"] {
+      background: $theme-success-soft;
+      color: #15803d;
+    }
+    &[data-status="failed"] {
+      background: $theme-danger-soft;
+      color: #b91c1c;
+    }
+    &[data-status="stopped"] {
+      background: #f1f5f9;
+      color: $theme-text-soft;
+    }
+  }
+
+  .saturne-document-generation__badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $theme-primary;
+    animation: saturne-document-generation-pulse 1.2s ease-in-out infinite;
+  }
+
+  .saturne-document-generation__close {
+    display: inline-flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $theme-muted;
+    cursor: pointer;
+
+    &:hover, &:focus-visible {
+      background: #f1f5f9;
+      color: $theme-text;
+    }
+  }
+
+  // min-height: 0 lets the flex item shrink below its content: the list of the steps scrolls inside
+  .saturne-document-generation__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 16px 20px;
+  }
+
+  .saturne-document-generation__progress-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    color: $theme-text-soft;
+
+    strong {
+      color: $theme-text;
+      font-size: 15px;
+    }
+  }
+
+  .saturne-document-generation__elapsed {
+    color: $theme-muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .saturne-document-generation__bar {
+    position: relative;
+    flex: 0 0 auto;
+    height: 6px;
+    border-radius: 3px;
+    background: $theme-border-soft;
+    overflow: hidden;
+  }
+
+  .saturne-document-generation__bar-value {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 3px;
+    background: $theme-primary;
+    transition: width 0.3s ease-out;
+  }
+
+  &.saturne-document-generation--indeterminate .saturne-document-generation__bar-value {
+    width: 35% !important;
+    animation: saturne-document-generation-indeterminate 1.2s ease-in-out infinite;
+  }
+
+  &.saturne-document-generation--done .saturne-document-generation__bar-value {
+    background: #22c55e;
+  }
+  &.saturne-document-generation--failed .saturne-document-generation__bar-value {
+    background: $theme-danger;
+  }
+  &.saturne-document-generation--stopped .saturne-document-generation__bar-value {
+    background: $theme-faint;
+  }
+
+  .saturne-document-generation__current {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    color: $theme-text-soft;
+
+    .fa-spinner {
+      color: $theme-primary;
+    }
+  }
+
+  .saturne-document-generation__error {
+    margin: 14px 0 0;
+    padding: 9px 12px;
+    border-radius: $theme-radius;
+    background: $theme-danger-soft;
+    color: #b91c1c;
+  }
+
+  .saturne-document-generation__hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 9px 12px;
+    border-radius: $theme-radius;
+    background: $theme-surface-soft;
+    color: $theme-muted;
+    font-size: 12.5px;
+  }
+
+  // Files of the generation, once done: a card each
+  .saturne-document-generation__files {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  // Above the colour the theme gives to the links
+  a.saturne-document-generation__file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid $theme-border;
+    border-radius: 12px;
+    background: $theme-surface;
+    color: $theme-text;
+    text-decoration: none;
+    transition: border-color $theme-transition, box-shadow $theme-transition;
+
+    &:hover, &:focus-visible {
+      border-color: $theme-primary;
+      box-shadow: $theme-ring;
+    }
+  }
+
+  .saturne-document-generation__file-icon {
+    display: inline-flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    border-radius: 9px;
+    background: $theme-primary-soft;
+    color: $theme-primary;
+    font-size: 17px;
+
+    &--pdf {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    &--zip {
+      background: #fef3c7;
+      color: #b45309;
+    }
+  }
+
+  .saturne-document-generation__file-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      overflow: hidden;
+      font-weight: 600;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    small {
+      color: $theme-muted;
+      font-size: 12px;
+    }
+  }
+
+  .saturne-document-generation__file-download {
+    color: $theme-faint;
+  }
+  a.saturne-document-generation__file:hover .saturne-document-generation__file-download {
+    color: $theme-primary;
+  }
+
+  // Steps, in a block of their own: min-height: 0 again, for the list inside to scroll
+  .saturne-document-generation__steps {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: 16px;
+    border: 1px solid $theme-border;
+    border-radius: 12px;
+    overflow: hidden;
+
+    &[open] {
+      flex: 1 1 auto;
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: $theme-surface-soft;
+      color: $theme-text-soft;
+      font-weight: 600;
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+  }
+
+  .saturne-document-generation__chevron {
+    color: $theme-faint;
+    font-size: 11px;
+    transition: transform 0.2s;
+  }
+  .saturne-document-generation__steps[open] .saturne-document-generation__chevron {
+    transform: rotate(90deg);
+  }
+
+  .saturne-document-generation__steps-count {
+    padding: 1px 7px;
+    border-radius: $theme-radius-pill;
+    background: #f1f5f9;
+    color: $theme-text-soft;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  // Above the reset of the lists of the modals of Digirisk (.wpeo-modal .modal-container ul, li)
+  .modal-container ul.saturne-document-generation__step-list {
+    position: relative;
+    max-height: 340px;
+    margin: 0;
+    padding: 4px 0;
+    border-top: 1px solid $theme-border;
+    list-style: none;
+    overflow-y: auto;
+  }
+
+  .modal-container li.saturne-document-generation__step {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 9px;
+    min-height: 30px;
+    padding: 0 14px 0 calc(14px + var(--depth, 0) * 18px);
+    color: $theme-text-soft;
+    list-style: none;
+
+    &.saturne-document-generation__step--group .saturne-document-generation__step-label {
+      font-weight: 600;
+    }
+    &[data-state="running"] {
+      background: $theme-primary-soft;
+      color: $theme-text;
+      font-weight: 600;
+    }
+    &[data-state="pending"], &[data-state="skipped"] {
+      color: $theme-faint;
+    }
+  }
+
+  .saturne-document-generation__step-icon {
+    flex: 0 0 14px;
+    color: $theme-border-strong;
+    font-size: 13px;
+    text-align: center;
+  }
+  .saturne-document-generation__step[data-state="done"] .saturne-document-generation__step-icon {
+    color: #22c55e;
+  }
+  .saturne-document-generation__step[data-state="running"] .saturne-document-generation__step-icon {
+    color: $theme-primary;
+  }
+  .saturne-document-generation__step[data-state="error"] .saturne-document-generation__step-icon {
+    color: $theme-danger;
+  }
+
+  .saturne-document-generation__step-label {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  // The file of a step: an icon, its name on hover, so that the names of the steps stay readable
+  a.saturne-document-generation__step-file {
+    padding: 4px;
+    color: $theme-border-strong;
+    font-size: 12px;
+
+    &:hover, &:focus-visible {
+      color: $theme-primary;
+    }
+  }
+  li.saturne-document-generation__step:hover a.saturne-document-generation__step-file {
+    color: $theme-primary;
+  }
+
+  .saturne-document-generation__step-error {
+    flex: 1 0 100%;
+    padding: 0 0 6px 23px;
+    color: $theme-danger;
+    font-weight: 400;
+  }
+
+  .saturne-document-generation__foot {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid $theme-border;
+    background: $theme-surface-soft;
+  }
+
+  // Buttons at the size of the text of the modal, not the large one of the wpeo buttons
+  .saturne-document-generation__foot .wpeo-button {
+    padding: 8px 16px;
+    font-size: 13.5px;
+    line-height: 1.3;
+  }
+
+  // Stop asked: the step running ends first
+  .saturne-document-generation__stop:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+@keyframes saturne-document-generation-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}

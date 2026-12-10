@@ -31,6 +31,10 @@
  * est decoupe par le tokenizer de PHP, pas par expression reguliere : un nom cite dans un
  * commentaire ou une chaine ne compte pas comme un appel.
  *
+ * Un appel a une fonction saturne_*(), a une classe Saturne* ou a un fichier /saturne/... que Saturne ne
+ * definit nulle part, ni dans le tag ni sur l'arbre analyse, compte aussi : sa PR Saturne n'est pas
+ * encore fusionnee (#2075).
+ *
  * Usage :
  *   php dev/ci/published-api.php --saturne=<depot Saturne> --module=<depot du module>
  *       [--saturne-ref=HEAD] [--published=<tag>] [--head=HEAD] [--base=<revision>] [--name=<module>]
@@ -115,13 +119,16 @@ final class SaturnePublishedApiCheck
         $head         = self::revParse($moduleDir, $this->options['head'] ?? 'HEAD');
         $base         = ($this->options['base'] ?? '') !== '' ? self::revParse($moduleDir, $this->options['base']) : null;
 
-        $fresh = self::freshApi($saturneDir, $saturneRef, $publishedSha);
+        [$fresh, $known] = self::freshApi($saturneDir, $saturneRef, $publishedSha);
 
         $reader   = new SaturnePublishedApiBlobReader($moduleDir);
         $analyses = [];
         foreach (self::phpFiles($moduleDir, $head, self::MODULE_IGNORED) as $file) {
             $analyses[$file] = self::analyse((string) $reader->read($head, $file));
         }
+        // Appels a de l'API de Saturne definie nulle part (sa PR n'est pas encore fusionnee) : non publiee elle aussi (#2075).
+        $fresh += self::unknownApi($known, $analyses, $saturneRef);
+        ksort($fresh);
         $ambiguous = self::ambiguous($fresh, $analyses);
 
         $headHits = [];
@@ -170,12 +177,12 @@ final class SaturnePublishedApiCheck
     }
 
     /**
-     * Public API present in Saturne at $ref and absent from the published tag.
+     * Public API present in Saturne at $ref and absent from the published tag, and every name Saturne knows.
      *
-     * @param  string                                                          $dir       Saturne git directory
-     * @param  string                                                          $ref       Analysed commit (develop)
-     * @param  string                                                          $published Published tag commit
-     * @return array<string, array{name: string, where: string, file: string}>            Cle « sorte:nom », nom affiche et lieu de definition
+     * @param  string                                                                                                       $dir       Saturne git directory
+     * @param  string                                                                                                       $ref       Analysed commit (develop)
+     * @param  string                                                                                                       $published Published tag commit
+     * @return array{0: array<string, array{name: string, where: string, file: string}>, 1: array<string, array<string, true>>}            API non publiee (cle « sorte:nom », nom affiche et lieu de definition), puis noms definis par Saturne, publies ou non, par sorte (function, class, file)
      */
     private static function freshApi(string $dir, string $ref, string $published): array
     {
@@ -200,7 +207,54 @@ final class SaturnePublishedApiCheck
             }
         }
         ksort($fresh);
-        return $fresh;
+
+        $known = [];
+        foreach (['function', 'class', 'file'] as $kind) {
+            $known[$kind] = array_fill_keys(array_merge(array_keys($current[$kind]), array_keys($old[$kind])), true);
+        }
+        return [$fresh, $known];
+    }
+
+    /**
+     * Saturne API called by the module and defined nowhere: neither published nor on the analysed commit.
+     *
+     * Une fonction saturne_*(), une classe Saturne* ou un fichier /saturne/... que le module appelle sans les
+     * declarer lui-meme, et que Saturne ne definit ni dans sa derniere version ni sur l'arbre analyse : la PR
+     * Saturne qui les apporte n'est pas encore fusionnee. Le 03/12, dolimeet#1070 appelait ainsi
+     * saturne_admin_head_set_groups() avant la fusion de Saturne#2061 : controle vert, puis fatale chez un
+     * client qui avait le module sur develop et Saturne sur main (#2075). Les methodes restent hors du
+     * controle : leur nom seul ne designe pas Saturne.
+     *
+     * @param  array<string, array<string, true>> $known      Noms definis par Saturne, publies ou non, par sorte
+     * @param  array<string, array{functions: array<string, string>, methods: list<array{name: string, class: string, public: bool}>, classes: array<string, string>, usages: list<array{kind: string, key: string, line: int, parent: bool}>, guards: array<string, true>}> $analyses Module files analyses
+     * @param  string $saturneRef Analysed Saturne commit
+     * @return array<string, array{name: string, where: string, file: string}> Cle « sorte:nom », nom affiche et lieu (« nulle part »)
+     */
+    public static function unknownApi(array $known, array $analyses, string $saturneRef): array
+    {
+        $own = ['function' => [], 'class' => [], 'file' => []];
+        foreach ($analyses as $analysis) {
+            $own['function'] += $analysis['functions'];
+            $own['class']    += $analysis['classes'];
+        }
+
+        $where   = 'nulle part : ni publié, ni sur `' . substr($saturneRef, 0, 8) . '`';
+        $unknown = [];
+        foreach ($analyses as $analysis) {
+            foreach ($analysis['usages'] as $usage) {
+                $kind = $usage['kind'];
+                $key  = $usage['key'];
+                $ours = ($kind === 'function' && strncmp($key, 'saturne_', 8) === 0)
+                    || ($kind === 'class' && strncmp($key, 'saturne', 7) === 0)
+                    || $kind === 'file';
+                if (!$ours || isset($known[$kind][$key]) || isset($own[$kind][$key])) {
+                    continue;
+                }
+                $unknown[$kind . ':' . $key] ??= ['name' => $kind === 'function' ? $key . '()' : $key, 'where' => $where, 'file' => ''];
+            }
+        }
+        ksort($unknown);
+        return $unknown;
     }
 
     /**
@@ -434,7 +488,7 @@ final class SaturnePublishedApiCheck
         }
 
         if (!empty($fresh)) {
-            $md[] = '<details><summary>API ajoutée à Saturne depuis ' . $published . ' (' . count($fresh) . ')</summary>';
+            $md[] = '<details><summary>API absente de Saturne ' . $published . ' (' . count($fresh) . ')</summary>';
             $md[] = '';
             foreach ($fresh as $id => $def) {
                 $md[] = '- ' . self::label($id) . ' `' . $def['name'] . '`' . ($def['where'] !== '' ? ' — ' . $def['where'] : '');

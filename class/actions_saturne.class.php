@@ -260,6 +260,10 @@ class ActionsSaturne
         $out .= "\n" . 'window.saturne = window.saturne || {};';
         $out .= "\n" . 'window.saturne.config = window.saturne.config || {};';
         $out .= "\n" . 'window.saturne.config.enableMaxlengthCounter = ' . getDolGlobalInt('SATURNE_ENABLE_MAXLENGTH_COUNTER', 0) . ';';
+        // Set before the body is parsed: a reduced left menu is drawn reduced at once (js/modules/menu.js)
+        if ($this->hasLeftMenuToggle()) {
+            $out .= "\n" . 'document.documentElement.classList.add(\'saturne-menu-collapsible\');';
+        }
         $out .= "\n" . '</script>' . "\n";
         $this->resprints = $out;
 
@@ -853,6 +857,32 @@ class ActionsSaturne
     private function isTicketCard(array $parameters): bool
     {
         return in_array('ticketcard', explode(':', (string) ($parameters['context'] ?? '')), true);
+    }
+
+    /**
+     * Tell whether the left menu of the page carries the button that reduces it (entry added by modSaturne to the
+     * menu of each module). Known before the page is drawn: main.inc.php loaded the entries of the user, and the left
+     * menu shows those of $_SESSION['mainmenu'] (print_left_eldy_menu). Private on purpose, so that the hook manager
+     * never takes it for a hook.
+     *
+     * @return bool True if the left menu has the button
+     */
+    private function hasLeftMenuToggle(): bool
+    {
+        global $menumanager;
+
+        if (!is_object($menumanager) || empty($menumanager->tabMenu) || !is_array($menumanager->tabMenu)) {
+            return false;
+        }
+
+        $mainMenu = $_SESSION['mainmenu'] ?? '';
+        foreach ($menumanager->tabMenu as $menuEntry) {
+            if (($menuEntry['fk_mainmenu'] ?? '') === $mainMenu && !empty($menuEntry['enabled']) && !empty($menuEntry['perms']) && strpos((string) ($menuEntry['prefix'] ?? ''), 'saturne-toggle-menu') !== false) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
