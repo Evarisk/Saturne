@@ -115,13 +115,15 @@ if (!empty($enableMassLock) && !empty($permissiontoadd)) {
     $arrayOfMassActions['prelock'] = '<span class="fas fa-lock paddingrightonly"></span>' . $langs->trans('Lock');
 }
 
-$arrayOfMassActions += [
-    //'generate_doc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("ReGeneratePDF"),
-    //'builddoc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("PDFMerge"),
-    //'presend'=>img_picto('', 'email', 'class="pictofixedwidth"').$langs->trans("SendByMail"),
-    'prearchive' => '<span class="fas fa-archive paddingrightonly"></span>' . $langs->trans('Archive'),
-    'preunarchive' => '<span class="fas fa-box-open paddingrightonly"></span>' . $langs->trans('Unarchive')
-];
+//'generate_doc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("ReGeneratePDF"),
+//'builddoc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("PDFMerge"),
+//'presend'=>img_picto('', 'email', 'class="pictofixedwidth"').$langs->trans("SendByMail"),
+
+// Mass archiving asks for the same right as list_massactions.tpl.php: offered without it, the action was confirmed then ignored without a word
+if (!empty($permissiontoadd)) {
+    $arrayOfMassActions['prearchive']   = '<span class="fas fa-archive paddingrightonly"></span>' . $langs->trans('Archive');
+    $arrayOfMassActions['preunarchive'] = '<span class="fas fa-box-open paddingrightonly"></span>' . $langs->trans('Unarchive');
+}
 
 // Excel export of the checked lines, answered by list_massactions.tpl.php as the export of the whole list
 if (!empty($listXlsxExportAvailable) && $mode != 'pwa') {
