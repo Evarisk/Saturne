@@ -93,4 +93,7 @@
       border: none;
     }
   }
+
+  /* The reduced left menu and its transition are styled by js/modules/menu.js, loaded on every page:
+     saturne.min.css is missing from the core pages a module menu leads to */
 }

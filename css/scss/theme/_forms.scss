@@ -43,6 +43,13 @@ $theme-input-selector: 'input[type="text"], input[type="number"], input[type="em
       text-align-last: center;
     }
 
+    /* showInputField() gives the numeric fields (int, integer, price, double) the class maxwidth75 :
+       with the padding and the border above in border-box, only ~53px were left for the text and an
+       amount of four digits was cut ("2 200,0("). The text gets back the 75px it has with eldy */
+    input.maxwidth75:not(.select2-search__field):not(.form-field) {
+      max-width: calc(75px + 2 * 10px + 2 * 1px);
+    }
+
     :is(#{$theme-input-selector}):disabled {
       background-color: $theme-surface-soft;
       color: $theme-muted;

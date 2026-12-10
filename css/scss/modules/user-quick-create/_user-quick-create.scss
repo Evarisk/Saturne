@@ -1,0 +1,66 @@
+@use "../../variable/variable" as *;
+
+// Quick creation of a user — form opened under a user select by its "+" (js/modules/userQuickCreate.js)
+
+.saturne-user-quick-create {
+    max-width: 640px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid #d4d8dd;
+    border-radius: 6px;
+    background-color: #f8f9fb;
+
+    &.hidden {
+        display: none;
+    }
+
+    &__title {
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: $color__text-main;
+    }
+
+    &__fields {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+
+        input {
+            flex: 1 1 160px;
+            min-width: 0;
+        }
+    }
+
+    &__existing {
+        margin-top: 8px;
+
+        .button {
+            margin: 2px 4px 2px 0;
+        }
+    }
+
+    &__error {
+        margin-top: 8px;
+        color: $color__red;
+    }
+
+    &__actions {
+        margin-top: 8px;
+
+        .button {
+            margin-left: 0;
+            margin-right: 6px;
+        }
+    }
+}
+
+// Entry added to the results of a search of the select that found nobody
+.select2-results__option.saturne-user-quick-create-offer {
+    color: $color__primary;
+    cursor: pointer;
+
+    &:hover {
+        background-color: #eef5ff;
+    }
+}

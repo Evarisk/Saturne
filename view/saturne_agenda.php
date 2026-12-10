@@ -166,7 +166,8 @@ if ($reshook > 0) {
 
 if ($id > 0 || !empty($ref)) {
     saturne_get_fiche_head($object, 'agenda', $title);
-    saturne_banner_tab($object, 'ref', '', dol_strlen($showNav) > 0 ? $showNav : 1, 'ref', 'ref', method_exists($object, 'getMoreHtmlRef') ? $object->getMoreHtmlRef($object->id) : '', ((!empty($object->photo) && dol_strlen($handlePhoto) > 0) ? $handlePhoto : false));
+    // handle_photo is the module's choice, made like its card: an object may have no photo field (Digirisk standard: company logo given by a hook)
+    saturne_banner_tab($object, 'ref', '', dol_strlen($showNav) > 0 ? $showNav : 1, 'ref', 'ref', method_exists($object, 'getMoreHtmlRef') ? $object->getMoreHtmlRef($object->id) : '', dol_strlen($handlePhoto) > 0);
 
     print '<div class="fichecenter">';
 

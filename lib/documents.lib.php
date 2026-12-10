@@ -179,7 +179,19 @@ function saturne_show_documents(string $modulepart, $modulesubdir, $filedir, str
         $toolbar .= '</div>';
     }
 
-    $out .= '<div class="saturne-documents" data-sort-storage="' . dol_escape_htmltag($modulepart . ':' . $submodulepart) . '" data-page-size="10">';
+    // The page loads Saturne: its generation goes to the background (js/modules/documentGeneration.js), with the
+    // name of the document to follow it from any page, and the object when the files are filed under its ref
+    // (a work unit, a control), not for a document of the whole module
+    $generationAttributes = '';
+    if ($genallowed && empty($noform) && defined('SATURNE_DOCUMENT_GENERATION')) {
+        $generationTitle       = $submodulepart !== $modulepart ? $langs->transnoentities($submodulepart) : $langs->transnoentities('Document');
+        $isFiledUnderObject    = is_object($object) && !empty($object->ref) && is_string($filedir) && basename(rtrim($filedir, '/')) === $object->ref;
+        $generationSubtitle    = $isFiledUnderObject ? $object->ref : '';
+        $generationAttributes .= ' data-generation-title="' . dol_escape_htmltag($generationTitle) . '"';
+        $generationAttributes .= ' data-generation-subtitle="' . dol_escape_htmltag($generationSubtitle) . '"';
+    }
+
+    $out .= '<div class="saturne-documents" data-sort-storage="' . dol_escape_htmltag($modulepart . ':' . $submodulepart) . '" data-page-size="10"' . $generationAttributes . '>';
 
     if ($genallowed) {
         if ($conf->browser->layout == 'phone') {
