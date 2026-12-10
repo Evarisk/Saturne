@@ -28,36 +28,9 @@
 
   /* Same tokens for the module stylesheets, which are compiled apart from Saturne:
      var(--saturne-border) and so on */
-  --saturne-bg: #{$theme-bg};
-  --saturne-surface: #{$theme-surface};
-  --saturne-surface-soft: #{$theme-surface-soft};
-  --saturne-border: #{$theme-border};
-  --saturne-border-soft: #{$theme-border-soft};
-  --saturne-border-strong: #{$theme-border-strong};
-  --saturne-text: #{$theme-text};
-  --saturne-text-soft: #{$theme-text-soft};
-  --saturne-muted: #{$theme-muted};
-  --saturne-faint: #{$theme-faint};
-  --saturne-primary: #{$theme-primary};
-  --saturne-primary-strong: #{$theme-primary-strong};
-  --saturne-primary-soft: #{$theme-primary-soft};
-  --saturne-navy: #{$theme-navy};
-  --saturne-success: #{$theme-success};
-  --saturne-success-soft: #{$theme-success-soft};
-  --saturne-warning: #{$theme-warning};
-  --saturne-warning-soft: #{$theme-warning-soft};
-  --saturne-danger: #{$theme-danger};
-  --saturne-danger-soft: #{$theme-danger-soft};
-  --saturne-radius-lg: #{$theme-radius-lg};
-  --saturne-radius: #{$theme-radius};
-  --saturne-radius-sm: #{$theme-radius-sm};
-  --saturne-radius-pill: #{$theme-radius-pill};
-  --saturne-shadow-sm: #{$theme-shadow-sm};
-  --saturne-shadow: #{$theme-shadow};
-  --saturne-shadow-hover: #{$theme-shadow-hover};
-  --saturne-shadow-lg: #{$theme-shadow-lg};
-  --saturne-ring: #{$theme-ring};
-  --saturne-font: #{$theme-font};
+  @each $name, $value in $theme-defaults {
+    --saturne-#{$name}: #{$value};
+  }
 
   font-family: $theme-font;
   color: $theme-text;
@@ -90,7 +63,7 @@
   }
 
   ::selection {
-    background: rgba(13, 138, 255, 0.2);
+    background: color-mix(in srgb, #{$theme-primary} 20%, transparent);
   }
 
   /* Thin scrollbars, like the PWA */

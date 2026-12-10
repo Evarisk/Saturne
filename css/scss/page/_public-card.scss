@@ -32,12 +32,12 @@
     .public-card__header .header-information {
       .information-back {
         display: block;
-        color: $color__primary;
+        color: $color__primary-css;
       }
       .information-title {
         font-size: 20px;
         font-weight: 600;
-        color: $color__primary;
+        color: $color__primary-css;
         margin-top: 0.2em;
       }
       .information-user {
@@ -60,7 +60,7 @@
 
           .objet-type {
             font-size: 12px;
-            color: $color__primary;
+            color: $color__primary-css;
             font-weight: 600;
           }
           .objet-label {
