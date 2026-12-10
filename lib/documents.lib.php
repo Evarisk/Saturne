@@ -49,9 +49,10 @@
  * @param  string            $removeaction     (optional) The action to remove a file
  * @param  int               $active           (optional) To show gen button disabled
  * @param  string            $tooltiptext      (optional) Tooltip text when gen button disabled
+ * @param  array<string, array{label: string, models: string[]}> $tabs (optional) Tabs the files are split into, by model they were generated with : the first one also takes every other file
  * @return string|int                          Output string with HTML array of documents (might be empty string), or -1 if error
  */
-function saturne_show_documents(string $modulepart, $modulesubdir, $filedir, string $urlsource, $genallowed, int $delallowed = 0, string $modelselected = '', int $allowgenifempty = 1, int $forcenomultilang = 0, int $notused = 0, int $noform = 0, string $param = '', string $title = '', string $buttonlabel = '', string $codelang = '', string $morepicto = '', $object = null, int $hideifempty = 0, string $removeaction = 'remove_file', int $active = 1, string $tooltiptext = '')
+function saturne_show_documents(string $modulepart, $modulesubdir, $filedir, string $urlsource, $genallowed, int $delallowed = 0, string $modelselected = '', int $allowgenifempty = 1, int $forcenomultilang = 0, int $notused = 0, int $noform = 0, string $param = '', string $title = '', string $buttonlabel = '', string $codelang = '', string $morepicto = '', $object = null, int $hideifempty = 0, string $removeaction = 'remove_file', int $active = 1, string $tooltiptext = '', array $tabs = [])
 {
     global $conf, $db, $form, $hookmanager, $langs;
 
@@ -127,6 +128,14 @@ function saturne_show_documents(string $modulepart, $modulesubdir, $filedir, str
         $secondPosition = array_search($second, $typeOrder);
         return ($firstPosition === false ? 99 : $firstPosition) <=> ($secondPosition === false ? 99 : $secondPosition);
     });
+
+    // Tabs of the box, with the files of each one. The links go with the files no model is known for, in the first tab
+    $tabs       = ($nbFiles > 0 ? saturne_get_document_tabs($tabs, dol_strtolower($submodulepart), (bool) $genallowed, $fileList, (int) (!empty($object->entity) ? $object->entity : $conf->entity)) : []);
+    $tabsByFile = [];
+    foreach ($tabs as $tabKey => $tab) {
+        $tabsByFile += array_fill_keys($tab['files'], (string) $tabKey);
+    }
+    $firstTab = (string) key($tabs);
 
     // Columns: name, size, date, PDF generation, actions, then one per hook completing the lines
     $addcolumforpicto = ($delallowed || $morepicto);
@@ -209,6 +218,20 @@ function saturne_show_documents(string $modulepart, $modulesubdir, $filedir, str
     $out .= '<div class="div-table-responsive-no-min">';
     $out .= '<table class="liste formdoc noborder centpercent saturne-documents__table"' . ($genallowed ? '' : ' id="' . $modulepart . '_table"') . '>' . "\n";
 
+    // Tabs: hidden until the Saturne JS that runs them shows them, as the filters
+    if (!empty($tabs)) {
+        $out .= '<tr class="liste_titre saturne-documents__tabs-row" hidden>';
+        $out .= '<th colspan="' . $nbColumns . '" class="formdoc liste_titre saturne-documents__tabs-cell">';
+        $out .= '<div class="saturne-documents__tabs" role="group" aria-label="' . dol_escape_htmltag($langs->trans('DocumentsFilterByDocument')) . '">';
+        foreach ($tabs as $tabKey => $tab) {
+            $nbFilesOfTab = count($tab['files']) + ((string) $tabKey === $firstTab ? count($linkList) : 0);
+            $out .= '<button type="button" class="saturne-documents__tab" data-tab="' . dol_escape_htmltag((string) $tabKey) . '" data-models="' . dol_escape_htmltag(implode(' ', $tab['models'])) . '" aria-pressed="false">' . $tab['label'] . '<span class="saturne-documents__tab-count">' . $nbFilesOfTab . '</span></button>';
+        }
+        $out .= '</div>';
+        $out .= '</th>';
+        $out .= '</tr>';
+    }
+
     if (dol_strlen($toolbar)) {
         $out .= '<tr class="liste_titre saturne-documents__toolbar-row">';
         $out .= '<th colspan="' . $nbColumns . '" class="formdoc liste_titre saturne-documents__toolbar-cell">';
@@ -266,7 +289,7 @@ function saturne_show_documents(string $modulepart, $modulesubdir, $filedir, str
         $size = (!empty($file['size']) ? $file['size'] : dol_filesize($file['fullname']));
         $date = (!empty($file['date']) ? $file['date'] : dol_filemtime($file['fullname']));
 
-        $out .= '<tr class="oddeven saturne-documents__row" data-name="' . dol_escape_htmltag($file['name']) . '" data-size="' . ((int) $size) . '" data-date="' . ((int) $date) . '" data-type="' . dol_escape_htmltag(saturne_get_document_file_type($file['name'])) . '">';
+        $out .= '<tr class="oddeven saturne-documents__row" data-name="' . dol_escape_htmltag($file['name']) . '" data-size="' . ((int) $size) . '" data-date="' . ((int) $date) . '" data-type="' . dol_escape_htmltag(saturne_get_document_file_type($file['name'])) . '"' . (!empty($tabs) ? ' data-tab="' . dol_escape_htmltag($tabsByFile[$file['name']] ?? $firstTab) . '"' : '') . '>';
 
         // Show file name with link to download
         $out .= '<td class="minwidth200 saturne-documents__name">';
@@ -337,7 +360,7 @@ function saturne_show_documents(string $modulepart, $modulesubdir, $filedir, str
 
     // Loop on each link found
     foreach ($linkList as $linkFile) {
-        $out .= '<tr class="oddeven saturne-documents__row" data-name="' . dol_escape_htmltag($linkFile->label) . '" data-size="0" data-date="' . ((int) $linkFile->datea) . '" data-type="link">';
+        $out .= '<tr class="oddeven saturne-documents__row" data-name="' . dol_escape_htmltag($linkFile->label) . '" data-size="0" data-date="' . ((int) $linkFile->datea) . '" data-type="link"' . (!empty($tabs) ? ' data-tab="' . dol_escape_htmltag($firstTab) . '"' : '') . '>';
         $out .= '<td class="minwidth200 saturne-documents__name">';
         $out .= '<a data-ajax="false" href="' . dol_escape_htmltag($linkFile->url) . '" target="_blank" rel="noopener noreferrer">';
         $out .= '<i class="fas fa-link paddingright saturne-documents__link-icon"></i>' . dol_escape_htmltag($linkFile->label);
@@ -351,8 +374,8 @@ function saturne_show_documents(string $modulepart, $modulesubdir, $filedir, str
 
     if ($nbFiles == 0) {
         $out .= '<tr><td colspan="' . $nbColumns . '" class="opacitymedium saturne-documents__none"><i class="far fa-folder-open paddingright"></i>' . $langs->trans('DocumentsNone') . '</td></tr>' . "\n";
-    } elseif ($nbFiles > 1) {
-        $out .= '<tr class="saturne-documents__no-match" hidden><td colspan="' . $nbColumns . '" class="opacitymedium center">' . $langs->trans('DocumentsNoMatch') . '</td></tr>' . "\n";
+    } elseif ($nbFiles > 1 || !empty($tabs)) {
+        $out .= '<tr class="saturne-documents__no-match" hidden><td colspan="' . $nbColumns . '" class="opacitymedium center" data-label-none="' . dol_escape_htmltag($langs->trans('DocumentsNone')) . '" data-label-no-match="' . dol_escape_htmltag($langs->trans('DocumentsNoMatch')) . '">' . $langs->trans('DocumentsNoMatch') . '</td></tr>' . "\n";
         $out .= '<tr class="saturne-documents__more" hidden><td colspan="' . $nbColumns . '" class="center">';
         $out .= '<button type="button" class="saturne-documents__more-button" data-label-more="' . dol_escape_htmltag($langs->trans('DocumentsShowMore', '%s')) . '" data-label-less="' . dol_escape_htmltag($langs->trans('DocumentsShowLess')) . '"></button>';
         $out .= '</td></tr>' . "\n";
@@ -464,6 +487,74 @@ function saturne_show_documents_generation(string $modulepart, string $submodule
     $out .= '</div>';
 
     return $out;
+}
+
+/**
+ * Return the tabs of the documents box, with the files of each one
+ *
+ * A file goes to the tab of the model it was generated with, as the document recorded by the generation tells, and so do
+ * the files named after it (PDF of an ODT, ZIP archive). The files no document is recorded for, or whose model has no
+ * tab, go to the first one. A tab with neither a file nor an activated model is left out
+ *
+ * @param  array<string, array{label: string, models: string[]}>                 $tabs                Tabs, by key, with the models of each one
+ * @param  string                                                                $documentType        Document type, lower case
+ * @param  bool                                                                  $isGenerationAllowed The box shows the model selector
+ * @param  array<int, array<string, mixed>>                                      $fileList            Files of the box, as dol_dir_list() returns them
+ * @param  int                                                                   $entity              Entity of the documents
+ * @return array<string, array{label: string, models: string[], files: string[]}>                     Tabs with their file names, empty when less than two remain
+ */
+function saturne_get_document_tabs(array $tabs, string $documentType, bool $isGenerationAllowed, array $fileList, int $entity): array
+{
+    global $db;
+
+    if (count($tabs) < 2) {
+        return [];
+    }
+
+    $firstTab    = (string) key($tabs);
+    $tabsByModel = [];
+    foreach ($tabs as $key => $tab) {
+        $tabs[$key]['files'] = [];
+        $tabsByModel        += array_fill_keys($tab['models'], (string) $key);
+    }
+
+    $tabsByDocument = [];
+
+    $sql  = 'SELECT last_main_doc, model_pdf FROM ' . $db->prefix() . 'saturne_object_documents';
+    $sql .= " WHERE type = '" . $db->escape($documentType) . "'";
+    $sql .= ' AND entity = ' . ((int) $entity);
+    $sql .= ' ORDER BY rowid';
+
+    $resql = $db->query($sql);
+    if ($resql) {
+        while ($obj = $db->fetch_object($resql)) {
+            // An ODT model is recorded with the path of its template
+            $modelName = explode(':', (string) $obj->model_pdf)[0];
+
+            $tabsByDocument[pathinfo((string) $obj->last_main_doc, PATHINFO_FILENAME)] = $tabsByModel[$modelName] ?? $firstTab;
+        }
+        $db->free($resql);
+    }
+
+    foreach ($fileList as $file) {
+        $key = $tabsByDocument[pathinfo($file['name'], PATHINFO_FILENAME)] ?? $firstTab;
+
+        $tabs[$key]['files'][] = $file['name'];
+    }
+
+    $modelNames = [];
+    if ($isGenerationAllowed) {
+        $modelList = saturne_get_list_of_models($db, $documentType);
+        foreach (array_keys(is_array($modelList) ? $modelList : []) as $model) {
+            $modelNames[] = explode(':', (string) $model)[0];
+        }
+    }
+
+    $tabs = array_filter($tabs, function (array $tab) use ($modelNames): bool {
+        return !empty($tab['files']) || !empty(array_intersect($tab['models'], $modelNames));
+    });
+
+    return (count($tabs) > 1 ? $tabs : []);
 }
 
 /**

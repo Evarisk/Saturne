@@ -260,6 +260,7 @@ PDFGeneration                           = Generating the PDF document
 NoData                                  = N/A
 DocumentsSearchPlaceholder              = Search a file
 DocumentsFilterByType                   = Filter by file type
+DocumentsFilterByDocument               = Filter by document
 DocumentsTypeImage                      = Images
 DocumentsNone                           = No document yet
 DocumentsNoMatch                        = No file matches the search

@@ -420,4 +420,19 @@
     padding-top: 10px;
     padding-bottom: 10px;
   }
+
+  /* The line of the active tab sits on the border of the row: the header row rule of _tables.scss pads its cells */
+  .saturne-documents tr.saturne-documents__tabs-row > th.liste_titre.saturne-documents__tabs-cell {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* The last row shown closes the card, not the last one of the table: the rows a tab or a filter hides come after */
+  .saturne-documents tr.saturne-documents__last > td:first-child {
+    border-bottom-left-radius: $theme-radius-lg - 1px;
+  }
+
+  .saturne-documents tr.saturne-documents__last > td:last-child {
+    border-bottom-right-radius: $theme-radius-lg - 1px;
+  }
 }
