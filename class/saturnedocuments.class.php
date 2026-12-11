@@ -138,7 +138,16 @@ abstract class SaturneDocuments extends SaturneObject
         $this->fk_user_creat = $user->id ?: 1;
 
         //$this->DocumentFillJSON($this);
-        return $this->createCommon($user, $noTrigger);
+
+        // Before Dolibarr 24.0.4, createCommon() leaves (PROVid) in memory in place of the final ref, kept in database:
+        // the event of the generation was labelled with it
+        $ref    = (string) $this->ref;
+        $result = $this->createCommon($user, $noTrigger);
+        if ($result > 0 && !in_array($ref, ['', '(PROV)'], true)) {
+            $this->ref = $ref;
+        }
+
+        return $result;
     }
 
 //  /**
