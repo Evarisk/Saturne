@@ -1121,6 +1121,31 @@ function saturne_create_category(string $label = '', string $type = '', int $fkP
 }
 
 /**
+ * Get the type under which the categories of an object are registered by the constructCategory hooks
+ *
+ * It is the element of the object, unless its module registered it under a code of its own to keep clear of the other
+ * modules (DigiRisk: digiriskaccident for its accidents). The type is then the one of the class and of the table of the object.
+ *
+ * @param  Categorie    $category Category
+ * @param  CommonObject $object   Object
+ * @return string                 Type of category, empty if the object has none
+ */
+function saturne_get_category_type(Categorie $category, CommonObject $object): string
+{
+    if (isset($category->MAP_OBJ_CLASS[$object->element])) {
+        return $object->element;
+    }
+
+    foreach ($category->MAP_OBJ_TABLE as $type => $table) {
+        if ($table === $object->table_element && ($category->MAP_OBJ_CLASS[$type] ?? '') === get_class($object)) {
+            return $type;
+        }
+    }
+
+    return '';
+}
+
+/**
  * Show notice
  *
  * @param  string   $title        Title
