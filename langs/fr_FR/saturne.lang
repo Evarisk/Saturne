@@ -260,6 +260,7 @@ PDFGeneration                           = Génération du document PDF
 NoData                                  = N/A
 DocumentsSearchPlaceholder              = Rechercher un fichier
 DocumentsFilterByType                   = Filtrer par type de fichier
+DocumentsFilterByDocument               = Filtrer par document
 DocumentsTypeImage                      = Images
 DocumentsNone                           = Aucun document pour le moment
 DocumentsNoMatch                        = Aucun fichier ne correspond à la recherche
@@ -516,6 +517,10 @@ OrphanDocumentsDeletedEntity                 = %s ligne(s) supprimée(s) sur l'e
 
 # Document generation - Generation de document
 ErrorTemplateFileNotAllowed                  = Le modèle de document « %s » ne se trouve pas dans un répertoire de modèles du module.
+
+# Search box of the lists - Recherche dans les listes
+ListSearch                                   = Rechercher…
+ListSearchHint                               = Recherche dans : %s
 
 # Status filter of the lists - Filtre sur l'état des listes
 ListStatusFilterHiddenOne                    = %s masqué

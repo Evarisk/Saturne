@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use '../variable/variable' as *;
 
 /* Saturne modern theme: design tokens.
@@ -9,41 +10,81 @@
    Module stylesheets aim at the same scope to restyle their own components. */
 $theme-scope: 'body#mainbody.saturne-theme';
 
-$theme-bg: #f1f5f9;
-$theme-surface: #ffffff;
-$theme-surface-soft: #f8fafc;
-$theme-border: #e2e8f0;
-$theme-border-soft: #eef2f6;
-$theme-border-strong: #cbd5e1;
-$theme-text: #1e293b;
-$theme-text-soft: #475569;
-$theme-muted: #64748b;
-$theme-faint: #94a3b8;
+/* Saturne values of the tokens. _base.scss declares them as CSS custom properties, and every rule of the theme reads
+   the property: a module overrides --saturne-primary and so on, on its own pages, to carry its brand */
+$theme-defaults: (
+  'bg':             #f1f5f9,
+  'surface':        #ffffff,
+  'surface-soft':   #f8fafc,
+  'border':         #e2e8f0,
+  'border-soft':    #eef2f6,
+  'border-strong':  #cbd5e1,
+  'text':           #1e293b,
+  'text-soft':      #475569,
+  'muted':          #64748b,
+  'faint':          #94a3b8,
+  'primary':        $color__primary,
+  'primary-strong': #0a6fd1,
+  'primary-soft':   rgba(13, 138, 255, 0.1),
+  'navy':           $color__secondary,
+  'success':        #16a34a,
+  'success-soft':   rgba(22, 163, 74, 0.12),
+  'warning':        #d97706,
+  'warning-soft':   rgba(233, 173, 79, 0.18),
+  'danger':         $color__red,
+  'danger-soft':    rgba(224, 83, 83, 0.12),
+  'radius-lg':      14px,
+  'radius':         10px,
+  'radius-sm':      8px,
+  'radius-pill':    999px,
+  'shadow-sm':      (0 1px 3px rgba(15, 23, 42, 0.08)),
+  'shadow':         (0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.06)),
+  'shadow-hover':   (0 4px 16px rgba(15, 23, 42, 0.12)),
+  'shadow-lg':      (0 20px 48px rgba(15, 23, 42, 0.22)),
+  'ring':           (0 0 0 3px rgba(13, 138, 255, 0.18)),
+  'font':           (-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif)
+);
 
-$theme-primary: $color__primary;
-$theme-primary-strong: #0a6fd1;
-$theme-primary-soft: rgba(13, 138, 255, 0.1);
-$theme-navy: $color__secondary;
-$theme-success: #16a34a;
-$theme-success-soft: rgba(22, 163, 74, 0.12);
-$theme-warning: #d97706;
-$theme-warning-soft: rgba(233, 173, 79, 0.18);
+/* A token of the theme: its custom property, the Saturne value standing in out of the theme scope */
+@function theme-token($name) {
+  @return var(--saturne-#{$name}, #{map.get($theme-defaults, $name)});
+}
+
+$theme-bg: theme-token('bg');
+$theme-surface: theme-token('surface');
+$theme-surface-soft: theme-token('surface-soft');
+$theme-border: theme-token('border');
+$theme-border-soft: theme-token('border-soft');
+$theme-border-strong: theme-token('border-strong');
+$theme-text: theme-token('text');
+$theme-text-soft: theme-token('text-soft');
+$theme-muted: theme-token('muted');
+$theme-faint: theme-token('faint');
+
+$theme-primary: theme-token('primary');
+$theme-primary-strong: theme-token('primary-strong');
+$theme-primary-soft: theme-token('primary-soft');
+$theme-navy: theme-token('navy');
+$theme-success: theme-token('success');
+$theme-success-soft: theme-token('success-soft');
+$theme-warning: theme-token('warning');
+$theme-warning-soft: theme-token('warning-soft');
 $theme-yellow: $color__yellow;
-$theme-danger: $color__red;
-$theme-danger-soft: rgba(224, 83, 83, 0.12);
+$theme-danger: theme-token('danger');
+$theme-danger-soft: theme-token('danger-soft');
 
-$theme-radius-lg: 14px;
-$theme-radius: 10px;
-$theme-radius-sm: 8px;
-$theme-radius-pill: 999px;
+$theme-radius-lg: theme-token('radius-lg');
+$theme-radius: theme-token('radius');
+$theme-radius-sm: theme-token('radius-sm');
+$theme-radius-pill: theme-token('radius-pill');
 
-$theme-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-$theme-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.06);
-$theme-shadow-hover: 0 4px 16px rgba(15, 23, 42, 0.12);
-$theme-shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.22);
-$theme-ring: 0 0 0 3px rgba(13, 138, 255, 0.18);
+$theme-shadow-sm: theme-token('shadow-sm');
+$theme-shadow: theme-token('shadow');
+$theme-shadow-hover: theme-token('shadow-hover');
+$theme-shadow-lg: theme-token('shadow-lg');
+$theme-ring: theme-token('ring');
 
-$theme-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$theme-font: theme-token('font');
 $theme-transition: 0.15s ease;
 
 $theme-media-large: $media__large;

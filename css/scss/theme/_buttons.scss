@@ -60,13 +60,13 @@
   .butAction:visited {
     background: $theme-primary;
     color: #ffffff !important;
-    box-shadow: 0 1px 2px rgba(13, 138, 255, 0.35);
+    box-shadow: 0 1px 2px color-mix(in srgb, #{$theme-primary} 35%, transparent);
   }
 
   .butAction:hover,
   .dropdown-holder.open > .butAction {
     background: $theme-primary-strong;
-    box-shadow: 0 4px 12px rgba(13, 138, 255, 0.3);
+    box-shadow: 0 4px 12px color-mix(in srgb, #{$theme-primary} 30%, transparent);
   }
 
   .butAction:active {
@@ -156,8 +156,8 @@
 
   /* ---- Submit buttons of the Dolibarr forms ---- */
 
-  input.button:not(.buttongen):not(.smallpaddingimp),
-  button.button:not(.buttongen):not(.smallpaddingimp),
+  input.button:not(.buttongen),
+  button.button:not(.buttongen),
   a.button:not(.buttongen) {
     padding: 8px 16px;
     border: 1px solid transparent;
@@ -168,13 +168,24 @@
     font-size: 13px;
     font-weight: 600;
     text-transform: none;
-    box-shadow: 0 1px 2px rgba(13, 138, 255, 0.35);
+    box-shadow: 0 1px 2px color-mix(in srgb, #{$theme-primary} 35%, transparent);
     transition: background-color $theme-transition;
 
     &:hover {
       background: $theme-primary-strong;
-      box-shadow: 0 4px 12px rgba(13, 138, 255, 0.3);
+      box-shadow: 0 4px 12px color-mix(in srgb, #{$theme-primary} 30%, transparent);
     }
+  }
+
+  /* Small ones (confirmation of a mass action, line of a settings table): the same button, only smaller.
+     Eldy sets their size, weight and radius with !important */
+  input.button.smallpaddingimp:not(.buttongen),
+  button.button.smallpaddingimp:not(.buttongen),
+  a.button.smallpaddingimp:not(.buttongen) {
+    padding: 7px 12px !important;
+    border-radius: $theme-radius !important;
+    font-size: 12px;
+    font-weight: 600 !important;
   }
 
   /* Some module cancel buttons only carry name="cancel" */

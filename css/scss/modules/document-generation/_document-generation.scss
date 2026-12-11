@@ -31,7 +31,7 @@
   max-width: 100%;
   padding: 10px 10px 10px 14px;
   border-radius: 10px;
-  background: $color__secondary;
+  background: $color__secondary-css;
   color: $color__secondary-text;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   font-size: 13px;
@@ -81,7 +81,7 @@
     display: block;
     width: 0;
     height: 100%;
-    background: $color__primary;
+    background: $color__primary-css;
     transition: width 0.3s ease-out;
   }
 

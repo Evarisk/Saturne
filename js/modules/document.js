@@ -64,6 +64,8 @@ window.saturne.document.event = function() {
   $(document).on('input', '.saturne-documents__search-input', window.saturne.document.onFileListSearch);
   $(document).on('keydown', '.saturne-documents__search-input', window.saturne.document.onFileListSearchKeydown);
   $(document).on('click', '.saturne-documents__type', window.saturne.document.onFileListType);
+  $(document).on('click', '.saturne-documents__tab', window.saturne.document.onFileListTab);
+  $(document).on('change', '.saturne-documents select[name="model"]', window.saturne.document.onFileListModel);
   $(document).on('click', '.saturne-documents__more-button', window.saturne.document.onFileListMore);
   // A documents box loaded by AJAX is set up as soon as it is in the page
   $(document).on('ajaxComplete', window.saturne.document.initFileLists);
@@ -279,12 +281,13 @@ window.saturne.document.onDrop = function(event) {
 window.saturne.document.fileListDefaultOrders = { name: 'asc', size: 'desc', date: 'desc' };
 
 /**
- * Set up every documents box of the page not set up yet : sort buttons on the column titles, search and type filters.
+ * Set up every documents box of the page not set up yet : sort buttons on the column titles, search, type filters and
+ * tabs.
  *
  * @memberof Saturne_Framework_Document
  *
  * @since   23.8.0
- * @version 23.8.0
+ * @version 23.15.0
  *
  * @return {void}
  */
@@ -302,7 +305,12 @@ window.saturne.document.initFileLists = function() {
     let sort = window.saturne.document.readFileListSort($box);
     $box.attr('data-sort-current', sort.key + ':' + sort.order);
     window.saturne.document.sortFileList($box);
-    window.saturne.document.refreshFileList($box);
+    if ($box.find('.saturne-documents__tabs-row').length) {
+      $box.find('.saturne-documents__tabs-row').prop('hidden', false);
+      window.saturne.document.selectFileListTab($box, window.saturne.document.readFileListTab($box));
+    } else {
+      window.saturne.document.refreshFileList($box);
+    }
   });
 };
 
@@ -458,19 +466,24 @@ window.saturne.document.normalizeFileName = function(text) {
 };
 
 /**
- * Tell whether a row of a documents box matches the search and the type filter.
+ * Tell whether a row of a documents box matches the search, the type filter and the tab.
  *
  * @memberof Saturne_Framework_Document
  *
  * @since   23.8.0
- * @version 23.8.0
+ * @version 23.15.0
  *
  * @param  {Object}  $row Row.
  * @param  {string}  term Normalized searched text, '' for none.
  * @param  {string}  type File type filtered, '' for all.
+ * @param  {string}  tab  Tab opened, '' for a box without tabs.
  * @return {boolean}      True when the row matches.
  */
-window.saturne.document.fileListRowMatches = function($row, term, type) {
+window.saturne.document.fileListRowMatches = function($row, term, type, tab) {
+  if (tab !== '' && $row.attr('data-tab') !== tab) {
+    return false;
+  }
+
   if (type !== '' && $row.attr('data-type') !== type) {
     return false;
   }
@@ -479,12 +492,13 @@ window.saturne.document.fileListRowMatches = function($row, term, type) {
 };
 
 /**
- * Show the rows of a documents box that match its search and type filter, the first ones only until the list is expanded.
+ * Show the rows of a documents box that match its search, type filter and tab, the first ones only until the list is
+ * expanded.
  *
  * @memberof Saturne_Framework_Document
  *
  * @since   23.8.0
- * @version 23.8.0
+ * @version 23.15.0
  *
  * @param  {Object} $box Documents box.
  * @return {void}
@@ -492,6 +506,7 @@ window.saturne.document.fileListRowMatches = function($row, term, type) {
 window.saturne.document.refreshFileList = function($box) {
   let term     = window.saturne.document.normalizeFileName($box.find('.saturne-documents__search-input').val());
   let type     = $box.find('.saturne-documents__type--active').attr('data-type') || '';
+  let tab      = $box.find('.saturne-documents__tab--active').attr('data-tab') || '';
   let limit    = parseInt($box.attr('data-page-size'), 10) || 10;
   let expanded = $box.hasClass('saturne-documents--expanded');
   let matched  = 0;
@@ -500,7 +515,7 @@ window.saturne.document.refreshFileList = function($box) {
   $box.find('.saturne-documents__row').each(function() {
     let $row    = $(this);
     let isShown = false;
-    if (window.saturne.document.fileListRowMatches($row, term, type)) {
+    if (window.saturne.document.fileListRowMatches($row, term, type, tab)) {
       matched++;
       isShown = expanded || matched <= limit;
     }
@@ -518,6 +533,7 @@ window.saturne.document.refreshFileList = function($box) {
 
   $button.text(label).append(' <i class="fas fa-chevron-' + (expanded ? 'up' : 'down') + '" aria-hidden="true"></i>');
   $button.attr('aria-expanded', expanded ? 'true' : 'false');
+  window.saturne.document.labelEmptyFileList($noMatch, tab, term + type);
 
   // The last row shown carries no bottom border : the border of the box closes the list
   if (matched === 0) {
@@ -527,6 +543,25 @@ window.saturne.document.refreshFileList = function($box) {
   }
   $box.find('.saturne-documents__last').removeClass('saturne-documents__last');
   $lastRow.addClass('saturne-documents__last');
+};
+
+/**
+ * Tell why a documents box lists no file : its tab holds none, or none matches the search and the type filter.
+ *
+ * @memberof Saturne_Framework_Document
+ *
+ * @since   23.15.0
+ * @version 23.15.0
+ *
+ * @param  {Object} $noMatch Row shown when no file is listed.
+ * @param  {string} tab      Tab opened, '' for a box without tabs.
+ * @param  {string} filters  Search and type filter, '' for none.
+ * @return {void}
+ */
+window.saturne.document.labelEmptyFileList = function($noMatch, tab, filters) {
+  let $cell = $noMatch.children('td');
+
+  $cell.text($cell.attr(tab !== '' && filters === '' ? 'data-label-none' : 'data-label-no-match'));
 };
 
 /**
@@ -570,17 +605,191 @@ window.saturne.document.onFileListSearchKeydown = function(event) {
  * @memberof Saturne_Framework_Document
  *
  * @since   23.8.0
- * @version 23.8.0
+ * @version 23.15.0
  *
  * @return {void}
  */
 window.saturne.document.onFileListType = function() {
-  let $type = $(this);
-  let $box  = $type.closest('.saturne-documents');
+  let $box = $(this).closest('.saturne-documents');
 
+  window.saturne.document.selectFileListType($box, $(this));
+  window.saturne.document.refreshFileList($box);
+};
+
+/**
+ * Press the button of a file type of the documents box, instead of the one pressed.
+ *
+ * @memberof Saturne_Framework_Document
+ *
+ * @since   23.15.0
+ * @version 23.15.0
+ *
+ * @param  {Object} $box  Documents box.
+ * @param  {Object} $type Button of the file type.
+ * @return {void}
+ */
+window.saturne.document.selectFileListType = function($box, $type) {
   $box.find('.saturne-documents__type').removeClass('saturne-documents__type--active').attr('aria-pressed', 'false');
   $type.addClass('saturne-documents__type--active').attr('aria-pressed', 'true');
+};
+
+/**
+ * Return the tab of a documents box the files generated with a model are in, the first one for a model without a tab.
+ *
+ * @memberof Saturne_Framework_Document
+ *
+ * @since   23.15.0
+ * @version 23.15.0
+ *
+ * @param  {Object} $box  Documents box.
+ * @param  {string} model Model, followed by the path of its template for an ODT one.
+ * @return {string}       Tab.
+ */
+window.saturne.document.getFileListModelTab = function($box, model) {
+  let name  = String(model || '').split(':')[0];
+  let $tabs = $box.find('.saturne-documents__tab');
+  let $tab  = $tabs.filter(function() {
+    return String($(this).attr('data-models')).split(' ').indexOf(name) !== -1;
+  });
+
+  return ($tab.length ? $tab : $tabs).first().attr('data-tab');
+};
+
+/**
+ * Return the tab the user last opened in this kind of documents box since the browser is open, so that the page shows
+ * the file it has just generated or the list it has just removed a file from : the tab of the model selected otherwise.
+ *
+ * @memberof Saturne_Framework_Document
+ *
+ * @since   23.15.0
+ * @version 23.15.0
+ *
+ * @param  {Object} $box Documents box.
+ * @return {string}      Tab.
+ */
+window.saturne.document.readFileListTab = function($box) {
+  let stored = '';
+  try {
+    stored = window.sessionStorage.getItem('saturne.documents.tab.' + $box.attr('data-sort-storage')) || '';
+  } catch (error) {
+    // Storage blocked (private window, previews) : the tab of the model is used
+  }
+
+  let $stored = $box.find('.saturne-documents__tab').filter(function() {
+    return $(this).attr('data-tab') === stored;
+  });
+
+  return $stored.length ? stored : window.saturne.document.getFileListModelTab($box, $box.find('select[name="model"]').val());
+};
+
+/**
+ * Open a tab of a documents box : its files are listed, and the model selector moves to a model of the tab.
+ *
+ * @memberof Saturne_Framework_Document
+ *
+ * @since   23.15.0
+ * @version 23.15.0
+ *
+ * @param  {Object} $box Documents box.
+ * @param  {string} tab  Tab.
+ * @return {void}
+ */
+window.saturne.document.selectFileListTab = function($box, tab) {
+  $box.find('.saturne-documents__tab').each(function() {
+    let isActive = $(this).attr('data-tab') === tab;
+    $(this).toggleClass('saturne-documents__tab--active', isActive).attr('aria-pressed', isActive ? 'true' : 'false');
+  });
+  try {
+    window.sessionStorage.setItem('saturne.documents.tab.' + $box.attr('data-sort-storage'), tab);
+  } catch (error) {
+    // Storage blocked : the tab only lasts until the page is left
+  }
+
+  let $model = $box.find('select[name="model"]');
+  if ($model.length && window.saturne.document.getFileListModelTab($box, $model.val()) !== tab) {
+    let $options = $model.find('option').filter(function() {
+      return window.saturne.document.getFileListModelTab($box, $(this).val()) === tab;
+    });
+    // The model the page selects by default, when it is one of the tab
+    let $default = $options.filter('[selected]');
+    if ($options.length) {
+      $model.val(($default.length ? $default : $options).first().val()).trigger('change');
+    }
+  }
+
+  window.saturne.document.refreshFileListTypes($box, tab);
   window.saturne.document.refreshFileList($box);
+};
+
+/**
+ * Count the files of each type of a documents box again, those of the tab opened only. A type without a file in the tab
+ * is hidden, and so are the filters when there is nothing left to choose.
+ *
+ * @memberof Saturne_Framework_Document
+ *
+ * @since   23.15.0
+ * @version 23.15.0
+ *
+ * @param  {Object} $box Documents box.
+ * @param  {string} tab  Tab.
+ * @return {void}
+ */
+window.saturne.document.refreshFileListTypes = function($box, tab) {
+  let nbTypes = 0;
+  let $rows   = $box.find('.saturne-documents__row').filter(function() {
+    return $(this).attr('data-tab') === tab;
+  });
+
+  $box.find('.saturne-documents__type').each(function() {
+    let type    = $(this).attr('data-type');
+    let nbFiles = $rows.filter(function() {
+      return type === '' || $(this).attr('data-type') === type;
+    }).length;
+
+    $(this).prop('hidden', type !== '' && nbFiles === 0);
+    $(this).find('.saturne-documents__type-count').text(nbFiles);
+    if (type !== '' && nbFiles > 0) {
+      nbTypes++;
+    }
+  });
+
+  $box.find('.saturne-documents__types').prop('hidden', nbTypes < 2);
+  if (nbTypes < 2 || $box.find('.saturne-documents__type--active').prop('hidden')) {
+    window.saturne.document.selectFileListType($box, $box.find('.saturne-documents__type[data-type=""]'));
+  }
+};
+
+/**
+ * Open the tab of the documents box clicked.
+ *
+ * @memberof Saturne_Framework_Document
+ *
+ * @since   23.15.0
+ * @version 23.15.0
+ *
+ * @return {void}
+ */
+window.saturne.document.onFileListTab = function() {
+  window.saturne.document.selectFileListTab($(this).closest('.saturne-documents'), $(this).attr('data-tab'));
+};
+
+/**
+ * Open the tab of the model chosen in the selector of the documents box.
+ *
+ * @memberof Saturne_Framework_Document
+ *
+ * @since   23.15.0
+ * @version 23.15.0
+ *
+ * @return {void}
+ */
+window.saturne.document.onFileListModel = function() {
+  let $box = $(this).closest('.saturne-documents');
+  let tab  = window.saturne.document.getFileListModelTab($box, $(this).val());
+
+  if (tab && $box.find('.saturne-documents__tab--active').attr('data-tab') !== tab) {
+    window.saturne.document.selectFileListTab($box, tab);
+  }
 };
 
 /**

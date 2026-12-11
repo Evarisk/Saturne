@@ -27,21 +27,21 @@
     > tbody > tr:first-of-type > td:first-child,
     > tbody > tr:first-of-type > th:first-child,
     > thead > tr:first-of-type > th:first-child {
-      border-top-left-radius: $theme-radius-lg - 1px !important;
+      border-top-left-radius: calc(#{$theme-radius-lg} - 1px) !important;
     }
 
     > tbody > tr:first-of-type > td:last-child,
     > tbody > tr:first-of-type > th:last-child,
     > thead > tr:first-of-type > th:last-child {
-      border-top-right-radius: $theme-radius-lg - 1px !important;
+      border-top-right-radius: calc(#{$theme-radius-lg} - 1px) !important;
     }
 
     > tbody > tr:last-of-type > td:first-child {
-      border-bottom-left-radius: $theme-radius-lg - 1px !important;
+      border-bottom-left-radius: calc(#{$theme-radius-lg} - 1px) !important;
     }
 
     > tbody > tr:last-of-type > td:last-child {
-      border-bottom-right-radius: $theme-radius-lg - 1px !important;
+      border-bottom-right-radius: calc(#{$theme-radius-lg} - 1px) !important;
     }
   }
 
