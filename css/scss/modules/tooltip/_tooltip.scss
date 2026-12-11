@@ -76,8 +76,8 @@
 		@include set-arrow-color($color__dark);
 	}
 	&.tooltip-primary {
-		background: $color__primary;
-		@include set-arrow-color($color__primary);
+		background: $color__primary-css;
+		@include set-arrow-color($color__primary-css);
 	}
 	&.tooltip-light {
 		background: $color__grey;

@@ -42,12 +42,12 @@
       }
     }
     &:not(:checked) + label:hover::before {
-      box-shadow: 0 0 0 2px $color__primary;
+      box-shadow: 0 0 0 2px $color__primary-css;
     }
     &:checked + label {
       &::before {
-        box-shadow: 0 0 0 2px $color__primary;
-        background: $color__primary;
+        box-shadow: 0 0 0 2px $color__primary-css;
+        background: $color__primary-css;
       }
     }
   }

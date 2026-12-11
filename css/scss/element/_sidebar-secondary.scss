@@ -197,7 +197,7 @@ body.sidebar-secondary-opened {
           text-decoration: none;
 
           &:hover .name {
-            color: $color__primary;
+            color: $color__primary-css;
           }
         }
 
@@ -210,11 +210,11 @@ body.sidebar-secondary-opened {
           padding: 0.2em 0.4em;
 
           &.type-process {
-            background: $color__secondary;
+            background: $color__secondary-css;
           }
 
           &.type-subprocess {
-            background: $color__primary;
+            background: $color__primary-css;
           }
         }
 

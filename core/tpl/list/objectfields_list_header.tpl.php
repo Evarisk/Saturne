@@ -28,9 +28,10 @@
  * Parameters : $action, $limit, $contextpage, $massaction, $mode, $optioncss, $page, $searchAll, $sortfield, $sortorder, $toselect
  * Objects    : $categorie, $extrafields (extrafields_list_search_param.tpl), $form, $object
  * Variables  : $arrayfields, $createUrl (optional, false for no "New" button), $enableMassLock (optional), $enableMassSignature (optional),
- *              $enableMassValidate (optional), $fieldsToSearchAll, $formMoreParams (optional), $helpText (optional), $listXlsxExportAvailable (optional),
+ *              $enableMassValidate (optional), $formMoreParams (optional), $helpText (optional), $listXlsxExportAvailable (optional),
  *              $moreUrlParameters (optional), $nbTotalOfRecords, $num,
  *              $permissiontoadd, $resql, $search, $search_array_options (extrafields_list_search_param.tpl),
+ *              $searchAllLabels (objectfields_list_build_sql_select.tpl),
  *              $searchCategories, $sql, $title
  */
 
@@ -53,6 +54,9 @@ if ($optioncss != '') {
 }
 if (!empty($objectType)) {
     $param .= '&object_type=' . urlencode($objectType);
+}
+if (!empty($searchAll)) {
+    $param .= '&search_all=' . urlencode($searchAll);
 }
 //if ($groupby != '') {
 //    $param .= '&groupby=' . urlencode($groupby);
@@ -115,13 +119,15 @@ if (!empty($enableMassLock) && !empty($permissiontoadd)) {
     $arrayOfMassActions['prelock'] = '<span class="fas fa-lock paddingrightonly"></span>' . $langs->trans('Lock');
 }
 
-$arrayOfMassActions += [
-    //'generate_doc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("ReGeneratePDF"),
-    //'builddoc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("PDFMerge"),
-    //'presend'=>img_picto('', 'email', 'class="pictofixedwidth"').$langs->trans("SendByMail"),
-    'prearchive' => '<span class="fas fa-archive paddingrightonly"></span>' . $langs->trans('Archive'),
-    'preunarchive' => '<span class="fas fa-box-open paddingrightonly"></span>' . $langs->trans('Unarchive')
-];
+//'generate_doc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("ReGeneratePDF"),
+//'builddoc'=>img_picto('', 'pdf', 'class="pictofixedwidth"').$langs->trans("PDFMerge"),
+//'presend'=>img_picto('', 'email', 'class="pictofixedwidth"').$langs->trans("SendByMail"),
+
+// Mass archiving asks for the same right as list_massactions.tpl.php: offered without it, the action was confirmed then ignored without a word
+if (!empty($permissiontoadd)) {
+    $arrayOfMassActions['prearchive']   = '<span class="fas fa-archive paddingrightonly"></span>' . $langs->trans('Archive');
+    $arrayOfMassActions['preunarchive'] = '<span class="fas fa-box-open paddingrightonly"></span>' . $langs->trans('Unarchive');
+}
 
 // Excel export of the checked lines, answered by list_massactions.tpl.php as the export of the whole list
 if (!empty($listXlsxExportAvailable) && $mode != 'pwa') {
@@ -276,7 +282,20 @@ if ($displayRecordCount !== null && is_numeric($displayRecordCount)) {
     $titleText .= ' <span class="opacitymedium colorblack marginleftonly">(' . $displayRecordCount . ')</span>';
     $nbTotalOfRecords = -1; // Prevent print_barre_liste from appending it again
 }
-$listTitle = $titleText . ' ' . ($cardButton ?? '');
+
+// Search box of the whole list: the filter row and its magnifier are hidden, and the caret of each column goes unnoticed.
+// Only on the lists having fields to search into, its button comes back to the first page
+$listSearch = '';
+if ($mode != 'pwa' && !empty($searchAllLabels)) {
+    $listSearchHint = dol_escape_htmltag($langs->transnoentities('ListSearchHint', implode(', ', $searchAllLabels)));
+
+    $listSearch .= '<span class="saturne-list-search">';
+    $listSearch .= '<input type="search" class="saturne-list-search-input" name="search_all" value="' . dol_escape_htmltag($searchAll) . '" placeholder="' . dol_escape_htmltag($langs->transnoentities('ListSearch')) . '" title="' . $listSearchHint . '" aria-label="' . $listSearchHint . '">';
+    $listSearch .= '<button type="submit" class="saturne-list-search-button" name="button_search" value="x" title="' . dol_escape_htmltag($langs->transnoentities('Search')) . '"><span class="fas fa-search"></span></button>';
+    $listSearch .= '</span>';
+}
+
+$listTitle = $titleText . ' ' . $listSearch . ' ' . ($cardButton ?? '');
 
 // Excel export of the whole list, offered by the lists going through list_massactions.tpl.php, which answers it. The
 // export link carries the context of the page: the card the list is a tab of, the object type of the generic list
@@ -334,11 +353,8 @@ if ($massaction == 'preunarchive') {
     print $form->formconfirm($_SERVER['PHP_SELF'], $langs->trans('ConfirmMassUnarchive'), $langs->trans('ConfirmMassUnarchivingQuestion', count($toselect)), 'unarchive', null, '', 0, 200, 500, 1);
 }
 
-if ($searchAll) {
-    foreach ($fieldsToSearchAll as $key => $val) {
-        $fieldsToSearchAll[$key] = $langs->trans($val);
-    }
-    print '<div class="divsearchfieldfilter">' . $langs->trans('FilterOnInto', $searchAll) . implode(', ', $fieldsToSearchAll) . '</div>';
+if (!empty($searchAll) && !empty($searchAllLabels)) {
+    print '<div class="divsearchfieldfilter">' . $langs->trans('FilterOnInto', $searchAll) . dol_escape_htmltag(implode(', ', $searchAllLabels)) . '</div>';
 }
 
 $moreForFilter = '';
