@@ -173,13 +173,17 @@ if (isModEnabled('categorie')) {
     }));
 }
 
-if (isModEnabled('categorie') && isset($categorie->MAP_OBJ_CLASS[$object->element]) && !empty($searchCategories)) {
-    $objectElement = $object->element;
+$categoryType = isModEnabled('categorie') ? saturne_get_category_type($categorie, $object) : '';
+if ($categoryType !== '' && !empty($searchCategories)) {
+    // The link table and its key are not always named after the type, see Categorie::MAP_CAT_TABLE
+    $categoryTable = ($categorie->MAP_CAT_TABLE[$categoryType] ?? '') ?: $categoryType;
+    $categoryField = ($categorie->MAP_CAT_FK[$categoryType] ?? '') ?: $categoryType;
     if (!empty($object->parent_element)) {
-        $objectElement = $object->parent_element;
+        $categoryTable = $object->parent_element;
+        $categoryField = $object->parent_element;
     }
 
-    $categoryExistsSql = 'SELECT 1 FROM ' . $db->prefix() . 'categorie_' . $objectElement . ' AS cp WHERE t.rowid = cp.fk_' . $objectElement;
+    $categoryExistsSql = 'SELECT 1 FROM ' . $db->prefix() . 'categorie_' . $categoryTable . ' AS cp WHERE t.rowid = cp.fk_' . $categoryField;
 
     $includedCategoryIds = [];
     $excludedCategoryIds = [];
