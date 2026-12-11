@@ -1,0 +1,40 @@
+// Search box in the title bar of the saturne lists, with its magnifier.
+// The theme styles every input and button of its pages under an id selector, hence the !important
+
+.saturne-list-search {
+    display: inline-flex;
+    align-items: stretch;
+    width: 240px;
+    max-width: 100%;
+    margin-left: 10px;
+    vertical-align: middle;
+
+    .saturne-list-search-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 34px;
+        margin: 0 !important;
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        font-size: 14px;
+        font-weight: normal;
+    }
+
+    .saturne-list-search-button {
+        flex: 0 0 40px;
+        height: 34px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0 10px 10px 0;
+        background: var(--saturne-primary, #0d8aff);
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            filter: brightness(0.9);
+        }
+    }
+}

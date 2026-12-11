@@ -24,7 +24,7 @@
 
 /**
  * The following vars must be defined :
- * Globals    : $conf (extrafields_list_search_sql.tpl), $db, $hookmanager
+ * Globals    : $conf (extrafields_list_search_sql.tpl), $db, $hookmanager, $langs
  * Parameters : $action, $limit, $searchAll, $sortfield, $sortorder, $page
  * Objects    : $extrafields, $object
  * Variables  : $arrayfields, $excludeFields (optional), $listXlsxExportBufferLevel and $listXlsxExportIds (list_massactions.tpl,
@@ -32,6 +32,7 @@
  *              $search, $search_array_options (extrafields_list_search_sql.tpl), $searchCategories
  *
  * Exposes    : $sqlForList — full filtered query before sort/pagination, for aggregate/KPI hooks
+ *              $searchAllLabels — labels of the fields the search of the whole list looks into, for its search box
  */
 
 // Pre-calculate searchAll fields and LEFT JOINs for integer: type fields
@@ -39,11 +40,23 @@
 $searchAllSimpleFields = [];
 $searchAllJoins        = [];
 $searchAllLinkedFields = [];
+$searchAllHookFields   = [];
+$searchAllLabels       = [];
+
+foreach ($object->fields as $key => $field) {
+    if (!empty($field['searchall']) && (in_array($key, $excludeFields ?? []) || !empty($arrayfields['t.' . $key]['checked']))) {
+        $searchAllLabels[$key] = $langs->transnoentities($field['label']);
+    }
+}
 
 if ($searchAll) {
     foreach ($object->fields as $key => $field) {
-        // Skip fields explicitly excluded (virtual/computed fields not in the DB table)
+        // Skip fields explicitly excluded (virtual/computed fields not in the DB table). One declaring searchall is
+        // searched by the printFieldListSearch hook that filters it on its own, whether its column is displayed or not
         if (!empty($excludeFields) && in_array($key, $excludeFields)) {
+            if (!empty($field['searchall'])) {
+                $searchAllHookFields[] = $key;
+            }
             continue;
         }
 
@@ -283,9 +296,24 @@ foreach ($search as $key => $val) {
     }
 }
 if ($searchAll) {
-    $allSearchFields = array_merge($searchAllSimpleFields, $searchAllLinkedFields);
+    $searchAllConditions = [];
+    $allSearchFields     = array_merge($searchAllSimpleFields, $searchAllLinkedFields);
     if (!empty($allSearchFields)) {
-        $sql .= natural_search($allSearchFields, $searchAll);
+        $searchAllConditions[] = natural_search($allSearchFields, $searchAll, 0, 1);
+    }
+
+    // The hook returns a condition to append to the WHERE (" AND ..."): here it is one way among others to match
+    foreach ($searchAllHookFields as $key) {
+        $parameters = ['search' => [$key => $searchAll], 'key' => $key, 'val' => $searchAll];
+        $hookmanager->executeHooks('printFieldListSearch', $parameters, $object, $action);
+        $searchAllCondition = preg_replace('/^\s*AND\s+/i', '', (string) $hookmanager->resPrint);
+        if (trim($searchAllCondition) !== '') {
+            $searchAllConditions[] = '(' . $searchAllCondition . ')';
+        }
+    }
+
+    if (!empty($searchAllConditions)) {
+        $sql .= ' AND (' . implode(' OR ', $searchAllConditions) . ')';
     }
 }
 
