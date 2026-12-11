@@ -161,7 +161,7 @@
 
   .saturne-list-preset-active,
   .saturne-list-preset-active:hover {
-    border-color: rgba(13, 138, 255, 0.35);
+    border-color: color-mix(in srgb, #{$theme-primary} 35%, transparent);
     background: $theme-primary-soft;
     color: $theme-primary-strong;
   }
@@ -352,12 +352,12 @@
   .saturne-media-upload-block .saturne-upload-label {
     border-radius: $theme-radius;
     background-color: $theme-primary;
-    box-shadow: 0 1px 2px rgba(13, 138, 255, 0.35);
+    box-shadow: 0 1px 2px color-mix(in srgb, #{$theme-primary} 35%, transparent);
     transition: background-color $theme-transition, box-shadow $theme-transition;
 
     &:hover {
       background-color: $theme-primary-strong;
-      box-shadow: 0 4px 12px rgba(13, 138, 255, 0.3);
+      box-shadow: 0 4px 12px color-mix(in srgb, #{$theme-primary} 30%, transparent);
     }
   }
 
@@ -419,5 +419,20 @@
   .saturne-documents tr.saturne-documents__toolbar-row > th {
     padding-top: 10px;
     padding-bottom: 10px;
+  }
+
+  /* The line of the active tab sits on the border of the row: the header row rule of _tables.scss pads its cells */
+  .saturne-documents tr.saturne-documents__tabs-row > th.liste_titre.saturne-documents__tabs-cell {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* The last row shown closes the card, not the last one of the table: the rows a tab or a filter hides come after */
+  .saturne-documents tr.saturne-documents__last > td:first-child {
+    border-bottom-left-radius: calc(#{$theme-radius-lg} - 1px);
+  }
+
+  .saturne-documents tr.saturne-documents__last > td:last-child {
+    border-bottom-right-radius: calc(#{$theme-radius-lg} - 1px);
   }
 }

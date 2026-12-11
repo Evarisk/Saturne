@@ -30,13 +30,13 @@
     }
     &:hover {
       cursor: pointer;
-      border: 1px solid $color__primary;
-      box-shadow: 0 0 0 1px $color__primary inset;
+      border: 1px solid $color__primary-css;
+      box-shadow: 0 0 0 1px $color__primary-css inset;
       background: transparent !important;
     }
     &:checked {
-      border: 1px solid $color__primary;
-      box-shadow: 0 0 0 4px $color__primary inset;
+      border: 1px solid $color__primary-css;
+      box-shadow: 0 0 0 4px $color__primary-css inset;
     }
     & + label {
       text-transform: none;

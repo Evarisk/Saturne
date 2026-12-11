@@ -189,9 +189,9 @@
     }
 
     &.notice-info {
-      border-color: rgba(13, 138, 255, 0.3);
+      border-color: color-mix(in srgb, #{$theme-primary} 30%, transparent);
       border-left-color: $theme-primary;
-      background: linear-gradient(90deg, rgba(13, 138, 255, 0.06), $theme-surface 60%);
+      background: linear-gradient(90deg, color-mix(in srgb, #{$theme-primary} 6%, transparent), $theme-surface 60%);
     }
 
     &.notice-success {
@@ -222,9 +222,9 @@
   }
 
   div.info {
-    border-color: rgba(13, 138, 255, 0.3);
+    border-color: color-mix(in srgb, #{$theme-primary} 30%, transparent);
     border-left-color: $theme-primary;
-    background: rgba(13, 138, 255, 0.06);
+    background: color-mix(in srgb, #{$theme-primary} 6%, transparent);
     color: $theme-text;
   }
 }

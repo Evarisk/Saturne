@@ -41,10 +41,10 @@
 .wpeo-pagination .pagination-element {
 	&.pagination-current {
 		a {
-			background: $color__primary;
+			background: $color__primary-css;
 			color: #fff;
 			&:hover {
-				background: $color__primary;
+				background: $color__primary-css;
 			}
 		}
 	}

@@ -39,10 +39,10 @@
 
     &.clicked-photo {
       .photo-image {
-        border: 5px solid $color__primary;
+        border: 5px solid $color__primary-css;
       }
       .title {
-        color: $color__primary;
+        color: $color__primary-css;
       }
     }
 
@@ -75,7 +75,7 @@
         line-height: 25px;
         background: #fff;
         border-radius: 50%;
-        color: $color__primary;
+        color: $color__primary-css;
         transition: all 0.2s ease-out;
 
         &:hover {

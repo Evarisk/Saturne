@@ -260,6 +260,7 @@ PDFGeneration                           = Generating the PDF document
 NoData                                  = N/A
 DocumentsSearchPlaceholder              = Search a file
 DocumentsFilterByType                   = Filter by file type
+DocumentsFilterByDocument               = Filter by document
 DocumentsTypeImage                      = Images
 DocumentsNone                           = No document yet
 DocumentsNoMatch                        = No file matches the search
@@ -508,6 +509,10 @@ OrphanDocumentsDeletedEntity                 = %s row(s) deleted on entity %s
 
 # Document generation
 ErrorTemplateFileNotAllowed                  = The document template '%s' is not stored in a template directory of the module.
+
+# Search box of the lists - Recherche dans les listes
+ListSearch                                   = Search…
+ListSearchHint                               = Search in: %s
 
 # Status filter of the lists
 ListStatusFilterHiddenOne                    = %s hidden

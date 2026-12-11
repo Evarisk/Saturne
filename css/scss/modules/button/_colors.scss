@@ -4,18 +4,18 @@
 // Bouton plein
 .wpeo-button {
   /* par défaut */
-  background: $color__primary;
-  border-color: $color__primary;
+  background: $color__primary-css;
+  border-color: $color__primary-css;
   color: $color__primary-text;
 
   &.button-main {
-    background: $color__primary;
-    border-color: $color__primary;
+    background: $color__primary-css;
+    border-color: $color__primary-css;
     color: $color__primary-text;
   }
   &.button-secondary {
-    background: $color__secondary;
-    border-color: $color__secondary;
+    background: $color__secondary-css;
+    border-color: $color__secondary-css;
     color: $color__secondary-text;
   }
   &.button-light {
@@ -49,8 +49,8 @@
     border-color: $color__yellow;
   }
   &.button-blue {
-    background: $color__blue;
-    border-color: $color__blue;
+    background: $color__primary-css;
+    border-color: $color__primary-css;
   }
   &.button-green {
     background: $color__green;
@@ -75,14 +75,14 @@
 .wpeo-button.button-bordered {
   background: none;
   /* Par defaut */
-  border-color: $color__primary;
-  color: $color__primary;
+  border-color: $color__primary-css;
+  color: $color__primary-css;
 
   &.button-main {
-    border-color: $color__primary;
-    color: $color__primary;
+    border-color: $color__primary-css;
+    color: $color__primary-css;
     &:hover {
-      box-shadow: inset 0 -2.6em $color__primary;
+      box-shadow: inset 0 -2.6em $color__primary-css;
       color: $color__primary-text;
     }
   }
@@ -124,10 +124,10 @@
     }
   }
   &.button-blue {
-    border-color: $color__blue;
-    color: $color__blue;
+    border-color: $color__primary-css;
+    color: $color__primary-css;
     &:hover {
-      box-shadow: inset 0 -2.6em $color__blue;
+      box-shadow: inset 0 -2.6em $color__primary-css;
     }
   }
   &.button-green {
@@ -139,7 +139,7 @@
   }
 
   &:hover {
-    box-shadow: inset 0 -2.6em $color__primary;
+    box-shadow: inset 0 -2.6em $color__primary-css;
     color: #fff;
   }
 }
