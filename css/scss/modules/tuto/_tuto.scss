@@ -40,8 +40,10 @@
     line-height: 1;
     transition: transform 0.15s ease-out, background 0.15s ease-out;
 
+    // color: eldy paints .fa-play in dark grey, invisible on the badge
     i {
       margin-left: 2px;
+      color: inherit;
     }
   }
 
