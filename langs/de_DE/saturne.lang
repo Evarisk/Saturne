@@ -1,0 +1,592 @@
+# Copyright (C) 2022-2023 EVARISK <technique@evarisk.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Saturne
+#
+
+# Data
+ModuleSaturneName   = Saturne
+ModuleSaturneDesc   = Evarisk-Framework und Bibliothek von Objekten und Funktionen
+ModuleConfig        = Konfiguration %s
+ModuleConfigSaturne = Konfiguration Saturne
+MinimizeMenu        = Menü minimieren
+TutoImage           = Bild
+TutoWatchAnimation  = Animation ansehen
+TutoEnlargeImage    = Bild vergrößern
+
+# Right
+LireModule                  = %s lesen
+ReadModule                  = %s lesen (Lesen)
+ReadAdminPage               = Auf die Modulkonfiguration %s zugreifen
+WriteAdminPage              = Die Modulkonfiguration %s ändern
+YouDontHaveTheRightOnObject = Sie haben keine Rechte für %s
+ReadOnlyAdminAccessTitle    = Konfiguration nur lesend
+ReadOnlyAdminAccessMessage  = Sie können diese Einstellungen lesen, aber nicht ändern: Bitten Sie einen Administrator um die Berechtigung „Die Modulkonfiguration ändern“.
+
+
+
+#
+# Config page
+#
+
+# Data
+ModuleSettings                           = Einstellungen
+ModuleSetup                              = Modulkonfiguration %s
+Contributing                             = Mitwirken
+SaturneModule                            = Modul %s
+GeneralConfig                            = Allgemeine Konfiguration
+ConfigData                               = Konfigurierbare Daten von %s
+Configs                                  = Konfigurierbare % Daten
+ConfigDatas                              = Konfigurationen
+ModuleMediaGallery                       = Konfiguration der Medien von %s
+SavedMediaData                           = Medien-Daten gespeichert
+EnablePublicInterface                    = Öffentliche Oberfläche
+EnablePublicInterfaceDescription         = Aktivierung der öffentlichen Oberflächen
+ShowCompanyLogo                          = Firmenlogo anzeigen
+ShowCompanyLogoDescription               = Aktivieren Sie diese Option, um das Firmenlogo auf den Seiten der öffentlichen Oberfläche auszublenden
+UseCaptcha                               = Grafischer Code (CAPTCHA)
+UseCaptchaDescription                    = Grafischen Code (CAPTCHA) auf den Seiten der öffentlichen Oberfläche verwenden
+UseAllEmailMode                          = Alle E-Mail-Versandarten verwenden
+UseAllEmailModeDescription               = Erlaubt alle E-Mail-Versandarten; standardmäßig ist nur SMTP erlaubt
+AttendantsAddStatusManagement            = Hinzufügen von Teilnehmern im Status „Freigegeben (Unterschrift ausstehend)“ erlauben
+AttendantsAddStatusManagementDescription = Aktivieren Sie diese Option, um Teilnehmer auch im Status „Freigegeben (Unterschrift ausstehend)“ hinzuzufügen
+UseFastUploadImprovement                 = Verbessertes schnelles Laden von Bildern
+UseFastUploadImprovementDescription      = Aktivieren Sie diese Option, um Bilder schneller zu laden <br> Verfügbare Funktionen: <ul><li>Bild drehen</li><li>Auf dem Bild zeichnen</li><li>Bild in reduziertem Format speichern</li></ul>
+MediaResolutionDescription          = Auswahl der Bildauflösung
+ShowAllMediaInfos                        = Alle Medieninformationen anzeigen
+ShowAllMediaInfosDescription             = Aktivieren Sie diese Option, um alle Medieninformationen anzuzeigen.<br>Das kann das Laden der Seite verlangsamen.
+SignaturePublicInterfaceForbidden        = Kein Zugriff auf die öffentliche Unterschriftsoberfläche
+ShowPatchNoteFromGitHub                  = Versionshinweise von GitHub anzeigen
+ShowPatchNoteFromGitHubDescription       = Aktivieren Sie diese Option, um Update-Hinweise von GitHub anzuzeigen <br> (dafür ist ein Internetzugang erforderlich)
+ObjectVisibleDescription                 = Feld %s anzeigen
+ShowSignatureSpecimen                    = Unterschriften auf Musterdokumenten anzeigen
+ShowSignatureSpecimenDescription         = Erlaubt die Anzeige von Unterschriften auf Musterdokumenten
+SavedConfig                              = Konfiguration gespeichert
+ErrorSavedConfig                         = Beim Speichern der Konfiguration ist ein Fehler aufgetreten
+Config                                   = Konfiguration
+Extrafields                              = Zusatzattribute
+ClickHereToGoToTheConfigPage             = Hier klicken, um zur Konfigurationsseite zu gelangen
+DefaultPublicInterfaceUserLastName       = Standardbenutzer der öffentlichen Oberfläche
+
+# Redirections
+Redirections = Weiterleitungen
+FromURL      = Kurz-URL
+ToURL        = Ziel-URL
+FromUrlHelp  = Code der Kurz-URL: Buchstaben, Ziffern, „-“ und „_“, 4 bis 64 Zeichen, noch nicht verwendet. Leer lassen, um einen zufälligen Code zu erzeugen (empfohlen für QR-Codes).
+ToUrlHelp    = Ziel-URL: die vollständige Adresse (https://…) oder ein Pfad in Dolibarr, der mit „/“ beginnt (z. B. /custom/mymodule/page.php). Eine Adresse dieser Instanz wird als Pfad gespeichert: Der Link funktioniert dann auch nach einem Domainwechsel.
+ShortUrlRoot            = Basis der Kurz-URLs
+ShortUrlRootDescription = Anfang der Kurz-URLs und QR-Codes. Leer: %s, funktioniert überall ohne Einrichtung. Für kürzere Links, wenn der Server es erlaubt: in die .htaccess von htdocs „RewriteEngine On“ und dann „RewriteRule ^s/?$ custom/saturne/s/index.php [L,QSA]“ eintragen und https://ihre-domain/s angeben; oder eine Kurzdomain auf den Ordner custom/saturne/s/ zeigen lassen und diese angeben. Bereits erstellte Links funktionieren weiter.
+ErrorBadShortUrlRoot    = Die Basis muss eine vollständige http(s)-Adresse ohne „?“ sein.
+ConfirmRemoveRedirection = Diese Kurz-URL löschen? Bereits gedruckte oder verschickte QR-Codes und Links funktionieren dann nicht mehr.
+SearchRedirection       = Code oder Ziel-URL suchen
+ShortUrlNotFound        = Dieser Link ist nicht oder nicht mehr gültig.
+
+
+
+# Mod Numbering
+NumberingModule = Nummerierungsmodell
+NumberingModuleDet = Nummerierungsmodell der Zeilen
+StandardModel   = Liefert die Nummer im Format %syymm-nnnn, wobei yy das Jahr, mm der Monat und nnnn ein fortlaufender Zähler ohne Lücken und ohne Zurücksetzen ist.
+
+# ODT Template
+YourDocuments               = Dokumente
+DocumentTemplate            = Dokumentvorlagen
+ODTDefaultTemplateName      = Standard-ODT der Dokumente
+ErrorImageFileNotFound      = Datei nicht gefunden
+ErrorNoSocietyLogo          = Kein Firmenlogo gefunden
+CustomODT                   = Eigene ODT-Vorlage der Dokumente
+ErrorWrongFileNameExtension = Fehler: falsche Dateiendung %s
+ErrorFileNameCanNotBeBuilt  = Der Dateiname konnte nicht gebildet werden
+TemplateVersion             = Vorlagenversion
+
+# Trigger
+ConfTrigger                 = Ereignis-Konfiguration
+ConfEventAuto               = Konfiguration automatischer Ereignisse
+AdvancedTriggers            = Erweiterter Inhalt der Trigger
+AdvancedTriggersDescription = Detaillierte Beschreibung des Triggers %s aktivieren
+
+
+
+#
+# About
+#
+
+# Data
+About       = Über
+ModuleAbout = Über %s
+
+
+
+#
+# Security
+#
+
+# Data
+ChangeEntityRedirection = Sie wurden weitergeleitet, weil Sie die Entität gewechselt haben
+EnableSaturne           = Bitte aktivieren Sie das Modul Saturne, um auf diese Seite zuzugreifen
+
+
+
+#
+# Public Interface - Interface publique
+#
+
+# Data - Donnée
+PublicInterfaceObject                  = Öffentliche Oberfläche %s
+PublicInterfaceUseSignatoryDescription = Unterschrift auf der öffentlichen Oberfläche verwenden
+PublicInterfaceUser                    = Standardbenutzer
+PublicInterfaceUserDescription         = Benutzer, der auf der öffentlichen Oberfläche verwendet wird
+PublicInterfaceForbidden               = Kein Zugriff auf die öffentliche Oberfläche %s
+
+
+#
+# PWA - Progressive Web App
+#
+
+# Data - Donnée
+PWA                           = Progressive Web App
+PWAQRCodeGenerationManagement = Erzeugung der PWA-QR-Codes verwalten
+GeneratePWAQRCode             = PWA-QR-Code erzeugen
+GeneratePWAQRCodeDescription  = Diese Option erzeugt den QR-Code für die Progressive Web App
+
+# Install - Installation
+SaturnePwaInstallTitle            = App installieren
+SaturnePwaInstallDescription      = %s direkt vom Startbildschirm öffnen
+SaturnePwaInstallButton           = Installieren
+SaturnePwaInstallLater            = Später
+SaturnePwaInstallIosStep1         = Tippen Sie in Safari auf <strong>Teilen</strong> (unten am Bildschirm oder im Menü <strong>⋯</strong>)
+SaturnePwaInstallIosStep2         = Wählen Sie <strong>Zum Home-Bildschirm</strong>
+SaturnePwaInstallIosStep3         = Tippen Sie auf <strong>Hinzufügen</strong>: Das Symbol von %s erscheint auf Ihrem Startbildschirm
+SaturnePwaInstallOtherStep1       = Öffnen Sie das Browsermenü (<strong>⋮</strong> oder <strong>☰</strong>)
+SaturnePwaInstallOtherStep2       = Wählen Sie <strong>App installieren</strong> oder <strong>Zum Startbildschirm hinzufügen</strong>
+SaturnePwaInstallOtherStep3       = Bestätigen: Das Symbol von %s erscheint auf Ihrem Startbildschirm
+SaturnePwaInstallAlreadyInstalled = Schon installiert? Öffnen Sie %s über den Startbildschirm Ihres Telefons.
+
+
+
+#
+# Index
+#
+
+# Data
+ModuleArea                 = Willkommen bei %s
+ModuleUpdate               = Update von %s:
+ModuleHasBeenUpdatedTo     = %s wurde auf %s aktualisiert
+ModuleUpdateNeedDolibarrVersion = Version %s benötigt Dolibarr %s oder höher (aktuelle Version: %s). Aktualisieren Sie zuerst Dolibarr: Bis dahin bleibt das Modul unverändert.
+ModuleUpdateNeedSaturneVersion  = Version %s benötigt Saturne %s oder höher (aktuelle Version: %s). Aktualisieren Sie zuerst Saturne: Bis dahin bleibt das Modul unverändert.
+ModuleUpdateFailed         = Update von %s auf Version %s fehlgeschlagen
+ModulePatchNote            = Update-Hinweis %s %s
+ShowPatchNote              = Update-Hinweis ansehen
+DontShowPatchNote          = Update-Hinweis nicht mehr anzeigen
+ReleaseNotes               = Versionshinweise
+ShowReleaseNotes           = Hinweise aller Versionen ansehen
+ReleaseNotesOf             = Versionshinweise von %s
+ReleaseNotesYourVersion    = Installierte Version: %s
+ReleaseNotesSearch         = In den Hinweisen suchen
+ReleaseNotesAllYears       = Alle Jahre
+ReleaseNotesAllMonths      = Alle Monate
+ReleaseNotesResetFilters   = Filter zurücksetzen
+ReleaseNotesVersions       = Veröffentlichte Versionen
+ReleaseNotesOnGitHub       = Auf GitHub ansehen
+ReleaseNotesPrevious       = Vorherige Version
+ReleaseNotesNext           = Nächste Version
+ReleaseNotesKeyboardHint   = Pfeiltasten ← → wechseln die Version, Esc schließt
+ReleaseNotesInstalled      = Installiert
+ReleaseNotesNewer          = Verfügbar
+ReleaseNotesPrerelease     = Vorabversion
+ReleaseNotesCount          = %s Versionen
+ReleaseNotesCountOne       = 1 Version
+ReleaseNotesCountNone      = Keine Version
+ReleaseNotesNewerCount     = Neuere Versionen verfügbar: %s
+ReleaseNotesUpToDate       = Aktuell
+ReleaseNotesStale          = GitHub antwortet nicht: Liste von %s
+ReleaseNotesUnreachable    = Die Versionshinweise konnten nicht von GitHub gelesen werden. Prüfen Sie den Internetzugang des Servers oder lesen Sie sie direkt auf GitHub.
+ReleaseNotesEmpty          = Keine Version entspricht diesen Filtern.
+ReleaseNotesNotFound       = Keine Hinweise für Version %s gefunden.
+ReleaseNotesDisabled       = Die Anzeige der Versionshinweise von GitHub ist in der Konfiguration von Saturne deaktiviert.
+ReleaseNotesModuleNotFound = Modul nicht gefunden.
+ChooseBoxToAddWidget       = Widget zur Übersicht hinzufügen
+ChooseBoxToAddGraph        = Diagramm zur Übersicht hinzufügen
+SetupDefaultDataNotCreated = Sie haben noch keine Standarddaten für %s angelegt
+HowToSetupDefaultData      = Um die Standarddaten von %s einzurichten, klicken Sie bitte auf diesen Link:
+ConfigDefaultData          = Standarddaten von %s konfigurieren
+MissingConfigData            = Einrichtung erforderlich
+HowToSetupMissingConfigData  = Bevor Sie das Modul nutzen können, müssen einige Daten eingerichtet werden. Bitte klicken Sie auf die folgenden Links, um die Konfiguration abzuschließen:
+MissingSettingConfig         = Moduleinstellungen (Einrichtung fehlt)
+MissingPublicInterfaceConfig = Öffentliche Oberfläche (Einrichtung fehlt)
+InitializationWarningConfig  = Dieser Schritt ist nötig, damit das Modul richtig funktioniert
+
+
+
+#
+# Schedules
+#
+
+# Data
+Schedules      = Öffnungszeiten
+SchedulesSaved = Die Öffnungszeiten wurden gespeichert
+
+
+
+#
+# Documents
+#
+
+# Data
+DocumentsMin                            = Dokumente
+AutomaticPdfGeneration                  = Automatische PDF-Erzeugung
+AutomaticPdfGenerationDescription       = Erzeugt das Dokument beim Generieren automatisch auch als PDF
+ManualPdfGeneration                     = Manuelle PDF-Erzeugung
+ManualPdfGenerationDescription          = Fügt eine Schaltfläche hinzu, um ein ODT-Dokument als PDF zu erzeugen
+UseCreateDocumentOnArchive              = Dokumenterzeugung beim Archivieren
+UseCreateDocumentOnArchiveDescription   = Erzeugt das Dokument beim Archivieren automatisch
+FileCouldNotBeGeneratedInPDF            = Die Datei konnte nicht als PDF erzeugt werden
+CheckDocumentationToEnablePDFGeneration = Hinweise zur PDF-Erzeugung finden Sie in der Dokumentation: <a target="_blank" href="https://wiki.dolibarr.org/index.php?title=Module_Digirisk#Impression_du_Document_Unique_au_format_pdf_-_.28.2A.pdf.29">Dokumentation</a>
+PDFGenerationTooltip                    = Klicken Sie auf diese Schaltfläche, um das ODT-Dokument als PDF zu erzeugen
+PDFGeneration                           = PDF-Dokument wird erzeugt
+NoData                                  = k. A.
+DocumentsSearchPlaceholder              = Datei suchen
+DocumentsFilterByType                   = Nach Dateityp filtern
+DocumentsFilterByDocument               = Nach Dokument filtern
+DocumentsTypeImage                      = Bilder
+DocumentsNone                           = Noch kein Dokument
+DocumentsNoMatch                        = Keine Datei entspricht der Suche
+DocumentsShowMore                       = Die %s weiteren Dateien anzeigen
+DocumentsShowLess                       = Liste einklappen
+DocumentGenerationStarting              = Erzeugung wird gestartet …
+DocumentGenerationResuming              = Erzeugung wird fortgesetzt …
+DocumentGenerationStopping              = Anhalten angefordert: Der aktuelle Schritt wird noch beendet
+DocumentGenerationStepShort             = Schritt %s / %s
+DocumentGenerationStepsUnit             = Schritte
+DocumentGenerationRunning               = Wird erzeugt
+DocumentGenerationDone                  = Dokument erzeugt
+DocumentGenerationFailed                = Die Erzeugung ist fehlgeschlagen
+DocumentGenerationStopped               = Erzeugung angehalten
+DocumentGenerationBadgeRunning          = Läuft
+DocumentGenerationBadgeDone             = Fertig
+DocumentGenerationPillDone              = Bereit
+DocumentGenerationPillFailed            = Fehlgeschlagen
+DocumentGenerationPillStopped           = Angehalten
+DocumentGenerationStartedBy             = Gestartet von %s · %s
+DocumentGenerationDuration              = in %s
+DocumentGenerationBackground            = Sie können diese Seite verlassen: Die Erzeugung läuft auf dem Server weiter.
+DocumentGenerationDetails               = Details der Schritte
+DocumentGenerationArchive               = ZIP-Archiv
+DocumentGenerationUnexpected            = Unerwartete Antwort des Servers (%s)
+DocumentGenerationShowMore              = Mehr anzeigen
+DocumentGenerationHide                  = Minimieren
+DocumentGenerationStop                  = Anhalten
+DocumentGenerationDismiss               = Schließen
+DocumentGenerationInterrupted           = Der Server wurde bei dieser Erzeugung mehrmals angehalten: Sie endet hier
+DocumentGenerationServerError           = Serverfehler bei der Erzeugung, siehe das Dolibarr-Protokoll
+
+
+
+#
+# Email
+#
+
+# Data
+SendMailSubject = E-Mail
+QHSEService     = QHSE-Abteilung
+WithKindRegards = Mit freundlichen Grüßen
+ConfigEmail     = Klicken Sie auf diesen Link, um zur E-Mail-Konfiguration zu gelangen
+MailFailureServer           = Der Postausgangsserver konnte die Nachricht nicht zustellen: Bitten Sie einen Administrator, die E-Mail-Einstellungen zu prüfen.
+MailFailureRecipientRefused = Die Adresse %s wurde abgelehnt: Korrigieren Sie sie und senden Sie die E-Mail erneut.
+MailFailureLogin            = Der Postausgangsserver hat Benutzername oder Passwort abgelehnt: Bitten Sie einen Administrator, die E-Mail-Einstellungen zu prüfen.
+MailFailureTechnicalDetail  = Technisches Detail: %s
+
+
+
+#
+# Modal
+#
+
+# Data
+CloseModal = Schließen
+
+
+
+#
+# Certificate
+#
+
+# Data
+FkElement              = Verknüpftes Element
+ElementType            = Elementtyp
+CertificateExpired     = Es gibt %s abgelaufene(s) Zertifikat(e)
+NoCertificate          = Kein Zertifikat
+checkDateEndJob        = Ablaufdaten der Zertifikate prüfen
+checkDateEndJobComment = Prüft den Status abgelaufener Zertifikate anhand des Enddatums und aktualisiert ihn
+ParentElement      = Übergeordnetes Element
+
+
+
+#
+# Triggers
+#
+
+# Data
+EntityNumber = Nummer der Entität
+EntityName   = Name der Entität
+
+
+
+#
+# Tools
+#
+
+# Data
+Tools      = Werkzeuge
+ExportData = Meine Daten exportieren
+
+
+
+#
+# Other
+#
+
+# Data
+SocietyAttendants   = Externe Teilnehmer der Drittpartei
+Back                = Zurück
+DeleteFiles         = Möchten Sie die <span class="filesLinked"></span> ausgewählten Medien wirklich löschen?
+RecordingInProgress = Aufnahme läuft ...
+ExportGraphCSV       = Diagramm als CSV exportieren
+FavoriteSaved        = Favorit gespeichert
+ErrorSavingFavorite  = Fehler beim Speichern des Favoriten
+ResetFilters         = Filter zurücksetzen
+SearchInAllFields    = In allen Feldern suchen …
+
+# List column customization
+CustomizeColumns = Spalten
+ResetColumns = Zurücksetzen
+
+# List filter display mode
+SwitchFilterToPanel = Filter im Seitenbereich
+SwitchFilterToClassic = Filter in der Liste
+
+# Attached files drag & drop
+DropFilesHere = Dateien hierher ziehen
+
+# Drag & drop reorder
+Reorder = Neu ordnen
+
+# Ticket notification email templates
+TicketMailModelTitle = E-Mail-Vorlagen für Tickets
+TicketMailModelIntro = Dolibarr erzeugt diese E-Mails direkt im Code: Weder ihr Aufbau noch die Reihenfolge der Informationen lassen sich über die Oberfläche ändern. Wenn Sie unten eine E-Mail-Vorlage wählen, ersetzt sie Betreff und Text dieser E-Mail vollständig. Jede Zeile ist unabhängig: Zeilen mit „Standardinhalt von Dolibarr“ behalten das ursprüngliche Verhalten.
+TicketMailModelCreateSection = Beim Anlegen eines Tickets
+TicketMailModelCloseSection = Beim Schließen eines Tickets
+TicketMailModelAssignedSection = Bei der Zuweisung eines Tickets
+TicketCreateMailModelColumn = E-Mail-Vorlage
+TicketCreateMailModelDefault = Standardinhalt von Dolibarr
+TicketCreateMailModelAdmin = Interne Benachrichtigung (Admin)
+TicketCreateMailModelAdminDescription = Wird an die Benachrichtigungsadresse für Tickets gesendet, sobald ein Ticket angelegt wird. Nur wenn diese Adresse in den Einstellungen des Ticket-Moduls eingetragen ist (TICKET_NOTIFICATION_EMAIL_TO).
+TicketCreateMailModelCustomer = Bestätigung an den Kunden
+TicketCreateMailModelCustomerDescription = Wird an den beim Anlegen gewählten Kontakt gesendet, sonst an die Drittpartei, sonst an die Absenderadresse des Tickets. Nur wenn beim Anlegen die Benachrichtigung der Drittpartei gewählt wurde.
+TicketCreateMailModelAssignee = Benachrichtigung des zugewiesenen Benutzers
+TicketCreateMailModelAssigneeDescription = Wird direkt beim Anlegen an den zugewiesenen Benutzer gesendet, falls es einen gibt und er nicht der Verfasser des Tickets ist.
+TicketCloseMailModelAdmin = Interne Benachrichtigung (Admin)
+TicketCloseMailModelAdminDescription = Wird beim Schließen eines Tickets an die Benachrichtigungsadresse für Tickets gesendet. Gleiche Bedingung wie beim Anlegen: Die Adresse muss eingetragen sein (TICKET_NOTIFICATION_EMAIL_TO).
+TicketCloseMailModelCustomer = Benachrichtigung des Kunden
+TicketCloseMailModelCustomerDescription = Wird beim Schließen an die Kontakte des Tickets gesendet, je nach im Schließen-Dialog gewähltem Empfänger. Die Option „Kontakte beim Schließen benachrichtigen“ (TICKET_NOTIFY_AT_CLOSING) ist die Voreinstellung dafür.
+TicketAssignedMailModelAssignee = Benachrichtigung des zugewiesenen Benutzers
+TicketAssignedMailModelAssigneeDescription = Wird an den Benutzer gesendet, dem das Ticket gerade zugewiesen wurde, außer er weist es sich selbst zu. Bei deaktivierten Ticket-E-Mails (TICKET_DISABLE_ALL_MAILS) wird nichts gesendet.
+TicketAssignedMailModelCustomer = Information an den Kunden
+TicketAssignedMailModelCustomerDescription = Teilt dem Anfragenden mit, dass sein Ticket nun bearbeitet wird, nur bei der ersten Zuweisung. Nur wenn die entsprechende Option des Ticket-Moduls aktiviert ist (TICKET_NOTIFY_CUSTOMER_TICKET_ASSIGNED).
+TicketCreateMailModelVariables = So schreiben Sie eine Vorlage, und verfügbare Variablen
+TicketCreateMailModelVariablesHelp = Vorlagen werden unter Start &gt; Einstellungen &gt; E-Mails &gt; E-Mail-Vorlagen mit dem Typ „Ticket“ verwaltet (die Typen „ticket_send“ und „Alle“ werden in den Listen oben ebenfalls angeboten).<br><br>Betreff und Text der Vorlage ersetzen die von Dolibarr vollständig: Die Ticketinformationen werden nicht mehr automatisch angehängt, sondern müssen mit den Variablen unten eingesetzt werden.<br><br>Ticket-Variablen: __TICKET_REF__, __TICKET_TRACK_ID__, __TICKET_SUBJECT__, __TICKET_MESSAGE__, __TICKET_TYPE__, __TICKET_CATEGORY__, __TICKET_SEVERITY__, __TICKET_PUBLIC_URL__, __TICKET_MANAGEMENT_URL__, __TICKET_TAGS__ (die Dolibarr-Schlagwörter des Tickets, nicht zu verwechseln mit __TICKET_CATEGORY__, das die Bezeichnung aus dem Wörterbuch enthält).<br>Allgemeine Variablen: __REF__, __EXTRAFIELD_XXX__ (XXX durch den Code des Zusatzfelds ersetzen, z. B. __EXTRAFIELD_GROUPINCHARGEOF__), __MYCOMPANY_NAME__, __THIRDPARTY_NAME__.
+Javascripts=Javascripts
+JavascriptsConfig=Javascript-Einstellungen
+EnableMaxlengthCounter=Zeichenzähler aktivieren
+EnableMaxlengthCounterDescription=Zeigt unter längenbegrenzten Feldern einen Zeichenzähler an.
+
+# Email templates overview
+EmailTemplatesOverview                       = Übersicht der Vorlagen
+EmailTemplatesOverviewIntro                  = Alle E-Mail-Vorlagen, nach Element gruppiert. Klicken Sie auf eine Vorlage, um Betreff und Inhalt zu lesen. Die Spalte „Verwendet von“ nennt die Einstellungen, die sie automatisch versenden: Bevor Sie eine verwendete Vorlage deaktivieren oder löschen, ändern Sie zuerst die Einstellung. Vorlagen werden im Reiter „E-Mail-Vorlagen“ angelegt und bearbeitet.
+EmailTemplatesSearchPlaceholder              = Suche: Bezeichnung, Betreff, Inhalt, Einstellung …
+EmailTemplatesAllStatuses                    = Aktiv und inaktiv
+EmailTemplatesActiveOnly                     = Nur aktive
+EmailTemplatesInactiveOnly                   = Nur inaktive
+EmailTemplatesUsedOnly                       = Nur von einer Einstellung verwendete
+EmailTemplatesExpandAll                      = Alle aufklappen
+EmailTemplatesCollapseAll                    = Alle zuklappen
+EmailTemplatesNew                            = Neue Vorlage
+EmailTemplatesSummary                        = %s Vorlagen in %s Elementen · %s inaktiv · %s von einer Einstellung verwendet
+EmailTemplatesShown                          = %s angezeigt
+EmailTemplatesCount                          = Anzahl Vorlagen
+EmailTemplatesInactiveCount                  = %s inaktiv
+EmailTemplatesForAllElements                 = Alle Elemente
+EmailTemplatesForNoElement                   = Kein Element
+EmailTemplatesUnavailable                    = Nicht für den Versand angeboten
+EmailTemplatesUnavailableHelp                = Diese Vorlagen werden nirgends angeboten: Ihr Element hängt von einem deaktivierten Modul ab, ihr Typ ist weder Dolibarr noch einem aktiven Modul bekannt, oder ihre Aktivierungsbedingung ist falsch. Dolibarr zeigt sie im Reiter „E-Mail-Vorlagen“ nicht an.
+EmailTemplatesUsedBy                         = Verwendet von
+EmailTemplatesUsedByHelp                     = Einstellungen (Konfigurationskonstanten), die diese Vorlage über ihre ID oder Bezeichnung angeben. Sie versenden sie, ohne dass jemand sie auswählt: Deaktivieren oder Löschen stoppt diese E-Mail oder setzt sie auf den Standardinhalt zurück. Eine Einstellung, die ihr Modul nicht deklariert, wird nur am Namen erkannt (…_EMAIL_TEMPLATE…, …_MAIL_MODEL…, …_TEMPLATE_EMAIL…).
+EmailTemplatesDefaultHelp                    = Vorlage, die beim Senden einer E-Mail aus diesem Element vorausgewählt ist
+EmailTemplatesAttachment                     = Angehängtes Dokument
+EmailTemplatesDuplicate                      = Doppelt
+EmailTemplatesDuplicateHelp                  = Eine andere aktive Vorlage hat dieselbe Bezeichnung für dasselbe Element und dieselbe Sprache. Eine Einstellung, die die Vorlage nur über die Bezeichnung angibt, verwendet nur eine davon.
+EmailTemplatesAllLanguages                   = Alle
+EmailTemplatesEmpty                          = Leer
+EmailTemplatesContentLines                   = Inhalt pro Zeile
+EmailTemplatesVariables                      = Verwendete Variablen
+EmailTemplatesVariablesHelp                  = Werden beim Senden durch die Daten des gesendeten Objekts ersetzt (Referenz, Drittpartei, Betrag …). Übersetzungen __(Key)__ und Konstanten __[NAME]__ sind in der Vorschau bereits aufgelöst.
+EmailTemplatesShippedBy                      = Vom Modul angelegt
+EmailTemplatesNoMatch                        = Keine Vorlage entspricht der Suche.
+EmailTemplatesSettingSignature               = Teilnehmer · Unterschriftslink an einen Teilnehmer
+EmailTemplatesSettingGlobalSignature         = Teilnehmer · Unterschriftslinks an alle Teilnehmer
+
+# Entity transfer
+EntityTransfer                               = Übertragung einer Entität
+EntityTransferAdminOnly                      = Die Übertragung einer Entität ist Administratoren vorbehalten: Ein Export enthält die gesamte Datenbank der Entität einschließlich der Benutzerkonten.
+EntityTransferDescription                    = Exportiert die Daten einer Entität in ein Archiv, das auf einem Dolibarr mit nur einer Entität eingespielt werden kann (die Entität wird dort Entität 1). Die Module des Exports müssen auf dem Zielsystem VOR dem Import aktiviert sein: Rechte, Menüs, Dokumentvorlagen und Verzeichnisse entstehen bei der Aktivierung.
+EntityToExportCurrentOnly                    = (Entität Ihrer Sitzung; nur ein Superadministrator kann eine andere wählen)
+EntityExportModules                          = Einzuschließende Module
+EntityExportModulesDescription               = Installierte Module mit eigenen Tabellen. Ein nicht angehaktes Modul fehlt im Export: Unterschriften und Dokumente, die darauf verweisen, zeigen dann ins Leere.
+EntityExport                                 = Export einer Entität
+EntityExportDescription                      = Erstellt ein ZIP-Archiv mit dem SQL-Dump, dem Manifest und optional den Dokumenten der Entität.
+EntityToExport                               = Zu exportierende Entität
+ExtraEntities                                = Weitere Entitäten
+ExtraEntitiesDescription                     = Kommagetrennte Kennungen für die von Multicompany geteilten Daten (Benutzer, Drittparteien)
+EntityExportScope                            = Umfang
+EntityExportScopeModule                      = Saturne und die angehakten Module
+EntityExportScopeCore                        = Saturne, die angehakten Module und der Kern (Benutzer, Drittparteien, Projekte, Tickets, Ereignisse, Kategorien, ECM)
+EntityExportScopeFull                        = Gesamte Entität (jede Tabelle mit einer Spalte „entity“)
+EntityExportWithFiles                        = Dokumente der Entität einschließen
+EntityExportWithDictionaries                 = Wörterbücher von Saturne und den angehakten Modulen einschließen
+EntityExportWithPurge                        = DELETE der Zielentität vor den INSERTs einfügen
+EntityExportArchives                         = Erzeugte Archive
+NoEntityExportYet                            = Noch kein Archiv erzeugt
+EntityExportArchiveDeleted                   = Archiv %s gelöscht
+EntityExportArchiveNotFound                  = Archiv %s nicht gefunden
+EntityExportDone                             = Export abgeschlossen: %s Zeilen in %s Tabellen
+EntityExportArchiveFailed                    = Das ZIP-Archiv konnte nicht erstellt werden, der Export liegt weiterhin in %s
+EntityExportSkippedTables                    = Nicht exportierte Tabellen, weil kein Entitätsfilter ermittelt werden konnte: %s
+EntityImport                                 = Import einer Entität
+EntityImportDescription                      = Spielt auf dieser Installation ein ZIP-Archiv (oder eine SQL-Datei) aus dem Export einer Entität ein.
+EntityImportWarning                          = Der Import schreibt direkt in die Datenbank und behält die ursprünglichen IDs: Nur auf einer leeren Installation mit einer Entität verwenden. Sichern Sie vorher die Datenbank.
+EntityImportTargetTitle                      = In welche Installation importieren
+EntityImportTargetStep1                      = 1. Ein bereits installiertes Dolibarr: Das Archiv enthält nur Daten, nicht die Struktur. Eine Datenbank ohne Tabellen ist kein Ziel, führen Sie zuerst die Installation aus.
+EntityImportTargetStep2                      = 2. Die Module des Archivs sind dort aktiviert: Erst die Aktivierung legt ihre Tabellen, Rechte, Menüs, Dokumentvorlagen und Verzeichnisse an.
+EntityImportTargetStep3                      = 3. Seitdem keine Geschäftsdaten erfasst: Der Import behält die ursprünglichen IDs und würde vorhandene Datensätze überschreiben oder mit ihnen kollidieren. Eine bereits genutzte Installation ist kein gültiges Ziel.
+EntityImportTargetStep4                      = 4. Direkt nach dieser Aktivierung „Tabellen der aktuellen Entität leeren“ anhaken: Die Aktivierung hat bereits Konstanten und Grunddaten mit denselben Schlüsseln wie im Archiv geschrieben.
+EntityImportWithFiles                        = Auch die Dokumente aus dem Archiv kopieren
+EntityImportPurge                            = Tabellen der aktuellen Entität vor dem Import leeren
+EntityImportPurgeHint                        = Anhaken, sobald die Module auf dieser Installation aktiviert wurden: Ihre Aktivierung hat bereits Konstanten und Grunddaten mit denselben Schlüsseln wie im Archiv geschrieben.
+EntityImportFileTooLarge                     = Das Archiv ist größer als PHP erlaubt (%s, Grenze %s): Grenze erhöhen oder scripts/import_entity.php verwenden.
+EntityImportNoDumpFound                      = Im hochgeladenen Archiv wurde keine SQL-Datei gefunden
+EntityImportMissingModules                   = Das Archiv enthält Tabellen von Modulen, die hier nicht aktiviert sind: %s. Aktivieren Sie sie vor dem Import.
+EntityImportAbsentModules                    = Diese Module liefen auf der Quellinstallation und sind hier nicht aktiviert: %s. Importierte Zeilen können auf deren Daten verweisen, und manche Ansichten zeigen sie nicht an.
+EntityImportDone                             = Import abgeschlossen: %s Anweisungen ausgeführt, %s Dateien kopiert
+EntityImportFinishedWithErrors               = Import abgeschlossen: %s Anweisungen ausgeführt, %s Fehler
+
+# Maintenance
+Maintenance                                  = Wartung
+MaintenanceAdminOnly                         = Die Wartung ist Administratoren vorbehalten: Die Vorgänge löschen Zeilen aus der Datenbank.
+OrphanDocuments                              = Dokumente ohne Datei
+OrphanDocumentsDescription                   = Eine Dokumenterzeugung, die abbrach, bevor die Datei benannt war, hinterließ früher eine Zeile ohne Datei und verbrauchte eine Nummer aus dem Zähler. Die Ursache ist behoben; diese Zeilen müssen noch entfernt werden.
+OrphanDocumentsNone                          = Keine solche Zeile.
+OrphanDocumentsFound                         = %s Zeile(n) zu löschen
+OrphanDocumentsScopeAllEntities              = Umfang: alle Entitäten.
+OrphanDocumentsScopeCurrentEntity            = Umfang: nur Entität %s.
+OrphanDocumentsScopeCurrentEntityHelp        = Um alle Entitäten auf einmal zu bearbeiten, melden Sie sich auf der Hauptentität mit einem Superadministrator an (einem Benutzer, der keiner Entität angehört).
+OrphanDocumentsConfirmDeleteAllEntities      = %s Zeile(n) in allen Entitäten endgültig löschen? Dies kann nicht rückgängig gemacht werden.
+OrphanDocumentsConfirmDeleteEntity           = %s Zeile(n) der Entität %s endgültig löschen? Dies kann nicht rückgängig gemacht werden.
+OrphanDocumentsDeletedAllEntities            = %s Zeile(n) in allen Entitäten gelöscht
+OrphanDocumentsDeletedEntity                 = %s Zeile(n) in Entität %s gelöscht
+
+# Document generation
+ErrorTemplateFileNotAllowed                  = Die Dokumentvorlage „%s“ liegt nicht in einem Vorlagenverzeichnis des Moduls.
+ListSearch                                   = Suchen …
+ListSearchHint                               = Suche in: %s
+
+# Status filter of the lists
+ListStatusFilterHiddenOne                    = %s ausgeblendet
+ListStatusFilterHiddenMany                   = %s ausgeblendet
+ListStatusFilterHint                         = Der Filter der Spalte „%s“ ist aktiv und blendet aus: %s.<br>Beim Entfernen der Filter bleibt er erhalten.<br>Klicken, um alle Status anzuzeigen.
+
+# Excel export
+XlsxExport                                   = Excel-Export
+XlsxExportHelp                               = Lädt alle Zeilen der Liste mit Filtern und Sortierung als Excel-Arbeitsmappe mit mehreren Ansichten herunter
+XlsxExportSelection                          = Excel-Export der Auswahl
+XlsxSelection                                = Auswahl
+XlsxSelectedLines                            = %s markierte Zeilen
+XlsxSummary                                  = Zusammenfassung
+XlsxExportedOn                               = Exportiert am %s von %s
+XlsxFilters                                  = Filter
+XlsxNoFilter                                 = Kein Filter
+XlsxSearch                                   = Suche
+XlsxKeyFigures                               = Kennzahlen
+XlsxContents                                 = Inhalt der Arbeitsmappe
+XlsxSheet                                    = Blatt
+XlsxLines                                    = Zeilen
+XlsxShare                                    = Anteil
+XlsxTotal                                    = Gesamt
+XlsxNotFilled                                = Nicht ausgefüllt
+XlsxMonth                                    = Monat
+XlsxExcluded                                 = außer %s
+XlsxListLines                                = Exportierte Zeilen
+XlsxListFirstCreation                        = Erste Anlage
+XlsxListLastCreation                         = Letzte Anlage
+XlsxListByStatus                             = Aufteilung nach Status
+XlsxListSheetDescription                     = Eine Zeile pro Datensatz der Liste, mit den angezeigten Spalten in ihrer Reihenfolge
+XlsxListBy                                   = Nach %s
+XlsxListBySheetDescription                   = Anzahl der Zeilen und Anteil am Gesamtwert für jeden Wert der Spalte %s
+XlsxListCreated                              = Angelegt
+XlsxListByMonth                              = Nach Monat
+XlsxListByMonthSheetDescription              = Pro Monat angelegte Zeilen, insgesamt und nach aktuellem Status
+XlsxCategory                                 = Kategorie
+XlsxValue                                    = Wert
+XlsxDashboardExportHelp                      = Lädt die gesamte Übersicht als Excel-Arbeitsmappe herunter: die Kennzahlen, dann ein Blatt pro Diagramm und pro Liste
+XlsxDashboardValuesSheetDescription          = Wert und Anteil jeder Kategorie des Diagramms; eine Kategorie öffnet die passende Liste
+XlsxDashboardSeriesSheetDescription          = Werte des Diagramms, eine Zeile pro Kategorie und eine Spalte pro Reihe, in den Farben der Legende
+XlsxDashboardListSheetDescription            = Zeilen der Liste der Übersicht
+
+# Inline edition of the lists
+InlineEditSaved         = Gespeichert
+InlineEditInvalidFormat = Ungültiges Format
+InlineEditMaxPercent    = Maximal 100%%
+InlineEditOpenCalendar  = Kalender öffnen
+
+# Ticket card shortcuts
+TicketStatusChange                     = Status ändern
+TicketStatusChanged                    = Ticketstatus: %s
+TicketQuickEvent                       = Ereignis hinzufügen
+TicketQuickEventTypeEmail              = E-Mail
+TicketQuickEventTypeCall               = Anruf
+TicketQuickEventTypeMeeting            = Besprechung
+TicketQuickEventTypeOther              = Sonstiges
+TicketQuickEventLabelPlaceholder       = z. B. Antwort aus Gmail gesendet
+TicketQuickEventDescriptionPlaceholder = z. B. eine Kopie der gesendeten E-Mail, das Gesprächsprotokoll
+TicketQuickEventCreated                = Ereignis zum Ticket hinzugefügt
+
+#
+# Tab groups - Groupes d'onglets
+#
+
+# Data - Donnée
+TabGroupSettings  = Einstellungen
+TabGroupTools     = Werkzeuge
+TabGroupEcosystem = Ökosystem
+TabGroupSheet     = Blatt
+TabGroupDocuments = Dokumente
+TabGroupSpread    = Verteilung
+UserQuickCreate              = Benutzer anlegen
+UserQuickCreateTitle         = Neuer Benutzer
+UserQuickCreateEmailOptional = E-Mail (optional)
+UserQuickCreateSubmit        = Benutzer anlegen
+UserQuickCreateOffer         = Benutzer „%s“ anlegen
+UserQuickCreateExisting      = Bereits in der Liste:
+UserQuickCreateCreated       = Benutzer %s angelegt

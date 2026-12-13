@@ -1,0 +1,122 @@
+# Copyright (C) 2022-2023 EVARISK <technique@evarisk.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Signature
+#
+
+# Trigger
+AddAttendantTrigger     = Teilnehmer hinzugefügt: %s
+SignedTrigger           = Unterschrift des Teilnehmers abgeschlossen %s
+PendingSignatureTrigger = E-Mail gesendet, Unterschrift des Teilnehmers ausstehend %s
+AttendanceDelayTrigger  = Teilnehmer %s verspätet
+AttendanceAbsentTrigger = Teilnehmer %s abwesend
+DeletedTrigger          = Teilnehmer %s gelöscht
+
+# SetEventMessage
+BeCareful               = Achtung
+AddAttendantMessage     = Teilnehmer hinzugefügt: %s
+DeleteAttendantMessage  = Teilnehmer gelöscht: %s
+SignAttendantMessage    = Der Teilnehmer %s hat unterschrieben
+SendEmailAt             = E-Mail an %s senden
+SignatureEmailNotSentTo = Die Unterschriftsanfrage wurde nicht an %s gesendet.
+ErrorSetupEmail         = Fehler in der E-Mail-Konfiguration: Der Mailserver ist nicht im SMTP-Modus eingerichtet <br> Bitte verwenden Sie SMTP für eine bessere Zustellung und Sicherheit der E-Mails
+NoEmailSet              = Keine E-Mail-Adresse eingetragen: %s
+AddAttendants           = Teilnehmer hinzufügen
+
+# Mail
+EmailSignatureLabel         = SAT_Signature
+EmailSignatureTopic         = [__[MAIN_INFO_SOCIETE_NOM]__] Unterschrift __OBJECT_ELEMENT__ __REF__
+EmailSignatureContent       = Hallo,<br />anbei der Link zum Unterschreiben des Dokuments.<br />__SATURNE_SIGNATORY_URL__
+SignatureEmailURL           = Link zum Unterschreiben des Dokuments
+EmailGlobalSignatureLabel   = SAT_Global_Signature
+EmailGlobalSignatureTopic   = [__[MAIN_INFO_SOCIETE_NOM]__] Unterschriftslinks für __OBJECT_THE_ELEMENT__ __REF__
+EmailGlobalSignatureContent = Hallo,<br /><br />im Anschluss an __OBJECT_ELEMENT__ „__OBJECT_LABEL_OR_REF__“ vom __OBJECT_DATE_START_OR_DATE_CREATION__ finden Sie unten die Unterschriftslinks der verschiedenen Teilnehmer für das Dokument „__DOCUMENT_TYPE__“:<br /><br />__SIGNATORIES_BY_ROLE_SIGNATURE_EMAIL_URL__Bitte leiten Sie sie entsprechend weiter.<br /><br />Vielen Dank,<br /><br />mit freundlichen Grüßen
+
+# Status
+Registered       = Erfasst
+PendingSignature = Unterschrift ausstehend
+Signed           = Unterschrieben
+Role             = Rolle
+
+# Header table
+SignatureLink    = Unterschriftslink
+SendMailDate     = E-Mail gesendet am
+SignatureDate    = Datum der Unterschrift
+Attendance       = Anwesenheit
+SignatureActions = Aktionen
+
+# Button
+GoToValidate               = %s freigeben
+GoToLock                   = %s sperren
+SendEmail                  = E-Mail senden
+SendGlobalSignatureMail    = Unterschrifts-E-Mail an alle Teilnehmer senden
+DeleteAttendant            = Teilnehmer löschen
+Sign                       = Unterschreiben
+Erase                      = Löschen
+AttendantTableModeSimple   = Vereinfachte Ansicht
+AttendantTableModeAdvanced = Erweiterte Ansicht
+SignatureSaveButton        = Unterschrift speichern
+
+# Data
+Attendant                        = Teilnehmer
+Attendants                       = Teilnehmer
+InternalAttendant                = Interner Teilnehmer
+InternalAttendants               = Interne Teilnehmer
+ExternalAttendant                = Externer Teilnehmer
+ExternalAttendants               = Externe Teilnehmer
+NoAttendants                     = Keine verknüpften Teilnehmer. Um Teilnehmer hinzuzufügen, muss der Status „Entwurf (freizugeben)“ sein.
+NoAttendantsWithStatusManagement = Keine verknüpften Teilnehmer. Um Teilnehmer hinzuzufügen, muss der Status „Entwurf (freizugeben)“ oder „Freigegeben (Unterschrift ausstehend)“ sein.
+CloneAttendants                  = Teilnehmer duplizieren
+NoAttendant                      = Kein(e) %s für %s vorhanden.
+Present                          = Anwesend
+Absent                           = Abwesend
+Delay                            = Verspätet
+ElectronicSignature              = Elektronische Unterschrift
+NoUserElectronicSignature        = Sie haben noch keine elektronische Unterschrift hinterlegt: Zeichnen Sie sie auf Ihrer Benutzerkarte
+UserSignatureNone                = Keine elektronische Unterschrift hinterlegt
+UserSignatureChange              = Meine Unterschrift ändern
+UserSignatureDate                = Hinterlegt am %s
+UserSignatureSaved               = Elektronische Unterschrift gespeichert
+ErrorUserSignatureNotOwner       = Nur der Benutzer selbst kann seine elektronische Unterschrift hinterlegen
+ErrorUserSignatureInvalid        = Die empfangene Unterschrift ist kein gültiges Bild
+ErrorSignatureAlreadyRecorded    = Eine bereits gespeicherte Unterschrift kann nicht mehr ersetzt werden
+ErrorSignatureNotExpected        = Über diesen Link wird keine Unterschrift erwartet
+AutoSignature                    = Automatische Unterschrift
+AutoSignatureTooltip             = Dieser Teilnehmer hat seine elektronische Unterschrift hinterlegt und möchte automatisch unterschreiben, sobald der Datensatz freigegeben ist
+Signatory                        = Unterzeichner
+Responsible                      = Verantwortlich
+
+# Mass signature
+MassSignature                 = Sammelunterschrift
+SignForAnAttendant            = Für einen Teilnehmer unterschreiben
+SelectTheAttendantToSign      = Teilnehmer auswählen, der die %d ausgewählten Datensätze unterschreibt
+SignOnceForTheseObjects       = %s unterschreibt einmal für die %d Datensätze unten
+NbOfObjectsToSign             = Zu unterschreibende Datensätze
+BackToAttendantSelection      = Teilnehmer wechseln
+NoSignableObjectSelected      = Keiner der ausgewählten Datensätze kann unterschrieben werden: Nur freigegebene Datensätze können unterschrieben werden
+NoPendingSignatureOnSelection = Bei den ausgewählten Datensätzen ist keine Unterschrift ausstehend
+NoAttendantToSign             = Kein Teilnehmer zum Unterschreiben, die Unterschrift wurde nicht gespeichert
+
+# Public interface
+SavedSignature = Unterschrift gespeichert
+ExtrafieldsFieldMissing      = Fehlendes oder ungültiges „%s“ für Schlüssel %s
+ExtrafieldsFieldUpdateFailed = Aktualisierung des Zusatzfelds für Schlüssel %s fehlgeschlagen
+ExtrafieldsFieldAddFailed    = Hinzufügen des Zusatzfelds für Schlüssel %s fehlgeschlagen
+
+
+# Public signature page
+DocumentNotAvailable = Dokument nicht verfügbar
+PublicSignatureNoPdfAvailable = Um das Dokument als PDF anzusehen, bitten Sie einen Administrator, die native PDF-Erzeugung zu aktivieren.

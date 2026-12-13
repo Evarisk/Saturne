@@ -1,0 +1,150 @@
+# Copyright (C) 2022-2023 EVARISK <technique@evarisk.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Generic object
+#
+
+# Right
+ReadObjects   = %s lesen
+CreateObjects = %s anlegen/bearbeiten
+DeleteObjects = %s löschen
+
+# Backward compatibility Trigger -- need to remove in the future
+ObjectUnValidateTrigger = Wiedereröffnung von %s %s
+ObjectLockedTrigger     = Sperrung von %s %s - bereit zur Dokumenterzeugung
+ObjectSentByMailTrigger = E-Mail gesendet
+ObjectArchivedTrigger   = Archivierung von %s %s
+ObjectExpiredTrigger    = Ablauf von %s %s
+
+# Trigger
+ObjectCreateTrigger     = Anlage von %s %s
+ObjectModifyTrigger     = Änderung von %s %s
+ObjectDeleteTrigger     = Löschung von %s %s
+ObjectUnvalidateTrigger = Wiedereröffnung von %s %s
+ObjectValidateTrigger   = Unterschrift der Teilnehmer von %s %s ausstehend
+ObjectLockTrigger       = Sperrung von %s %s - bereit zur Dokumenterzeugung
+ObjectSentbymailTrigger = E-Mail gesendet
+ObjectArchiveTrigger    = Archivierung von %s %s
+ObjectExpireTrigger     = Ablauf von %s %s
+ObjectGenerateTrigger   = Erzeugung von %s %s
+ObjectSignedTrigger     = Unterschrift von %s %s
+ObjectImportTrigger     = Import von %s %s
+ObjectUnlinkTrigger     = Verknüpfung von %s %s gelöst
+
+# SetEventMessage - Notice info
+ObjectValidated = %s wurde freigegeben
+ObjectReOpened  = %s wurde wieder geöffnet
+
+# SetEventMessage - Notice error
+ErrorCreateObject = Fehler beim Anlegen: %s
+ErrorDeleteObject = Fehler beim Löschen: %s
+
+# Numbering modules
+SaturneGenericMaskCodes = Dieses Feld besteht aus einem Präfix und einem Suffix. Zum Beispiel ergibt ABC{yy}{mm}-{000} die Nummern ABC2308-001, ABC2308-002 usw. Sie können die Variablen {yy}, {mm}, {dd} für das Datum verwenden und beliebig viele Nullen in die Klammern {000} setzen.
+
+# Status
+StatusDraft              = Entwurf (freizugeben)
+Validated                = Freigegeben
+ValidatePendingSignature = Freigegeben (Unterschrift ausstehend)
+Locked                   = Gesperrt
+Archived                 = Archiviert
+Expired                  = Abgelaufen
+Trashed                  = Im Papierkorb
+
+# Button
+ReOpenDoli                       = Wieder öffnen
+Sign                             = Unterschreiben
+Lock                             = Sperren
+Archive                          = Archivieren
+Clone                            = Duplizieren
+ObjectMustBeDraft                = %s muss den Status „Entwurf“ haben
+ObjectMustBeValidated            = %s muss den Status „Freigegeben“ haben
+ObjectMustBeLocked               = %s muss den Status „Gesperrt“ haben
+ObjectMustBeValidatedToGenerate  = %s muss den Status „Freigegeben“ haben, um das Dokument zu erzeugen
+ObjectMustBeLockedToGenerate     = %s muss den Status „Gesperrt“ haben, um das Dokument zu erzeugen
+ObjectMustBeValidatedToSign      = %s muss den Status „Freigegeben“ haben, damit die Teilnehmer unterschreiben können
+AllSignatoriesMustHaveSigned     = Alle Teilnehmer müssen unterschrieben haben, um %s zu sperren
+ObjectMustBeValidatedToSendEmail = %s muss den Status „Freigegeben“ haben, um eine E-Mail zu senden
+ObjectMustBeLockedToSendEmail    = %s muss den Status „Gesperrt“ haben, um eine E-Mail zu senden
+ObjectMustBeLockedToArchive      = %s muss den Status „Gesperrt“ haben, um archiviert zu werden
+ObjectIsReadOnly                 = %s ist schreibgeschützt (gesperrt oder archiviert)
+
+# Confirm box
+ValidateObject          = %s freigeben
+ConfirmValidateObject   = Möchten Sie %s wirklich freigeben? <br> Nach der Freigabe können die Teilnehmer das Dokument unterschreiben, aber <b> es können keine neuen Teilnehmer hinzugefügt werden </b><i>(außer die Einstellung zum Hinzufügen von Teilnehmern nach Status ist aktiviert)</i><b> und %s kann nicht mehr geändert werden. </b>
+ReOpenObject            = %s wieder öffnen
+ConfirmReOpenObject     = Möchten Sie %s wirklich wieder öffnen? Danach kann %s geändert und es können neue Teilnehmer hinzugefügt werden, aber alle Unterschriften des Dokuments gehen verloren
+LockObject              = %s sperren
+ConfirmLockObject       = Möchten Sie %s wirklich sperren?<br>Die Sperre friert die Daten und die Dokumenterzeugung ein.
+CloneObject             = %s duplizieren
+NewLabelForClone        = Neue Bezeichnung für %s
+ConfirmCloneObject      = Möchten Sie %s <b>%s</b> wirklich duplizieren?
+DeleteObject            = %s löschen
+DeleteLineObject        = %s auf %s löschen
+ConfirmDeleteLineObject = Möchten Sie %s <b>%s</b> auf %s wirklich löschen?
+RemoveFileObject        = Dokument löschen
+ConfirmRemoveFileObject = Möchten Sie das Dokument %s wirklich <b>löschen</b>?<br><b> Dies kann nicht rückgängig gemacht werden. Das Dokument wird endgültig gelöscht. </b>
+ArchiveObject           = %s archivieren
+ConfirmArchiveObject    = Möchten Sie %s wirklich archivieren?
+CloneCategories         = Schlagwörter/Kategorien duplizieren?
+ClonePhotos             = Fotos duplizieren?
+
+# Confirm mass box
+ConfirmMassLock               = Sammelsperrung bestätigen
+ConfirmMassLockingQuestion    = Möchten Sie die %d ausgewählten Datensätze wirklich sperren?
+ConfirmMassArchive            = Sammelarchivierung bestätigen
+ConfirmMassArchivingQuestion  = Möchten Sie die %d ausgewählten Datensätze wirklich archivieren?
+ConfirmMassValidate           = Sammelfreigabe bestätigen
+ConfirmMassValidatingQuestion = Möchten Sie die %d ausgewählten Datensätze wirklich freigeben?
+ConfirmMassSign               = Sammelunterschrift bestätigen
+ConfirmMassSigningQuestion    = Möchten Sie die %d ausgewählten Datensätze wirklich mit Ihrer elektronischen Unterschrift unterschreiben?
+
+# SetEventMessage mass action
+RecordsArchived = %d Datensätze archiviert
+ConfirmMassUnarchive           = Sammel-Wiederherstellung aus dem Archiv bestätigen
+ConfirmMassUnarchivingQuestion = Möchten Sie die %d ausgewählten Datensätze wirklich aus dem Archiv holen?
+RecordsUnarchived = %d Datensätze aus dem Archiv geholt
+RecordsValidated = %d Datensätze freigegeben
+RecordsNotDraftSkipped = %d Datensätze übersprungen, weil sie nicht im Entwurfsstatus sind
+RecordsSigned = %d Datensätze unterschrieben
+RecordsSignedForAttendant = %d Datensätze für %s unterschrieben
+RecordsNotSignableSkipped = %d Datensätze übersprungen, weil sie nicht freigegeben sind oder keine Unterschrift von Ihnen aussteht
+RecordsLocked = %d Datensätze gesperrt
+RecordsNotLockableSkipped = %d Datensätze übersprungen, weil sie noch nicht gesperrt werden können (Status freigegeben und Schritte der Karte abgeschlossen)
+Unarchive = Aus dem Archiv holen
+Unarchived = Aus dem Archiv geholt
+ObjectNotFound  = %s nicht gefunden
+
+# Data
+ActionsOnObject = Ereignisse zu %s
+DisplayMoreInfo = Weitere Informationen anzeigen
+# Core dol_print_object_info() prints trans('Creation'), a key missing from the core lang files
+Creation        = Anlage
+
+# Email - Mail
+ObjectEmailDocumentLabel   = SAT_Document
+ObjectEmailDocumentTopic   = [__[MAIN_INFO_SOCIETY_NAME]__] __TYPE__ __REF__ Zusammenfassung
+ObjectEmailDocumentContent = Hallo,<br /><br />anbei die ODT-Dokumente zu __THETYPE__.<br /><br />Mit freundlichen Grüßen<br /><br />QHSE-Abteilung<br />__USER_FULLNAME__<br />__USER_EMAIL__<br />__MYCOMPANY_NAME__<br />__MYCOMPANY_FULLADDRESS__<br />__MYCOMPANY_EMAIL__
+
+# Config Trigger Info
+ObjectCreated  = Anlage von %s
+ObjectModified = Änderung von %s
+ObjectDeleted  = Löschung von %s
+ObjectValidate = Freigabe von %s
+ObjectLock     = Sperrung von %s
+
+# Fields
+TrackID = Tracking-ID

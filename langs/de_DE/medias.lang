@@ -1,0 +1,141 @@
+# Copyright (C) 2022-2023 EVARISK <technique@evarisk.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Media Gallery
+#
+
+# Data
+MediasMin                 = Medien
+MediaGallery              = Mediathek
+ErrorThisFileSizeTooLarge = Die Datei %s ist zu groß
+ErrorThisFileExists       = Die Datei %s existiert bereits
+EmptyMediaGallery         = Die Mediathek ist leer
+SearchFile                = Datei suchen
+PhotoWellSent             = Das Foto wurde der Mediathek hinzugefügt
+PhotoNotSent              = Das Foto wurde nicht korrekt übertragen
+MediaData                 = Medien-Einstellungen
+ConfirmUnlinkMedia        = Möchten Sie die ausgewählten Medien wirklich lösen?
+TakePhoto                 = Foto aufnehmen
+AddPhotoFromComputer      = Foto aus der Galerie des Geräts hinzufügen
+AddPhotoFromMediaGallery  = Foto aus der Mediathek hinzufügen
+DeletePhoto               = Foto löschen
+DeletePhotoConfirmation   = Dieses Foto löschen?
+AvailableTools            = Verfügbare Werkzeuge
+Quality                   = Qualität
+
+# Config page
+MediaMaxWidthMini                    = Breite Medien (Mini)
+MediaMaxWidthMiniDescription         = Breite der Medien (Mini-Größe) im Format 16:9
+MediaMaxHeightMini                   = Höhe Medien (Mini)
+MediaMaxHeightMiniDescription        = Höhe der Medien (Mini-Größe) im Format 16:9
+MediaMaxWidthSmall                   = Breite Medien (klein)
+MediaMaxWidthSmallDescription        = Breite der Medien (kleine Größe) im Format 16:9
+MediaMaxHeightSmall                  = Höhe Medien (klein)
+MediaMaxHeightSmallDescription       = Höhe der Medien (kleine Größe) im Format 16:9
+MediaMaxWidthMedium                  = Breite Medien (mittel)
+MediaMaxWidthMediumDescription       = Breite der Medien (mittlere Größe) im Format 16:9
+MediaMaxHeightMedium                 = Höhe Medien (mittel)
+MediaMaxHeightMediumDescription      = Höhe der Medien (mittlere Größe) im Format 16:9
+MediaMaxWidthLarge                   = Breite Medien (groß)
+MediaMaxWidthLargeDescription        = Breite der Medien (große Größe) im Format 16:9
+MediaMaxHeightLarge                  = Höhe Medien (groß)
+MediaMaxHeightLargeDescription       = Höhe der Medien (große Größe) im Format 16:9
+DisplayNumberMediaGallery            = Anzahl der angezeigten Medien in der Mediathek
+DisplayNumberMediaGalleryDescription = Zeigt 8 Medien (Standard) pro Seite in der Mediathek
+MediaSizeDocument                    = Mediengröße
+MediaSizeDocumentDescription         = Auswahl der Mediengröße in Dokumenten
+ShowOnlyMediasAddedToday             = Nur heute hinzugefügte Medien anzeigen
+ShowOnlyUnlinkedMedias               = Nur Medien ohne Verknüpfung anzeigen
+UnlinkedMedias                       = Nicht verknüpfte Medien
+
+# Media lib admin page
+MediaLib                  = Mediathek
+MediaTestUploadCanvas     = Test Medien-Upload (Canvas)
+MediaTestAudio            = Test Audio-Upload
+MediaPhotoBrick           = Dynamischer Fotoblock (für Entwickler)
+MediaAudioBrick           = Dynamischer Audioblock (für Entwickler)
+MediaStoragePath          = Speicherpfad der Daten
+MediaAllowedTypesPhoto    = Erlaubte Dateitypen (Fotos)
+MediaAllowedTypesAudio    = Erlaubte Dateitypen (Audio)
+MediaFilesUploadDownload  = Dateien (Hochladen | Herunterladen)
+MediaMaxUploadSizeNote    = Die PHP-Konfiguration begrenzt die Upload-Größe auf %s, unabhängig von der Dolibarr-Einstellung.
+MediaMaxFilesInForm       = Maximale Anzahl angehängter Dateien in einem Formular
+StartRecording            = Aufnahme starten
+Recording                 = Aufnahme läuft ...
+NoAudioYet                = Noch keine Audioaufnahme
+UploadInProgress          = Upload läuft
+ErrorFileNotAnImage       = Die hochgeladene Datei ist kein gültiges Bild
+ErrorFileNotAnAudio       = Die hochgeladene Datei ist keine gültige Audioaufnahme
+AddFile                   = Dokument hinzufügen
+NoFile                    = Kein Dokument
+AudioLibrary              = Audiothek
+NoAudioRecording          = Keine Audioaufnahme
+FileDeleted               = Die Datei wurde gelöscht
+ErrorFileNotDeleted       = Die Datei konnte nicht gelöscht werden
+
+AIAnalyseImage	= Bildanalyse: %s
+AnalyseImageWithAI = Bild mit KI analysieren
+ErrorImageAnalysis = Die Bildanalyse ist fehlgeschlagen
+
+# Multi-upload
+ValidateAll = Alle bestätigen
+
+# Agenda
+MediaAddedToLibraryTrigger=Medium zur Mediathek hinzugefügt: %s
+MediaLinkedTrigger=Medium zugeordnet: %s
+SetPhotoAsFavorite=Dieses Foto auf dem Datensatz anzeigen
+
+# Pending medias
+Gallery=Galerie
+PendingMedias=Offen
+NoPendingMedia=Keine offenen Medien: Alle sind einem Datensatz zugeordnet
+SelectAMediaToPreview=Medium für die Vorschau auswählen
+SelectedMedias=ausgewählt
+AddADescription=Beschreibung hinzufügen
+SelectAnObjectType=Zuerst einen Typ wählen
+AssignSelectedMedias=Zuordnen
+AllMedias=Alle Medien
+AssignedTo=Zugeordnet zu
+ViewDetails=Details
+ViewLargeIcons=Große Symbole
+ViewCompactList=Kompakte Liste
+UnlinkMediaFromRecord=Dieses Medium vom Datensatz lösen
+
+# Library catch up
+SyncMediaLibrary=Fotos der Datensätze, die noch nicht in der Mediathek sind, hinzufügen
+SyncMediaLibraryButton=Alle Fotos übernehmen
+SyncMediaLibraryDone=Mediathek aktuell: %s Foto(s) hinzugefügt, davon %s gleichnamige unter anderem Namen; %s bereits vorhanden; %s ausgelassen (Unterschriften, vertrauliche Dokumente, Arbeitsordner)
+SyncMediaLibraryError=Der Abgleich der Mediathek ist fehlgeschlagen
+
+# Drag and drop into the library
+DropMediasHere=Bilder hier ablegen, um sie der Mediathek hinzuzufügen
+DroppedFilesNotImages=Nur Bilder kommen in die Mediathek, ausgelassene Datei(en): %s
+MediasAddedToLibrary=%s Medien zur Mediathek hinzugefügt
+
+# Library: assignment, rights, messages
+ObjectType=Objekttyp
+SearchARecord=Datensatz suchen
+MediaConfirmationTitle=Bestätigung
+MediaAssignedToRecord=Medium %s wurde %s zugeordnet
+MediasAssignedToRecord=Medien %s wurden %s zugeordnet
+MediasNoLongerInLibrary=Die ausgewählten Medien sind nicht mehr in der Mediathek
+MediaAddedWithSuccess=1 Medium erfolgreich hinzugefügt
+MediasAddedWithSuccess=%s Medien erfolgreich hinzugefügt
+ErrorWhileSendingAFile=Fehler beim Senden einer Datei.
+ErrorModuleHasNoMediaLibrary=Das Modul %s hat keine Mediathek
+DescribeMediaWithAI=Mit KI beschreiben
+MediaAIDescribePrompt=Beschreibe dieses Foto in ein oder zwei kurzen Sätzen auf Deutsch, damit es in einer Mediathek wiedergefunden werden kann. Antworte nur mit der Beschreibung.
+DeleteSelectedMediasConfirm=Die %s ausgewählten Medien aus der Mediathek löschen?
