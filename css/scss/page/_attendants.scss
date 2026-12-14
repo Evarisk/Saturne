@@ -5,3 +5,58 @@
 .saturne-attendants-anchor {
   scroll-margin-top: 70px;
 }
+
+// Pencil and trash of an attendant, side by side in the actions column
+.saturne-attendant-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+
+  form {
+    margin: 0;
+  }
+}
+
+// Modal correcting an attendant who has not signed yet (Saturne#764)
+.saturne-attendant-update {
+  // .wpeo-modal in the selector: the temp-framework.css some modules load after Saturne sets the height of every
+  // .wpeo-modal .modal-container again, and would win at equal specificity
+  &.wpeo-modal .modal-container {
+    max-width: 560px;
+    height: auto;
+  }
+
+  .modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+    text-align: left;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+
+    label {
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+
+  // One note per state, js/modules/signature.js shows the one of the attendant
+  &__origin {
+    margin: 0;
+    opacity: 0.8;
+
+    &.hidden {
+      display: none;
+    }
+  }
+}

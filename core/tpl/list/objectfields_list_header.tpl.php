@@ -362,7 +362,8 @@ $moreForFilter = '';
 // Filter on categories, for every object registered in the category map by a constructCategory hook.
 // Selected categories are rendered as tags whose sign toggles include/exclude, driven by
 // window.saturne.filter.initCategoryPicker() which binds on the [data-cat-colors] container below
-if (isModEnabled('categorie') && $user->hasRight('categorie', 'read') && isset($categorie) && isset($categorie->MAP_OBJ_CLASS[$object->element]) && $mode != 'kanban' && $mode != 'pwa') {
+$categoryType = (isModEnabled('categorie') && isset($categorie)) ? saturne_get_category_type($categorie, $object) : '';
+if ($categoryType !== '' && $user->hasRight('categorie', 'read') && $mode != 'kanban' && $mode != 'pwa') {
     require_once DOL_DOCUMENT_ROOT . '/core/class/html.formcategory.class.php';
 
     // Defaults mirror the SQL TPL, which owns these tokens and normally runs first
@@ -373,7 +374,7 @@ if (isModEnabled('categorie') && $user->hasRight('categorie', 'read') && isset($
 
     $formCategory = new FormCategory($db);
     // outputmode 2 returns the full tree with the category colors
-    $rawCategories = $formCategory->select_all_categories($object->element, '', '', 64, 0, 2);
+    $rawCategories = $formCategory->select_all_categories($categoryType, '', '', 64, 0, 2);
 
     $categoryMap = [];
     if (is_array($rawCategories)) {
@@ -417,7 +418,7 @@ if (isModEnabled('categorie') && $user->hasRight('categorie', 'read') && isset($
     $categoryIcon      = img_picto('', 'category', 'class="saturne-cat-icon"');
 
     $moreForFilter .= '<div class="divsearchfield saturne-cat-filter">';
-    $moreForFilter .= '<a class="unsetcolor" href="' . DOL_URL_ROOT . '/categories/categorie_list.php?mode=hierarchy&type=' . urlencode($object->element) . '&backtopage=' . urlencode($_SERVER['PHP_SELF']) . '">';
+    $moreForFilter .= '<a class="unsetcolor" href="' . DOL_URL_ROOT . '/categories/categorie_list.php?mode=hierarchy&type=' . urlencode($categoryType) . '&backtopage=' . urlencode($_SERVER['PHP_SELF']) . '">';
     $moreForFilter .= img_picto($langs->trans('Categories'), 'category', 'class="pictofixedwidth"');
     $moreForFilter .= '</a>';
 
