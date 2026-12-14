@@ -460,6 +460,11 @@ function saturne_show_documents_generation(string $modulepart, string $submodule
                 $modelselected = $newKey;
             }
         }
+        // The list is read by its labels: sorted on them rather than on the file names, which put
+        // "with event and signature" before "with events"
+        uasort($modellists, function ($first, $second) {
+            return strnatcasecmp(dol_string_unaccent((string) $first), dol_string_unaccent((string) $second));
+        });
 
         $out .= '<i class="fas fa-file-word saturne-documents__model-icon hideonsmartphone" aria-hidden="true"></i>';
         $out .= $form::selectarray('model', $modellists, $modelselected, 0, 0, 0, '', 0, 0, 0, '', ($conf->browser->layout == 'phone' ? 'maxwidth100' : 'maxwidth200'));
