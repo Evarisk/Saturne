@@ -98,10 +98,18 @@ if (($action == 'builddoc' || GETPOST('forcebuilddoc')) && $permissiontoadd) {
             }
             $fileName     = basename($document->last_main_doc);
             $relativePath = (empty($moreParams['modulePart']) ? $document->element . '/' : '') . (dol_strlen($object->ref) > 0 ? $object->ref . '/' : '') . $fileName;
-            $fileUrl      = DOL_URL_ROOT . '/document.php?modulepart=' . (!empty($moreParams['modulePart']) ? $moreParams['modulePart'] : $object->module) . '&file=' . urlencode($relativePath) . '&entity=' . $conf->entity;
+
+            // A model does not always write in a folder of its name: the file tells where it is, when the model gives it
+            $modulePart = !empty($moreParams['modulePart']) ? $moreParams['modulePart'] : (string) $object->module;
+            $outputDir  = $conf->{$modulePart}->multidir_output[$conf->entity] ?? '';
+            $filePath   = $document->result['fullpath'] ?? '';
+            if (dol_strlen($outputDir) > 0 && basename($filePath) == $fileName && strpos($filePath, $outputDir . '/') === 0) {
+                $relativePath = substr($filePath, strlen($outputDir) + 1);
+            }
+
+            $fileUrl = DOL_URL_ROOT . '/document.php?modulepart=' . $modulePart . '&file=' . urlencode($relativePath) . '&entity=' . $conf->entity;
             if ($generation !== null) {
                 // Not every document class gives the full path of its file: the folder of the page tells it then
-                $filePath = $document->result['fullpath'] ?? '';
                 if ((!dol_strlen($filePath) || !is_file($filePath)) && !empty($upload_dir)) {
                     $filePath = $upload_dir . '/' . $relativePath;
                 }

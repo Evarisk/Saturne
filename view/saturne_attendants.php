@@ -53,8 +53,8 @@ require_once dol_buildpath('/' . $moduleNameLowerCase . '/lib/' . $moduleNameLow
 // Global variables definitions
 global $conf, $db, $hookmanager, $langs, $user;
 
-// Load translation files required by the page
-saturne_load_langs();
+// Load translation files required by the page, companies for the fields of the modal correcting an attendant
+saturne_load_langs(['companies']);
 
 // Get parameters
 $id                 = GETPOST('id', 'int');
@@ -206,6 +206,49 @@ if (empty($resHook)) {
         setEventMessages($sendResult['message'], [], $sendResult['status'] == 'error' ? 'errors' : 'warnings');
     }
 
+    // Action to correct the details of an attendant who has not signed yet, and the card they were added from when the
+    // user may modify it (Saturne#764)
+    if ($action == 'update_attendant' && $permissiontoadd) {
+        $signatory->fetch(GETPOSTINT('signatoryID'));
+
+        $details = [
+            'firstname' => trim(GETPOST('attendant_firstname', 'alphanohtml')),
+            'lastname'  => trim(GETPOST('attendant_lastname', 'alphanohtml')),
+            'email'     => trim(GETPOST('attendant_email', 'alphanohtml')),
+            'phone'     => trim(GETPOST('attendant_phone', 'alphanohtml')),
+        ];
+
+        if ($signatory->fk_object != $object->id || $signatory->object_type != $object->element || $object->status > $object::STATUS_VALIDATED || !$signatory->canUpdateDetails()) {
+            setEventMessages($langs->trans('ErrorAttendantCannotBeUpdated'), [], 'errors');
+        } elseif (dol_strlen($details['lastname']) == 0) {
+            setEventMessages($langs->trans('ErrorFieldRequired', $langs->transnoentities('Lastname')), [], 'errors');
+        } elseif (dol_strlen($details['email']) > 0 && !isValidEmail($details['email'])) {
+            setEventMessages($langs->trans('ErrorBadEMail', $details['email']), [], 'errors');
+        } else {
+            $origin       = $signatory->fetchOrigin();
+            $updateOrigin = $origin !== null && $signatory->canUserUpdateOrigin($user, $origin);
+
+            $result = $signatory->updateDetails($user, $details, $updateOrigin ? $origin : null);
+            if ($result < 0) {
+                setEventMessages($signatory->error, $signatory->errors, 'errors');
+            } else {
+                $attendantName = $langs->transnoentities($signatory->role) . ' ' . strtoupper($signatory->lastname) . ' ' . $signatory->firstname;
+                if ($result == 0) {
+                    setEventMessages($langs->trans('UpdateAttendantNothingChanged', $attendantName), [], 'warnings');
+                } elseif ($updateOrigin) {
+                    setEventMessages($langs->trans('UpdateAttendantAndOriginMessage', $attendantName), []);
+                } else {
+                    setEventMessages($langs->trans('UpdateAttendantMessage', $attendantName), []);
+                    setEventMessages($langs->trans($origin === null ? 'UpdateAttendantOriginMissing' : 'UpdateAttendantOriginReadOnly'), [], 'warnings');
+                }
+                // Prevent form reloading page, back on the table of the attendant
+                header('Location: ' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode . '#' . saturne_get_attendants_table_anchor($signatory->role, $attendantTableMode));
+                exit;
+            }
+        }
+        $action = '';
+    }
+
     $paramname2 = 'module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode';
     $paramval2  = $attendantTableMode;
     $trackid    = $object->element . '_' . $object->id;
@@ -320,6 +363,10 @@ if ($id > 0 || !empty($ref) && empty($action)) {
     }
 
     print '</div>';
+
+    if ($object->status <= $object::STATUS_VALIDATED && $permissiontoadd) {
+        require __DIR__ . '/../core/tpl/attendants/attendants_update_modal.tpl.php';
+    }
 
     print dol_get_fiche_end();
 

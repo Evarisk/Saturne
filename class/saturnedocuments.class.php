@@ -101,6 +101,11 @@ abstract class SaturneDocuments extends SaturneObject
     public int $parent_id;
 
     /**
+     * @var array{fullpath?: string} Result of the generation: 'fullpath', the file the model wrote, for the models that give it
+     */
+    public $result = [];
+
+    /**
      * Constructor
      *
      * @param DoliDB $db                  Database handler
@@ -224,6 +229,22 @@ abstract class SaturneDocuments extends SaturneObject
         }
 
         return $result;
+    }
+
+    /**
+     * Index a file into the ECM database, and keep its path
+     *
+     * commonGenerateDocument() passes here the file the model wrote, the model itself is gone once it returns
+     *
+     * @param  string   $destfull              Full path of the file
+     * @param  int<0,1> $update_main_doc_field Update the field last_main_doc of the object
+     * @return int                             Return integer 0 < if KO, > 0 if OK
+     */
+    public function indexFile($destfull, $update_main_doc_field)
+    {
+        $this->result['fullpath'] = $destfull;
+
+        return parent::indexFile($destfull, $update_main_doc_field);
     }
 
     /**

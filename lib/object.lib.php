@@ -1202,10 +1202,14 @@ function saturne_object_action_for_category(string $moduleNameLowerCase, string 
         // Global variables definitions
         global $action, $id, $langs, $object;
 
-        $objects = saturne_fetch_all_object_type($objectType);
-        if (is_array($objects) && !empty($objects)) {
-            $objectID  = GETPOST('object_id');
-            $newObject = $objects[$objectID];
+        // Every display of the card of the category goes through here
+        if (!in_array($action, ['add_object_into_category', 'unlink_object_from_category'], true)) {
+            return;
+        }
+
+        $objects   = saturne_fetch_all_object_type($objectType);
+        $newObject = is_array($objects) ? ($objects[GETPOSTINT('object_id')] ?? null) : null;
+        if ($newObject !== null) {
             if ($action == 'add_object_into_category') {
                 $result = $object->add_type($newObject, $objectType);
                 if ($result >= 0) {
@@ -1236,10 +1240,11 @@ function saturne_object_action_for_category(string $moduleNameLowerCase, string 
  *
  * @param  string   $moduleNameLowerCase Module name in lower case
  * @param  string   $objectType          Object type
+ * @param  bool     $showNewButton       Show the button creating an object, false when it is not created from a card of its own
  * @return string   $out                 HTML table for show/add/delete object list in category
  * @throws Exception
  */
-function saturne_show_object_list_in_category(string $moduleNameLowerCase, string $objectType): string
+function saturne_show_object_list_in_category(string $moduleNameLowerCase, string $objectType, bool $showNewButton = true): string
 {
     // Global variables definitions
     global $user;
@@ -1247,11 +1252,13 @@ function saturne_show_object_list_in_category(string $moduleNameLowerCase, strin
     $out = '';
     if ($user->hasRight($moduleNameLowerCase, $objectType, 'read')) {
         // Global variables definitions
-        global $form, $id, $langs;
+        global $db, $form, $id, $langs;
 
         $langs->load($moduleNameLowerCase . '@' . $moduleNameLowerCase);
 
-        $objects      = saturne_fetch_all_object_type($objectType);
+        // A deleted object keeps its row, and its categories
+        $filter       = isset((new $objectType($db))->fields['status']) ? ['customsql' => 't.status >= 0'] : [];
+        $objects      = saturne_fetch_all_object_type($objectType, '', '', 0, 0, $filter);
         $objectArrays = [];
         if (is_array($objects) && !empty($objects)) {
             foreach ($objects as $object) {
@@ -1271,7 +1278,10 @@ function saturne_show_object_list_in_category(string $moduleNameLowerCase, strin
             $out .= '</table>';
             $out .= '</form>';
 
-            $newCardButton = dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/' . $moduleNameLowerCase . '/view/' . $objectType . '/' . $objectType . '_card.php', 1) . '?action=create&backtopage=' . urlencode($_SERVER['PHP_SELF'] . '?id=' . $id . '&type=' . $objectType), '', $user->hasRight($moduleNameLowerCase, $objectType, 'write'));
+            $newCardButton = '';
+            if ($showNewButton) {
+                $newCardButton = dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/' . $moduleNameLowerCase . '/view/' . $objectType . '/' . $objectType . '_card.php', 1) . '?action=create&backtopage=' . urlencode($_SERVER['PHP_SELF'] . '?id=' . $id . '&type=' . $objectType), '', $user->hasRight($moduleNameLowerCase, $objectType, 'write'));
+            }
             $object        = array_shift($objects);
             $picto         = $object->picto;
 
@@ -1279,7 +1289,7 @@ function saturne_show_object_list_in_category(string $moduleNameLowerCase, strin
             $out .= '<table class="noborder centpercent">';
             $out .= '<tr class="liste_titre"><td colspan="3">' . $langs->trans('Ref') . '</td></tr>';
 
-            $objects = saturne_fetch_all_object_type($objectType, '', '', 0, 0, ['customsql' => 'cp.fk_categorie = ' . $id], 'AND', false, true, true);
+            $objects = saturne_fetch_all_object_type($objectType, '', '', 0, 0, ['customsql' => implode(' AND ', array_merge(['cp.fk_categorie = ' . ((int) $id)], $filter))], 'AND', false, true, true);
             if (is_array($objects) && !empty($objects)) {
                 foreach ($objects as $object) {
                     $out .= '<tr class="oddeven"><td class="nowrap">';
