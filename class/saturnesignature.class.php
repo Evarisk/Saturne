@@ -792,7 +792,7 @@ class SaturneSignature extends SaturneObject
      * @param  User         $user    User who corrects the attendant
      * @param  CommonObject $origin  Record the attendant was copied from
      * @param  array        $changes Changed fields, with their old and new value
-     * @return int                   < 0 if KO, >= 0 if OK
+     * @return int                   Negative if KO, 0 or more if OK
      */
     private function updateOriginDetails(User $user, CommonObject $origin, array $changes): int
     {
