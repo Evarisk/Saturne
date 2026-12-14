@@ -1,56 +1,65 @@
-# [Saturne] [23.15.0] - Une loupe pour chercher dans les listes - Fichiers joints classés par onglets
+# [Saturne] [23.16.0] - Corriger un participant avant sa signature - Modèles de document dans l'ordre de leurs libellés
 
-Description : un champ de recherche avec une loupe apparaît à côté du titre des listes, pour retrouver un élément sans passer par les filtres de colonnes. Les fichiers joints d'une même page se rangent en onglets, un par type de document.
+Description : un participant mal noté se corrige en un clic tant qu'il n'a pas signé, et sa fiche de contact ou d'utilisateur avec lui. Les listes de modèles de document suivent l'ordre de leurs libellés, et les boutons à confirmation des fiches fonctionnent dans DoliDroid, à commencer par DigiQuali.
 
 ## Nouvelles fonctionnalités et innovations
 
-### Une loupe pour chercher dans les listes
+### Corriger un participant avant sa signature
 
-* Un champ « Rechercher… » et sa loupe se trouvent à côté du titre de la liste. Tapez un mot, appuyez sur Entrée ou cliquez sur la loupe : seules les lignes correspondantes restent affichées. L'entonnoir efface la recherche.
-* L'infobulle du champ dit dans quelles colonnes il cherche, et le rappel au-dessus de la liste ne cite plus que celles-ci.
-* La recherche est conservée quand on trie une colonne ou qu'on change de page.
-* Les flèches des titres de colonnes restent en place pour filtrer colonne par colonne. Le champ s'affiche aussi sur téléphone.
+* Sur l'onglet « Participants », un crayon apparaît dans la colonne Actions pour chaque participant qui n'a pas encore signé, tant que la fiche est en brouillon ou validée.
+* Il ouvre une fenêtre avec le nom, le prénom, l'email et le téléphone du participant : une faute de frappe ou une adresse incomplète se corrige avant d'envoyer la demande de signature.
+* La fiche d'origine, contact du tiers ou utilisateur Dolibarr, est corrigée en même temps si vous avez le droit de la modifier. Sinon, seul le participant l'est, et la fenêtre le dit avant l'enregistrement. Seuls les champs modifiés sont reportés sur la fiche.
+* Un participant qui a signé n'a pas de crayon : sa signature reste attachée à ce qu'il a signé.
+* Chaque correction laisse un événement dans l'agenda de l'objet, avec l'ancienne et la nouvelle valeur de chaque champ.
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.15.0/liste-recherche.png" alt="Liste des cartes grises de DoliCar : le champ Rechercher… et sa loupe, encadrés en orange, entre le titre Cartes grises (4) et l'entonnoir, au-dessus de quatre véhicules avec leur plaque, leur produit, leur numéro de châssis et leur tiers">
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.16.0/participants-crayon.png" alt="Onglet Participants d'une réunion : trois participants, le crayon de la colonne Actions sur les deux qui n'ont pas signé, aucun sur celui qui a signé">
 
-### Fichiers joints classés par onglets
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.16.0/participant-fenetre.png" alt="Fenêtre Modifier le participant : nom, prénom, email et téléphone corrigés, avec la mention « La fiche du contact sera modifiée aussi » au-dessus des boutons Annuler et Enregistrer">
 
-* Sur une page qui génère plusieurs documents, la boîte « Fichiers joints » range les fichiers dans un onglet par type de document, avec leur nombre.
-* Choisir un modèle ouvre son onglet, et ouvrir un onglet sélectionne un de ses modèles. Après une génération, l'onglet du nouveau fichier reste ouvert.
-* Les boutons « Tout », « ODT », « PDF », « ZIP » ne comptent que les fichiers de l'onglet ouvert.
-* La page du Document Unique de Digirisk 23.13.0 en profite dès l'installation : « Document unique », « Présentation » et « Mode d'emploi ».
+### Modèles de document dans l'ordre de leurs libellés
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.15.0/fichiers-joints-onglets.png" alt="Boîte Fichiers joints (54) du Document Unique de Digirisk : onglets Document unique (50), Présentation (2) ouvert et Mode d'emploi (2), le sélecteur de modèle placé sur DU-PRESENTATION-16-9, les filtres Tout 2, PDF 1 et ZIP 1, et les deux fichiers de la présentation CSE">
+* La liste des modèles de document d'une fiche est triée sur les libellés affichés, dans l'ordre alphabétique, sans tenir compte des majuscules ni des accents. Elle suivait jusqu'ici les noms des fichiers. Le modèle présélectionné ne change pas.
 
-### Un thème que chaque module peut adapter
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.16.0/modeles-tries.png" alt="Liste des modèles de document d'une fiche de Digirisk dans l'ordre de leurs libellés : Fiche du registre, avec événements, avec événements et signature, avec signature, puis FT-A4-PORTRAIT">
 
-* Un module peut définir ses propres couleurs et sa police : sur ses pages, les boutons, onglets, badges, champs et cadres suivent. Rien ne change sur les modules qui gardent les couleurs de Saturne.
+### Société d'un rôle proposée dans l'ajout des participants
+
+* En vue avancée du tableau des participants, un module peut présélectionner la société d'un rôle dans sa ligne d'ajout, avec ses contacts. Digirisk s'en servira pour l'entreprise extérieure d'un plan de prévention ou d'un permis de feu. Votre choix reste prioritaire.
 
 ## Améliorations & corrections
 
+### Fiches
+
+* Dans l'application DoliDroid, les boutons à confirmation des fiches (Valider, Réouvrir, Verrouiller, Cloner…) ne faisaient rien : ils ouvrent maintenant la confirmation. DigiQuali en profite à partir de sa version 23.8.0 ; Digirisk et DoliMeet suivront.
+* La confirmation de réouverture disait « la modification de le contrôle » : elle dit « permet de modifier le contrôle et d'ajouter de nouveaux participants ».
+
 ### Listes
 
-* Les actions « Archiver » et « Désarchiver » ne sont plus proposées aux utilisateurs qui n'ont pas le droit d'écriture : elles étaient confirmées puis ignorées sans message.
-
-### Présentation
-
-* Les petits boutons (« Confirmer », « Enregistrer »…) s'affichaient en violet et en majuscules : ils reprennent le style des autres boutons.
-* L'icône de lecture des aides animées était gris foncé sur fond sombre, donc invisible : elle est blanche.
+* Le filtre par étiquettes s'affiche aussi sur les listes dont le type d'étiquette ne porte pas le nom de l'objet : accidents, plans de prévention et permis de feu de Digirisk.
+* La liste des objets d'une étiquette n'affiche plus les objets supprimés.
 
 ### Documents générés
 
-* L'événement d'agenda d'un document généré pouvait citer la référence provisoire « (PROV…) » : il cite la référence définitive.
+* Le bouton de téléchargement de la notification « Prêt » et le lien du message « Fichier généré » ouvraient une page d'erreur quand le modèle n'écrit pas son fichier dans le dossier qui porte son nom : ils ouvrent le fichier.
+
+### Compatibilité avec les autres modules
+
+* Une page pouvait tomber en erreur quand un autre module prépare ses points d'accroche sans base de données, par exemple à l'envoi d'une facture électronique avec le module einvoicing : Saturne ne bloque plus la page.
 
 ## Testez les nouveautés maintenant
 
-**Allez tester la recherche dans les listes sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
+**Allez corriger un participant sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
 
-## Comparaison des versions [23.14.0](https://github.com/Evarisk/Saturne/compare/23.14.0...23.15.0) et 23.15.0
+## Comparaison des versions [23.15.0](https://github.com/Evarisk/Saturne/compare/23.15.0...23.16.0) et 23.16.0
 
-* [#2106] [List] feat: champ de recherche et loupe dans la barre de titre des listes [`f8f2f4fe`](https://github.com/Evarisk/Saturne/commit/f8f2f4fe)
-* [#2105] [Theme] fix: petits boutons, icône de l'aide animée et référence définitive dans l'événement d'un document [`d33137e9`](https://github.com/Evarisk/Saturne/commit/d33137e9)
-* [#2099] [Assets] chore: rebuild saturne.min.css [`51f5c9ec`](https://github.com/Evarisk/Saturne/commit/51f5c9ec)
-* [#2099] [Thème] feat: couleurs et police du thème redéfinissables par chaque module [`4c06e3e1`](https://github.com/Evarisk/Saturne/commit/4c06e3e1)
-* [#2097] [List] fix: mass archive and unarchive offered without the write right [`4aff2fe3`](https://github.com/Evarisk/Saturne/commit/4aff2fe3)
-* [#2095] [Documents] fix: type de retour de saturne_get_document_tabs() [`19af7c9a`](https://github.com/Evarisk/Saturne/commit/19af7c9a)
-* [#2095] [Documents] feat: onglets par document dans la boîte Fichiers joints, liés au sélecteur de modèle [`0aef5e72`](https://github.com/Evarisk/Saturne/commit/0aef5e72)
+* [#2124] [Hook] fix: mock DoliDB in the test (abstract in Dolibarr core, PHPStan) [`900e230d`](https://github.com/Evarisk/Saturne/commit/900e230d)
+* [#2124] [Hook] fix: no fatal TypeError when a module builds a hook manager without database handler [`8a0be04b`](https://github.com/Evarisk/Saturne/commit/8a0be04b)
+* [#764] [Attendants] fix: docblock lisible par PHPStan [`43f21a00`](https://github.com/Evarisk/Saturne/commit/43f21a00)
+* [#764] [Attendants] feat: corriger un participant pas encore signé, et sa fiche, depuis une fenêtre [`1dd46b7d`](https://github.com/Evarisk/Saturne/commit/1dd46b7d)
+* [#2121] [Documents] feat: modèles de document triés par libellé [`ed5636ca`](https://github.com/Evarisk/Saturne/commit/ed5636ca)
+* [#2120] [Attendants] feat: société d'un rôle proposée par le module dans les lignes d'ajout [`b4edea12`](https://github.com/Evarisk/Saturne/commit/b4edea12)
+* [#2118] [Langs] fix: confirmation de réouverture, « permet de modifier le contrôle » [`5383cd00`](https://github.com/Evarisk/Saturne/commit/5383cd00)
+* [#2116] [Card] fix: boutons d'action à confirmation, un lien dans DoliDroid et sans JS [`9ea3b240`](https://github.com/Evarisk/Saturne/commit/9ea3b240)
+* [#2112] [List] fix: filtre par étiquettes quand leur type ne porte pas le nom de l'objet, liste des objets d'une étiquette [`c4a96a6c`](https://github.com/Evarisk/Saturne/commit/c4a96a6c)
+* [#2102] [Documents] fix: no reset of the generation result, PHPStan reads it as always empty [`1eda472b`](https://github.com/Evarisk/Saturne/commit/1eda472b)
+* [#2102] [Documents] fix: ready document link broken when the model is not named after its folder [`8f833c5b`](https://github.com/Evarisk/Saturne/commit/8f833c5b)
