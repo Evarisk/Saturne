@@ -28,6 +28,8 @@
  * Parameters : $moduleNane, $documentType, $attendantTableMode, $id
  * Objects    : $object, $formcompany, $form
  * Variable   : $signatoryRole, $alreadyAddedSignatories, $permissiontoadd
+ * Hook       : saturneAttendantDefaultCompany, the company proposed for the role when the page is not posted
+ *              (results socid)
  * Sets       : $attendantAddFormOpened, true once the add row and its form are printed
  */
 
@@ -47,6 +49,16 @@ if (($object->status == $object::STATUS_DRAFT || ($object->status == $object::ST
 
     print '<tr class="oddeven"><td>';
     $selectedCompany = GETPOSTISSET('newcompany' . (($attendantTableMode == 'advanced') ? $signatoryRole : '')) ? GETPOST('newcompany' . (($attendantTableMode == 'advanced') ? $signatoryRole : ''), 'int') : (empty($object->socid) ? 0 : $object->socid);
+    if (!GETPOSTISSET('newcompany' . (($attendantTableMode == 'advanced') ? $signatoryRole : ''))) {
+        // The module may know the company of the role, as the outside company of a prevention plan for its attendants
+        $parameters = ['signatoryRole' => $signatoryRole, 'selectedCompany' => $selectedCompany];
+        $hookmanager->executeHooks('saturneAttendantDefaultCompany', $parameters, $object);
+        $hookCompany = $hookmanager->resArray['socid'] ?? 0;
+        $hookCompany = (int) (is_array($hookCompany) ? reset($hookCompany) : $hookCompany);
+        if ($hookCompany > 0) {
+            $selectedCompany = $hookCompany;
+        }
+    }
     $moreparam       = '&module_name=' . urlencode($moduleName) . '&object_type=' . urlencode($object->element) . '&document_type=' . $documentType . '&attendant_table_mode=' . urlencode($attendantTableMode);
     $moreparam       .= '&backtopage=' . urlencode($_SERVER['PHP_SELF'] . '?id=' . $object->id . $moreparam);
     $formcompany->selectCompaniesForNewContact($object, 'id', $selectedCompany, 'newcompany' . (($attendantTableMode == 'advanced') ? $signatoryRole : ''), '', 0, $moreparam, 'minwidth300imp');

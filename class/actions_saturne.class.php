@@ -31,9 +31,9 @@ require_once __DIR__ . '/../lib/object.lib.php';
 class ActionsSaturne
 {
     /**
-     * @var DoliDB Database handler.
+     * @var DoliDB|null Database handler (null only when neither the hook manager nor the page has one).
      */
-    public DoliDB $db;
+    public ?DoliDB $db = null;
 
     /**
      * @var string Error code (or message)
@@ -58,11 +58,18 @@ class ActionsSaturne
     /**
      * Constructor
      *
-     * @param DoliDB $db Database handler
+     * Saturne hooks the 'all' context, so this class is built in the hook contexts of every module, with the database
+     * handler of their hook manager. A module that builds one without database handler must not end the page on a
+     * TypeError: the handler of the page is used instead (#2124).
+     *
+     * @param DoliDB|null $db Database handler of the hook manager
      */
-    public function __construct(DoliDB $db)
+    public function __construct($db = null)
     {
-        $this->db = $db;
+        if (!$db instanceof DoliDB) {
+            $db = $GLOBALS['db'] ?? null;
+        }
+        $this->db = $db instanceof DoliDB ? $db : null;
     }
 
     /**

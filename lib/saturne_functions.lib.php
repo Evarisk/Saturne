@@ -1121,6 +1121,31 @@ function saturne_create_category(string $label = '', string $type = '', int $fkP
 }
 
 /**
+ * Get the type under which the categories of an object are registered by the constructCategory hooks
+ *
+ * It is the element of the object, unless its module registered it under a code of its own to keep clear of the other
+ * modules (DigiRisk: digiriskaccident for its accidents). The type is then the one of the class and of the table of the object.
+ *
+ * @param  Categorie    $category Category
+ * @param  CommonObject $object   Object
+ * @return string                 Type of category, empty if the object has none
+ */
+function saturne_get_category_type(Categorie $category, CommonObject $object): string
+{
+    if (isset($category->MAP_OBJ_CLASS[$object->element])) {
+        return $object->element;
+    }
+
+    foreach ($category->MAP_OBJ_TABLE as $type => $table) {
+        if ($table === $object->table_element && ($category->MAP_OBJ_CLASS[$type] ?? '') === get_class($object)) {
+            return $type;
+        }
+    }
+
+    return '';
+}
+
+/**
  * Show notice
  *
  * @param  string   $title        Title
@@ -2088,4 +2113,32 @@ function saturne_check_shared_page_parameters(string $moduleName, string $object
             accessforbidden('ErrorBadParameters');
         }
     }
+}
+
+/**
+ * Return an action button of a card whose click opens a confirm box (validate, reopen, lock, clone...)
+ *
+ * The confirm box printed by Form::formconfirm() is a JS dialog bound to the id of the button. DoliDroid
+ * (dol_use_jmobile) and browsers without JS get no dialog: Dolibarr expects the button to be a link to the card
+ * with the action, the card then printing the confirm form in HTML (see product/card.php). A span left without
+ * link there does nothing on click (Saturne#2116).
+ *
+ * @param  string $id      Id of the button, the one given to Form::formconfirm() as $useajax
+ * @param  string $content HTML content of the button (picto, label)
+ * @param  string $action  Action the card answers with its confirm form when the dialog is not available
+ * @param  string $url     URL of the card, with the id of the object (e.g. $_SERVER['PHP_SELF'] . '?id=' . $object->id)
+ * @param  string $class   CSS class of the button
+ * @return string          HTML of the button
+ */
+function saturne_get_action_button(string $id, string $content, string $action, string $url, string $class = 'butAction'): string
+{
+    global $conf;
+
+    if (!empty($conf->use_javascript_ajax) && empty($conf->dol_use_jmobile)) {
+        return '<span class="' . dol_escape_htmltag($class) . '" id="' . dol_escape_htmltag($id) . '">' . $content . '</span>';
+    }
+
+    $href = $url . (strpos($url, '?') === false ? '?' : '&') . 'action=' . urlencode($action) . '&token=' . newToken();
+
+    return '<a class="' . dol_escape_htmltag($class) . '" id="' . dol_escape_htmltag($id) . '" href="' . dol_escape_htmltag($href) . '">' . $content . '</a>';
 }

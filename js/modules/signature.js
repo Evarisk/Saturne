@@ -74,6 +74,7 @@ window.saturne.signature.event = function() {
   $(document).on('click', '.auto-download', window.saturne.signature.autoDownloadSpecimen);
   $(document).on('click', '.copy-signatureurl', window.saturne.signature.copySignatureUrlClipboard);
   $(document).on('click', '.set-attendance', window.saturne.signature.setAttendance);
+  $(document).on('click', '.attendant-update', window.saturne.signature.openAttendantUpdate);
   $(document).on('click', '.signature-confirmation-close, .page-signature .confirmation-close', window.saturne.signature.closeConfirmation);
   var scriptElement = document.querySelector('script[src*="signature-pad.min.js"]');
   if (scriptElement) {
@@ -375,4 +376,37 @@ window.saturne.signature.setAttendance = function() {
     },
     error: function() {}
   });
+};
+
+/**
+ * Open the modal correcting an attendant who has not signed yet, filled with what the attendant was registered with
+ *
+ * The modal is shared by every attendant of the page: the pencil of the attendant carries their details, and tells
+ * whether their card will be corrected too
+ *
+ * @memberof Saturne_Framework_Signature
+ *
+ * @since   23.16.0
+ * @version 23.16.0
+ *
+ * @return {void}
+ */
+window.saturne.signature.openAttendantUpdate = function() {
+  let button = $(this);
+  let modal  = $('#saturne-attendant-update');
+  let form   = modal.closest('form');
+
+  // attr() and not data(): jQuery would turn a phone number made of digits into a number
+  form.find('input[name="signatoryID"]').val(button.attr('data-signatory-id'));
+  form.find('input[name="attendant_lastname"]').val(button.attr('data-lastname'));
+  form.find('input[name="attendant_firstname"]').val(button.attr('data-firstname'));
+  form.find('input[name="attendant_email"]').val(button.attr('data-email'));
+  form.find('input[name="attendant_phone"]').val(button.attr('data-phone'));
+  modal.find('.saturne-attendant-update__name').text(button.attr('data-name'));
+
+  modal.find('.saturne-attendant-update__origin').addClass('hidden');
+  modal.find('.saturne-attendant-update__origin[data-origin-state="' + button.attr('data-origin-state') + '"]').removeClass('hidden');
+
+  modal.addClass('modal-active');
+  form.find('input[name="attendant_lastname"]').trigger('focus');
 };
