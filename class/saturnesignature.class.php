@@ -653,6 +653,190 @@ class SaturneSignature extends SaturneObject
     }
 
     /**
+     * Check that the details of the attendant can still be corrected
+     *
+     * A signature attests the name, email and phone the attendant was registered with: once it is recorded, they stay
+     * as they were signed. An absent attendant can still be corrected, a name can be wrong whether they came or not
+     *
+     * @return bool True while the attendant has not signed
+     */
+    public function canUpdateDetails(): bool
+    {
+        return in_array((int) $this->status, [self::STATUS_DRAFT, self::STATUS_REGISTERED, self::STATUS_PENDING_SIGNATURE], true)
+            && dol_strlen((string) $this->signature) == 0;
+    }
+
+    /**
+     * Fetch the record the attendant was copied from: the Dolibarr user or the contact of a third party
+     *
+     * @return User|Contact|null The record, null when it no longer exists
+     */
+    public function fetchOrigin(): ?CommonObject
+    {
+        if ($this->element_type == 'user') {
+            $origin = new User($this->db);
+        } elseif ($this->element_type == 'socpeople') {
+            require_once DOL_DOCUMENT_ROOT . '/contact/class/contact.class.php';
+            $origin = new Contact($this->db);
+        } else {
+            return null;
+        }
+
+        return $origin->fetch((int) $this->element_id) > 0 ? $origin : null;
+    }
+
+    /**
+     * Check that a user may modify the record the attendant was copied from, with the rules of the card of that record
+     *
+     * @param  User         $user   User who corrects the attendant
+     * @param  CommonObject $origin Record the attendant was copied from, see fetchOrigin()
+     * @return bool                 True when the record can be corrected along with the attendant
+     */
+    public function canUserUpdateOrigin(User $user, CommonObject $origin): bool
+    {
+        global $conf;
+
+        if (empty($origin->id)) {
+            return false;
+        }
+
+        if ($origin instanceof Contact) {
+            // Same check as contact/card.php, which also keeps an external user to the contacts of their own company
+            return $user->hasRight('societe', 'contact', 'creer')
+                && checkUserAccessToObject($user, ['contact'], $origin->id, 'socpeople&societe', '', '', 'rowid');
+        }
+
+        if ($origin instanceof User) {
+            // Same rules as the Modify button of user/card.php: one's own card needs the right on oneself only
+            $canEdit     = $origin->id == $user->id ? $user->hasRight('user', 'self', 'write') : $user->hasRight('user', 'user', 'write');
+            $sameCompany = empty($user->socid) || $user->socid == $origin->socid;
+            $sameEntity  = !isModEnabled('multicompany') || empty($user->entity) || $origin->entity == $conf->entity || (getDolGlobalString('MULTICOMPANY_TRANSVERSE_MODE') && $origin->entity == 1);
+
+            return $canEdit && $sameCompany && $sameEntity;
+        }
+
+        return false;
+    }
+
+    /**
+     * Tell what a correction of the attendant will reach, for the modal to say it before the user saves
+     *
+     * @param  User              $user   User who corrects the attendant
+     * @param  CommonObject|null $origin Record the attendant was copied from, null or without id when it no longer exists
+     * @return string                    'contact' or 'user' when the record is corrected too, 'readonly' when the user
+     *                                   may not modify it, 'none' when it no longer exists
+     */
+    public function getOriginUpdateState(User $user, ?CommonObject $origin): string
+    {
+        if ($origin === null || empty($origin->id)) {
+            return 'none';
+        }
+        if (!$this->canUserUpdateOrigin($user, $origin)) {
+            return 'readonly';
+        }
+
+        return $origin instanceof Contact ? 'contact' : 'user';
+    }
+
+    /**
+     * Correct the details of the attendant, and of the record it was copied from when one is given
+     *
+     * Only the fields the user changed are written on the record: a field corrected on the card since the attendant was
+     * added keeps its value
+     *
+     * @param  User              $user    User who corrects the attendant
+     * @param  array             $details New firstname, lastname, email and phone of the attendant
+     * @param  CommonObject|null $origin  Record to correct along with the attendant, see canUserUpdateOrigin()
+     * @return int                        Number of fields changed, 0 when nothing changed, < 0 if KO
+     */
+    public function updateDetails(User $user, array $details, ?CommonObject $origin = null): int
+    {
+        $changes = [];
+        foreach (['firstname', 'lastname', 'email', 'phone'] as $field) {
+            $newValue = trim((string) ($details[$field] ?? ''));
+            if ($newValue !== (string) $this->$field) {
+                $changes[$field] = ['old' => (string) $this->$field, 'new' => $newValue];
+                $this->$field    = $newValue;
+            }
+        }
+
+        if (empty($changes)) {
+            return 0;
+        }
+
+        $this->db->begin();
+
+        $result = $this->update($user, 1);
+        if ($result > 0 && $origin !== null) {
+            $result = $this->updateOriginDetails($user, $origin, $changes);
+        }
+        if ($result >= 0) {
+            $this->context['attendant_changes']        = $changes;
+            $this->context['attendant_origin_updated'] = $origin !== null;
+
+            $result = $this->call_trigger('SATURNE_SIGNATURE_UPDATEATTENDANT', $user);
+        }
+
+        if ($result < 0) {
+            $this->db->rollback();
+            return -1;
+        }
+
+        $this->db->commit();
+        return count($changes);
+    }
+
+    /**
+     * Write the changed details of the attendant on the record it was copied from
+     *
+     * @param  User         $user    User who corrects the attendant
+     * @param  CommonObject $origin  Record the attendant was copied from
+     * @param  array        $changes Changed fields, with their old and new value
+     * @return int                   < 0 if KO, >= 0 if OK
+     */
+    private function updateOriginDetails(User $user, CommonObject $origin, array $changes): int
+    {
+        // The triggers of the record compare with this copy, and User::update() checks an email already taken against it
+        $origin->oldcopy = clone $origin;
+
+        foreach ($changes as $field => $change) {
+            $originField          = $field == 'phone' ? $this->getOriginPhoneField($origin) : $field;
+            $origin->$originField = $change['new'];
+        }
+
+        if ($origin instanceof User) {
+            $result = $origin->update($user);
+        } else {
+            $result = $origin->update($origin->id, $user);
+        }
+
+        if ($result < 0) {
+            $this->error  = $origin->error;
+            $this->errors = $origin->errors;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Name the phone field of the record the phone of the attendant was copied from, see setSignatory()
+     *
+     * @param  CommonObject $origin Record the attendant was copied from
+     * @return string               Field name, the mobile phone when the record has no phone yet
+     */
+    private function getOriginPhoneField(CommonObject $origin): string
+    {
+        $phoneFields = $origin instanceof User ? ['user_mobile', 'office_phone'] : ['phone_mobile', 'phone_pro', 'phone_perso'];
+        foreach ($phoneFields as $phoneField) {
+            if (!empty($origin->$phoneField)) {
+                return $phoneField;
+            }
+        }
+
+        return $phoneFields[0];
+    }
+
+    /**
      * Count the signature requests sent by email to each attendant of an object
      *
      * A request is an AC_SATURNE_SIGNATURE_PENDING_SIGNATURE event of the object. It carries a recipient contact as an
