@@ -264,6 +264,28 @@ class InterfaceSaturneTriggers extends DolibarrTriggers
                 $actioncomm->create($user);
                 break;
 
+            case 'SATURNE_SIGNATURE_UPDATEATTENDANT':
+                $langs->load('companies');
+
+                $actioncomm->elementtype = $object->object_type . '@' . $objectModuleName;
+                $actioncomm->label       = $langs->transnoentities('UpdateAttendantTrigger', $langs->transnoentities($object->role) . ' ' . strtoupper($object->lastname) . ' ' . $object->firstname);
+
+                // What the attendant was registered with stays readable after the correction
+                $fieldLabels = ['firstname' => 'Firstname', 'lastname' => 'Lastname', 'email' => 'Email', 'phone' => 'Phone'];
+                foreach ($object->context['attendant_changes'] ?? [] as $field => $change) {
+                    $actioncomm->note_private .= $langs->transnoentities($fieldLabels[$field] ?? $field) . ' : ' . dol_escape_htmltag($change['old']) . ' &rarr; ' . dol_escape_htmltag($change['new']) . '<br>';
+                }
+                if (!empty($object->context['attendant_origin_updated'])) {
+                    $actioncomm->note_private .= $langs->transnoentities($object->element_type == 'socpeople' ? 'UpdateAttendantOriginContactDone' : 'UpdateAttendantOriginUserDone');
+                }
+
+                if ($object->element_type == 'socpeople') {
+                    $actioncomm->socpeopleassigned = [$object->element_id => $object->element_id];
+                }
+                $actioncomm->fk_element = $object->fk_object;
+                $actioncomm->create($user);
+                break;
+
             case 'SATURNE_SIGNATURE_DELETE':
                 $actioncomm->elementtype = $object->object_type . '@' . $objectModuleName;
                 $actioncomm->label       = $langs->transnoentities('DeletedTrigger', $langs->transnoentities($object->role) . ' ' . strtoupper($object->lastname) . ' ' . $object->firstname);

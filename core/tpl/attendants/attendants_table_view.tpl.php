@@ -175,6 +175,23 @@ if (is_array($signatories) && !empty($signatories) && $signatories > 0) {
             print '<div class="dropdown-toggle wpeo-button ' . $cssButton . '"><i class="fas ' . $userIcon . '"></i></div>';
         }
         print '</td><td class="center">';
+        print '<div class="saturne-attendant-actions">';
+        // A name, an email or a phone noted wrong is corrected until the attendant signs, in the modal of
+        // attendants_update_modal.tpl.php, which the button fills (Saturne#764)
+        if ($object->status <= $object::STATUS_VALIDATED && $permissiontoadd && $element->canUpdateDetails()) {
+            // The card the attendant was added from, fetched above; without an id, it no longer exists
+            $attendantOrigin = $element->element_type == 'socpeople' ? $contact : $usertmp;
+            print '<button type="button" class="attendant-update wpeo-button button-grey wpeo-tooltip-event" aria-label="' . dol_escape_htmltag($langs->trans('UpdateAttendant')) . '"';
+            print ' data-signatory-id="' . $element->id . '"';
+            print ' data-name="' . dol_escape_htmltag(strtoupper($element->lastname) . ' ' . $element->firstname) . '"';
+            print ' data-firstname="' . dol_escape_htmltag($element->firstname) . '"';
+            print ' data-lastname="' . dol_escape_htmltag($element->lastname) . '"';
+            print ' data-email="' . dol_escape_htmltag($element->email) . '"';
+            print ' data-phone="' . dol_escape_htmltag($element->phone) . '"';
+            print ' data-origin-state="' . $element->getOriginUpdateState($user, $attendantOrigin) . '">';
+            print '<i class="fas fa-pencil-alt"></i>';
+            print '</button>';
+        }
         if (($object->status == $object::STATUS_DRAFT || ($object->status == $object::STATUS_VALIDATED && getDolGlobalInt('SATURNE_ATTENDANTS_ADD_STATUS_MANAGEMENT'))) && $permissiontoadd) {
             print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '?id=' . $id . '&module_name=' . $moduleName . '&object_type=' . $object->element . '&document_type=' . $documentType . '&attendant_table_mode=' . $attendantTableMode . '">';
             print '<input type="hidden" name="token" value="' . newToken() . '">';
@@ -186,6 +203,7 @@ if (is_array($signatories) && !empty($signatories) && $signatories > 0) {
             print '</button>';
             print '</form>';
         }
+        print '</div>';
         print '</td>';
         print '</tr>';
         $alreadyAddedSignatories[$element->element_type][$element->element_id] = $element->element_id;
