@@ -61,8 +61,8 @@ class ActionsSaturneTest extends TestCase
 
     public function testConstructorKeepsTheDatabaseHandlerOfTheHookManager(): void
     {
-        $GLOBALS['db'] = new DoliDB();
-        $db            = new DoliDB();
+        $GLOBALS['db'] = $this->createMock(DoliDB::class);
+        $db            = $this->createMock(DoliDB::class);
 
         $actions = new ActionsSaturne($db);
 
@@ -71,7 +71,7 @@ class ActionsSaturneTest extends TestCase
 
     public function testConstructorWithoutDatabaseHandlerUsesTheOneOfThePage(): void
     {
-        $GLOBALS['db'] = new DoliDB();
+        $GLOBALS['db'] = $this->createMock(DoliDB::class);
 
         $actions = new ActionsSaturne(null);
 
