@@ -53,6 +53,7 @@ $releaseNotesTranslations = [
 
 <div class="wpeo-modal saturne-release-notes" id="patch-note"
     data-url="<?php echo dol_escape_htmltag(dol_buildpath('/saturne/core/ajax/release_notes.php', 1)); ?>"
+    data-token="<?php echo newToken(); ?>"
     data-module="<?php echo dol_escape_htmltag($moduleName); ?>"
     data-installed="<?php echo dol_escape_htmltag($modModule->version); ?>"
     data-locale="<?php echo dol_escape_htmltag(str_replace('_', '-', $langs->defaultlang)); ?>"

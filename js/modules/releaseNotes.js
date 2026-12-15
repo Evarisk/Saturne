@@ -23,6 +23,7 @@
  * core/ajax/release_notes.php (action=list, filtered there by the words searched), the notes of each release
  * when it is selected (action=get), kept for the rest of the visit. The year and the month filter the list in the
  * page. The list goes from the most recent release down: "Previous version" goes down it, "Next version" up.
+ * Both calls carry the token of the modal: from Dolibarr 24, main.inc.php refuses any action without one, reads included.
  */
 
 /**
@@ -157,7 +158,7 @@ window.saturne.releaseNotes.close = function() {
  * Ask the server for the releases holding the words searched
  *
  * @since   23.14.0
- * @version 23.14.0
+ * @version 23.16.1
  *
  * @return {void}
  */
@@ -173,7 +174,7 @@ window.saturne.releaseNotes.loadList = function() {
   $modal.addClass('saturne-release-notes--loading-list');
   state.listRequest = $.ajax({
     url: $modal.attr('data-url'),
-    data: {action: 'list', module: $modal.attr('data-module'), search: state.search},
+    data: {action: 'list', token: $modal.attr('data-token'), module: $modal.attr('data-module'), search: state.search},
     dataType: 'json'
   }).done(function(answer) {
     const first = !state.loaded;
@@ -481,7 +482,7 @@ window.saturne.releaseNotes.step = function(offset) {
  * Ask the server for the notes of a release, once: a request still running serves every caller
  *
  * @since   23.14.0
- * @version 23.14.0
+ * @version 23.16.1
  *
  * @param  {string} tag Tag of the release
  * @return {jqXHR}
@@ -493,7 +494,7 @@ window.saturne.releaseNotes.fetchNotes = function(tag) {
   if (!state.pending[tag]) {
     state.pending[tag] = $.ajax({
       url: $modal.attr('data-url'),
-      data: {action: 'get', module: $modal.attr('data-module'), tag: tag},
+      data: {action: 'get', token: $modal.attr('data-token'), module: $modal.attr('data-module'), tag: tag},
       dataType: 'json'
     }).done(function(release) {
       state.notes[tag] = release;
