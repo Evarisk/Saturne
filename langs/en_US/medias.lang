@@ -92,6 +92,7 @@ ErrorImageAnalysis = The image analysis failed
 
 # Multi-upload
 ValidateAll = Validate all
+Medias = Medias
 
 # Agenda
 MediaAddedToLibraryTrigger=Media added to the library: %s

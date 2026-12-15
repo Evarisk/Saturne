@@ -100,7 +100,7 @@ ConfirmRemoveFileObject = Are you sure you want to <b>delete</b> the document %s
 ArchiveObject           = Archive %s
 ConfirmArchiveObject    = Are you sure you want to archive %s ?
 CloneCategories         = Clone tags/categories ?
-ClonePhotos             = Cloner les photos ?
+ClonePhotos             = Clone photos ?
 
 # Confirm mass box
 ConfirmMassLock               = Bulk lock confirmation
@@ -136,7 +136,7 @@ Creation        = Creation
 
 # Email - Mail
 ObjectEmailDocumentLabel   = SAT_Document
-ObjectEmailDocumentTopic   = [__[MAIN_INFO_SOCIETY_NAME]__] __TYPE__ __REF__ Summary
+ObjectEmailDocumentTopic   = [__[MAIN_INFO_SOCIETE_NOM]__] __TYPE__ __REF__ Summary
 ObjectEmailDocumentContent = Hello,<br /><br />Please find attached the ODT document(s) related to __THETYPE__.<br /><br />Yours sincerely,<br /><br />QHSE Department<br />__USER_FULLNAME__<br />__USER_EMAIL__<br />__MYCOMPANY_NAME__<br />__MYCOMPANY_FULLADDRESS__<br />__MYCOMPANY_EMAIL__
 
 # Config Trigger Info
