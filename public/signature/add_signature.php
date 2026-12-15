@@ -103,6 +103,14 @@ if (
     accessforbidden('', 0, 0, 1);
 }
 
+// DoliMeet is now Doliopi: the links sent before the change name the former module, the signatory carries the current one
+if ($moduleNameLowerCase === 'dolimeet' && $signatory->module_name === 'doliopi') {
+    $moduleName          = $signatory->module_name;
+    $moduleNameLowerCase = $signatory->module_name;
+    $signatory->module   = $signatory->module_name;
+    saturne_load_langs();
+}
+
 // The module may sit in any root of Dolibarr, next to Saturne or not: dol_buildpath() searches them all
 $objectClassPath = dol_buildpath('/' . $moduleNameLowerCase . '/class/' . $objectType . '.class.php');
 if (file_exists($objectClassPath)) {
