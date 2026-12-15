@@ -92,6 +92,7 @@ ErrorImageAnalysis = Die Bildanalyse ist fehlgeschlagen
 
 # Multi-upload
 ValidateAll = Alle bestätigen
+Medias = Medien
 
 # Agenda
 MediaAddedToLibraryTrigger=Medium zur Mediathek hinzugefügt: %s

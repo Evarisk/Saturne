@@ -49,7 +49,7 @@ Contributing                             = Mitwirken
 SaturneModule                            = Modul %s
 GeneralConfig                            = Allgemeine Konfiguration
 ConfigData                               = Konfigurierbare Daten von %s
-Configs                                  = Konfigurierbare % Daten
+Configs                                  = Konfigurierbare Daten: %s
 ConfigDatas                              = Konfigurationen
 ModuleMediaGallery                       = Konfiguration der Medien von %s
 SavedMediaData                           = Medien-Daten gespeichert
@@ -331,6 +331,7 @@ CertificateExpired     = Es gibt %s abgelaufene(s) Zertifikat(e)
 NoCertificate          = Kein Zertifikat
 checkDateEndJob        = Ablaufdaten der Zertifikate prüfen
 checkDateEndJobComment = Prüft den Status abgelaufener Zertifikate anhand des Enddatums und aktualisiert ihn
+Standard/Reference = Norm/Referenz
 ParentElement      = Übergeordnetes Element
 
 

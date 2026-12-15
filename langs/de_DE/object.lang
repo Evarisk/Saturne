@@ -136,7 +136,7 @@ Creation        = Anlage
 
 # Email - Mail
 ObjectEmailDocumentLabel   = SAT_Document
-ObjectEmailDocumentTopic   = [__[MAIN_INFO_SOCIETY_NAME]__] __TYPE__ __REF__ Zusammenfassung
+ObjectEmailDocumentTopic   = [__[MAIN_INFO_SOCIETE_NOM]__] __TYPE__ __REF__ Zusammenfassung
 ObjectEmailDocumentContent = Hallo,<br /><br />anbei die ODT-Dokumente zu __THETYPE__.<br /><br />Mit freundlichen Grüßen<br /><br />QHSE-Abteilung<br />__USER_FULLNAME__<br />__USER_EMAIL__<br />__MYCOMPANY_NAME__<br />__MYCOMPANY_FULLADDRESS__<br />__MYCOMPANY_EMAIL__
 
 # Config Trigger Info
