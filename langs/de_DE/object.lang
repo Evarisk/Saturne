@@ -32,6 +32,7 @@ ObjectExpiredTrigger    = Ablauf von %s %s
 # Trigger
 ObjectCreateTrigger     = Anlage von %s %s
 ObjectModifyTrigger     = Änderung von %s %s
+EmptyFieldValue         = (leer)
 ObjectDeleteTrigger     = Löschung von %s %s
 ObjectUnvalidateTrigger = Wiedereröffnung von %s %s
 ObjectValidateTrigger   = Unterschrift der Teilnehmer von %s %s ausstehend

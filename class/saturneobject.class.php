@@ -1203,7 +1203,241 @@ abstract class SaturneObject extends CommonObject
     }
 
     /**
+     * Update object into database, the stored one being kept in oldcopy for the triggers (#2134)
+     *
+     * The core leaves oldcopy to the caller, who seldom sets it: a trigger could not tell what the update changes.
+     * A copy set by the caller is left alone.
+     *
+     * @param  User     $user      User that modifies
+     * @param  int<0,1> $notrigger 0 = launch triggers after, 1 = disable triggers
+     * @return int<-1,max>         Return integer 0 < if KO, ID of the object if OK
+     */
+    public function updateCommon(User $user, $notrigger = 0)
+    {
+        $loadOldCopy = !$notrigger && empty($this->oldcopy) && $this->id > 0;
+        if ($loadOldCopy) {
+            // With its extrafields: without them, the core takes a password extrafield for a new one and encrypts it again
+            $storedObject  = clone $this;
+            $this->oldcopy = $storedObject->fetchCommon($this->id) > 0 ? $storedObject : null;
+        }
+
+        $result = parent::updateCommon($user, $notrigger);
+
+        if ($loadOldCopy) {
+            $this->oldcopy = null;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Get the fields and the extrafields whose value differs from the one of oldcopy (#2134)
+     *
+     * The technical fields and the passwords are left out. The values are readable ones, in plain text, both empty for a
+     * field that has nothing readable (JSON). Meant for the triggers: oldcopy only lasts for the update.
+     *
+     * @return array<string, array{label: string, old: string, new: string}> Changes by field, "options_" prefixed for an extrafield
+     */
+    public function getChangedFields(): array
+    {
+        global $langs;
+
+        if (!is_object($this->oldcopy)) {
+            return [];
+        }
+
+        $changes         = [];
+        $technicalFields = ['rowid', 'entity', 'ref_ext', 'import_key', 'date_creation', 'tms', 'date_modification', 'fk_user_creat', 'fk_user_modif', 'last_main_doc', 'model_pdf'];
+        foreach ($this->fields as $field => $info) {
+            if (in_array($field, $technicalFields, true) || strpos($info['type'], 'password') === 0) {
+                continue;
+            }
+
+            $oldValue = $this->oldcopy->$field ?? null;
+            $newValue = $this->$field ?? null;
+            if ($this->getComparableFieldValue($info, $oldValue) !== $this->getComparableFieldValue($info, $newValue)) {
+                $changes[$field] = [
+                    'label' => $this->getReadableFieldLabel($field),
+                    'old'   => $this->getReadableFieldValue($field, $oldValue, $this->oldcopy),
+                    'new'   => $this->getReadableFieldValue($field, $newValue, $this),
+                ];
+            }
+        }
+
+        if (empty($this->array_options) || !is_array($this->array_options)) {
+            return $changes;
+        }
+
+        require_once DOL_DOCUMENT_ROOT . '/core/class/extrafields.class.php';
+
+        $extraFields = new ExtraFields($this->db);
+        $labels      = $extraFields->fetch_name_optionals_label($this->table_element);
+        foreach ($labels as $key => $label) {
+            $type = $extraFields->attributes[$this->table_element]['type'][$key] ?? '';
+            if (!array_key_exists('options_' . $key, $this->array_options) || in_array($type, ['password', 'separate'], true)) {
+                continue;
+            }
+
+            $values = [];
+            foreach ([$this->oldcopy->array_options['options_' . $key] ?? '', $this->array_options['options_' . $key] ?? ''] as $value) {
+                $values[] = is_array($value) ? implode(',', $value) : (string) $value;
+            }
+            // Same value once the form went through: an unchecked box is 0 or empty, a price may lose its decimals
+            if ($values[0] === $values[1] || (is_numeric($values[0] ?: 0) && is_numeric($values[1] ?: 0) && (float) $values[0] === (float) $values[1])) {
+                continue;
+            }
+
+            $readableValues = [];
+            foreach ($values as $value) {
+                if ($type == 'boolean') {
+                    $readableValues[] = yn((int) $value);
+                } else {
+                    $readableValues[] = $value === '' ? $langs->transnoentities('EmptyFieldValue') : $this->getShortPlainText($extraFields->showOutputField($key, $value, '', $this->table_element));
+                }
+            }
+            $changes['options_' . $key] = ['label' => $langs->transnoentities($label), 'old' => $readableValues[0], 'new' => $readableValues[1]];
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Describe the fields getChangedFields() returns, one per line
+     *
+     * @return string HTML, empty when nothing changed or when the object has no oldcopy
+     */
+    public function getChangesDescription(): string
+    {
+        $description = '';
+        foreach ($this->getChangedFields() as $change) {
+            $description .= dol_escape_htmltag($change['label']);
+            if ($change['old'] !== '' || $change['new'] !== '') {
+                $description .= ' : ' . dol_escape_htmltag($change['old']) . ' → ' . dol_escape_htmltag($change['new']);
+            }
+            $description .= '<br>';
+        }
+
+        return $description;
+    }
+
+    /**
+     * Sum the fields getChangedFields() returns up on one line, for the label of an event
+     *
+     * A short value is given before and after, a longer one only has its field named.
+     *
+     * @return string Plain text, empty when nothing changed or when the object has no oldcopy
+     */
+    public function getChangesSummary(): string
+    {
+        $summary = [];
+        foreach ($this->getChangedFields() as $change) {
+            $hasShortValues = ($change['old'] !== '' || $change['new'] !== '') && dol_strlen($change['old']) <= 30 && dol_strlen($change['new']) <= 30;
+            $summary[]      = $change['label'] . ($hasShortValues ? ' ' . $change['old'] . ' → ' . $change['new'] : '');
+        }
+
+        return implode(', ', $summary);
+    }
+
+    /**
+     * Get the value of a field in a form where two equal values are identical
+     *
+     * A value read from the database and the one of a form seldom have the same type: '48' and 48, null, '' and 0.
+     *
+     * @param  array<string, mixed> $info  Definition of the field
+     * @param  mixed                $value Value of the field
+     * @return string                      Value to compare
+     */
+    private function getComparableFieldValue(array $info, $value): string
+    {
+        if (is_array($value) || is_object($value)) {
+            return (string) json_encode($value);
+        }
+        if ($this->isInt($info) || $this->isFloat($info) || $this->isDate($info) || $info['type'] == 'boolean') {
+            // -1 is what the lists of a form send when nothing is chosen
+            $isLink = strpos($info['type'], 'integer:') === 0;
+            $value  = (float) $value;
+
+            return (string) ($isLink && $value < 0 ? 0.0 : $value);
+        }
+
+        return trim(str_replace("\r\n", "\n", (string) $value));
+    }
+
+    /**
+     * Get the label of a field as a user reads it outside of its column, in plain text
+     *
+     * To complete in a child class for the fields whose label is cut short for the lists.
+     *
+     * @param  string $field Name of the field
+     * @return string        Translated label
+     */
+    protected function getReadableFieldLabel(string $field): string
+    {
+        global $langs;
+
+        return $langs->transnoentities($this->fields[$field]['label']);
+    }
+
+    /**
+     * Get the value of a field as a user reads it, in plain text
+     *
+     * To complete in a child class for the fields whose value only makes sense there, such as the position of a category.
+     *
+     * @param  string $field  Name of the field
+     * @param  mixed  $value  Value of the field
+     * @param  object $source Object the value comes from: this one, or the one of oldcopy
+     * @return string         Readable value, empty when the field has none
+     */
+    protected function getReadableFieldValue(string $field, $value, object $source): string
+    {
+        global $langs;
+
+        $info = $this->fields[$field];
+        if (is_array($value) || is_object($value) || (is_string($value) && preg_match('/^[\[{]/', $value) && json_decode($value) !== null)) {
+            return '';
+        }
+        if ($info['type'] == 'boolean') {
+            return yn((int) $value);
+        }
+
+        $isLink = preg_match('/^(integer|link|sellist)\b.*:/', $info['type']) === 1;
+        if ($value === null || $value === '' || ($isLink && $value <= 0)) {
+            return $langs->transnoentities('EmptyFieldValue');
+        }
+        if (isset($info['arrayofkeyval'][$value])) {
+            return $langs->transnoentities($info['arrayofkeyval'][$value]);
+        }
+        if ($field == 'status' && is_numeric($value)) {
+            return $this->getShortPlainText($this->LibStatut((int) $value));
+        }
+        if ($this->isDate($info)) {
+            return dol_print_date($value, $info['type'] == 'date' ? 'day' : 'dayhour', 'tzuserrel');
+        }
+        if ($isLink) {
+            return $this->getShortPlainText($this->showOutputField($info, $field, $value));
+        }
+        if ($this->isFloat($info)) {
+            return price($value);
+        }
+
+        return $this->getShortPlainText((string) $value);
+    }
+
+    /**
+     * Get a text without its HTML, on one line and cut to a length an event can show
+     *
+     * @param  string $text Text, HTML or not
+     * @return string       Plain text
+     */
+    private function getShortPlainText(string $text): string
+    {
+        return dol_trunc(trim((string) preg_replace('/\s+/u', ' ', dol_string_nohtmltag($text, 1))), 200);
+    }
+
+    /**
      * Write generic information of trigger description
+     *
+     * Starts with what the update changes, when the trigger is the one of a modification.
      *
      * @return string Description to display in actioncomm->note_private
      */
@@ -1211,7 +1445,11 @@ abstract class SaturneObject extends CommonObject
     {
         global $conf, $db, $langs, $mysoc;
 
-        $ret = $langs->transnoentities('TechnicalID') . ' : ' . $this->id . '<br>';
+        // CreatedByLogin and ModifiedByLogin
+        $langs->load('other');
+
+        $ret  = $this->getChangesDescription();
+        $ret .= $langs->transnoentities('TechnicalID') . ' : ' . $this->id . '<br>';
         if (property_exists($this, 'ref') && !empty($this->ref)) {
             $ret .= $langs->transnoentities('Ref') . ' : ' . $this->ref . '<br>';
         }
