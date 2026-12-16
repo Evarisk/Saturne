@@ -602,3 +602,6 @@ UserQuickCreateSubmit        = Créer l'utilisateur
 UserQuickCreateOffer         = Créer l'utilisateur « %s »
 UserQuickCreateExisting      = Déjà dans la liste :
 UserQuickCreateCreated       = Utilisateur %s créé
+
+# Session - Session
+SessionExpiredNothingSaved = Votre session a expiré : rien n'a été enregistré. Rechargez la page pour vous reconnecter, puis recommencez.
