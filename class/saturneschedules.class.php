@@ -169,4 +169,19 @@ class SaturneSchedules extends SaturneObject
     {
         parent::__construct($db, $moduleNameLowerCase, $objectType);
     }
+
+    /**
+     * Load the object from a row: a day left empty in database is a day without opening hours, not an error
+     *
+     * @param  stdClass $obj Row
+     * @return void
+     */
+    public function setVarsFromFetchObj(&$obj)
+    {
+        foreach (['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as $day) {
+            $obj->$day = $obj->$day ?? '';
+        }
+
+        parent::setVarsFromFetchObj($obj);
+    }
 }
