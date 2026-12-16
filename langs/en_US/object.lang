@@ -32,6 +32,7 @@ ObjectExpiredTrigger    = Expiring %s %s
 # Trigger
 ObjectCreateTrigger     = Creation of %s %s
 ObjectModifyTrigger     = Modification of %s %s
+EmptyFieldValue         = (empty)
 ObjectDeleteTrigger     = Deletion of %s %s
 ObjectUnvalidateTrigger = Reopening of %s %s
 ObjectValidateTrigger   = Pending signature of the participants of %s %s
