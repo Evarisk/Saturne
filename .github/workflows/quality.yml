@@ -178,6 +178,14 @@ jobs:
                     exit 1
                   fi
 
+            # Dolibarr 24 refuse (403) tout POST et toute action en GET sans jeton, sans rien ecrire
+            # dans le journal PHP : l'oubli ne se voit que chez le client. Une etape du job phpcs,
+            # deja exige par le ruleset, pour bloquer la pull request sans contexte de plus.
+            - name: Jeton CSRF
+              if: matrix.step == 'phpcs'
+              working-directory: htdocs/custom/saturne
+              run: php dev/ci/csrf-token.php
+
             # ── JSHint ───────────────────────────────────────────────────────────
             - name: Install Node dependencies
               if: matrix.step == 'jshint'
