@@ -369,9 +369,9 @@ final class SaturneCsrfTokenCheck
                 }
             } elseif ($char === '"' || $char === "'" || $char === '`') {
                 $quote = $char;
-            } elseif (strpos('([{', $char) !== false) {
+            } elseif (in_array($char, ['(', '[', '{'], true)) {
                 $depth++;
-            } elseif ((strpos(')]}', $char) !== false && --$depth < 0) || ($char === ';' && $depth === 0)) {
+            } elseif ((in_array($char, [')', ']', '}'], true) && --$depth < 0) || ($char === ';' && $depth === 0)) {
                 $end = $i;
                 break;
             }
