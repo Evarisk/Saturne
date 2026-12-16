@@ -112,3 +112,33 @@ function saturne_show_pagination(float $pagesCounter, ?array $pageArray, ?int $o
     $return .= '</ul>';
     return $return;
 }
+
+/**
+ * Print the navigation of a list under it too, so that a long list is browsed without going back up to its title
+ *
+ * Only the pages and their arrows: the number of lines per page stays in the title bar, its combo box twice in the same
+ * form would post two values. The pages are links for the same reason, rather than the page field of the title bar
+ *
+ * @param  int        $page             Page shown, from 0
+ * @param  string     $param            Parameters of the links of the list, urlencoded, without sortfield and sortorder
+ * @param  string     $sortfield        Field the list is sorted on
+ * @param  string     $sortorder        Order of the sort
+ * @param  int        $num              Lines read by the request of the list, which asks for its limit + 1
+ * @param  int|string $nbTotalOfRecords Lines of all the pages, negative or not, '' when unknown
+ * @param  int        $limit            Lines per page, 0 without limit
+ * @return void
+ */
+function saturne_print_list_bottom_navigation(int $page, string $param, string $sortfield, string $sortorder, int $num, $nbTotalOfRecords, int $limit): void
+{
+    // A list that holds on one page has nothing to browse
+    if ($limit <= 0 || ($page <= 0 && $num <= $limit)) {
+        return;
+    }
+
+    // A negative total gives the number of pages without printing it again, the title bar already does
+    $total = (is_numeric($nbTotalOfRecords) && (int) $nbTotalOfRecords != 0) ? -abs((int) $nbTotalOfRecords) : '';
+
+    print '<div class="saturne-list-bottom-navigation">';
+    print_barre_liste('', $page, $_SERVER['PHP_SELF'], $param, $sortfield, $sortorder, '', $num, $total, '', 0, '', '', $limit, -1);
+    print '</div>';
+}

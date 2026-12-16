@@ -183,6 +183,26 @@ $user->hasRight('mymodule', 'write'); // check before any action
 $db->escape($value);                  // escape SQL values
 ```
 
+**CSRF token** — from Dolibarr 24, `main.inc.php` answers 403 to every POST and every `action` in GET without a token, reads included, and writes nothing in the PHP log. Always send one:
+```php
+// Form
+print '<form method="POST" action="' . $_SERVER['PHP_SELF'] . '">';
+print '<input type="hidden" name="token" value="' . newToken() . '">';
+
+// Action link, redirection to an action
+$url = $_SERVER['PHP_SELF'] . '?id=' . $object->id . '&action=clone&token=' . newToken();
+
+// Element an AJAX call starts from
+print '<div class="my-block" data-token="' . newToken() . '">';
+```
+```javascript
+$.ajax({url: url, data: {action: 'list', token: $block.attr('data-token')}});
+```
+- `window.saturne.toolbox.getToken()` reads the first `input[name="token"]` of the page: use it only where the page has a form.
+- Never lower `MAIN_SECURITY_CSRF_WITH_TOKEN` to make a module work: fix the module. Test on an instance where it is 3, the default of Dolibarr 24.
+- A public page that defines `NOCSRFCHECK` needs no token. In a template or a script that only serves such pages, write why: `csrf-exempt: <reason>`, on the line or in the three lines above.
+- The CI checks it (`dev/ci/csrf-token.php`). A call whose URL or data come from a parameter is out of its reach: a green check does not replace a test.
+
 **Never**:
 - `$langs->load()` manually — saturne loads lang files automatically
 - Raw SQL queries — use `fetch()`, `fetchAll()`, Dolibarr ORM methods
@@ -339,6 +359,7 @@ poste (#1607). Aucun sourcemap n'est produit.
 | **Phan** | Deep static analysis | `.phan/config.php` | ✓ (quality job) |
 | **PHPUnit** | Unit tests | `tests/phpunit/phpunittest.xml` | ✓ (quality job) |
 | **API publiée** | Appels d'un module à de l'API Saturne absente du dernier tag | `dev/ci/published-api.php` | Modules : `published-api-reusable.yml`, rouge si la PR introduit un appel, non requis |
+| **Jeton CSRF** | Formulaire POST, action ou appel AJAX sans jeton | `dev/ci/csrf-token.php` (`--module=<dossier>`) | ✓ (job phpcs) |
 | **EditorConfig** | Indentation, charset, line endings consistent across all editors | `.editorconfig` | — (editor-side) |
 
 PHPCS and JSHint run **before** compilation in CI (`build-assets-reusable.yml` — `lint` job must pass before `build` job starts).
@@ -348,6 +369,9 @@ PHPStan, Phan, and PHPUnit run in a separate `quality.yml` workflow, triggered o
 
 Run locally:
 ```bash
+# CSRF token — check
+php dev/ci/csrf-token.php
+
 # PHPCS — check
 ~/.composer/vendor/bin/phpcs --standard=.phpcs.xml --extensions=php --ignore=vendor,node_modules,css,js .
 

@@ -1,65 +1,65 @@
-# [Saturne] [23.16.0] - Corriger un participant avant sa signature - Modèles de document dans l'ordre de leurs libellés
+# [Saturne] [23.17.0] - Session expirée : un message au lieu d'une page vide - Pages d'une liste aussi en bas
 
-Description : un participant mal noté se corrige en un clic tant qu'il n'a pas signé, et sa fiche de contact ou d'utilisateur avec lui. Les listes de modèles de document suivent l'ordre de leurs libellés, et les boutons à confirmation des fiches fonctionnent dans DoliDroid, à commencer par DigiQuali.
+Description : quand la session ou le jeton de sécurité a expiré, vos pages restent lisibles et vous disent quoi faire. Les listes se parcourent aussi depuis le bas du tableau, et Saturne parle allemand.
 
 ## Nouvelles fonctionnalités et innovations
 
-### Corriger un participant avant sa signature
+### Changer de page depuis le bas d'une liste
 
-* Sur l'onglet « Participants », un crayon apparaît dans la colonne Actions pour chaque participant qui n'a pas encore signé, tant que la fiche est en brouillon ou validée.
-* Il ouvre une fenêtre avec le nom, le prénom, l'email et le téléphone du participant : une faute de frappe ou une adresse incomplète se corrige avant d'envoyer la demande de signature.
-* La fiche d'origine, contact du tiers ou utilisateur Dolibarr, est corrigée en même temps si vous avez le droit de la modifier. Sinon, seul le participant l'est, et la fenêtre le dit avant l'enregistrement. Seuls les champs modifiés sont reportés sur la fiche.
-* Un participant qui a signé n'a pas de crayon : sa signature reste attachée à ce qu'il a signé.
-* Chaque correction laisse un événement dans l'agenda de l'objet, avec l'ancienne et la nouvelle valeur de chaque champ.
+* La navigation entre les pages est répétée sous le tableau : plus besoin de remonter tout en haut pour passer à la page suivante. Elle n'apparaît que si la liste tient sur plusieurs pages.
+* La barre de titre donne de nouveau le bon nombre de pages. Elle affichait « 1 / 1 » sur certaines listes qui en avaient plusieurs.
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.16.0/participants-crayon.png" alt="Onglet Participants d'une réunion : trois participants, le crayon de la colonne Actions sur les deux qui n'ont pas signé, aucun sur celui qui a signé">
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.17.0/pagination-bas.png" alt="Sous une liste : pages 1, 2, 3 et 4, puis la flèche de la page suivante">
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.16.0/participant-fenetre.png" alt="Fenêtre Modifier le participant : nom, prénom, email et téléphone corrigés, avec la mention « La fiche du contact sera modifiée aussi » au-dessus des boutons Annuler et Enregistrer">
+### Saturne en allemand
 
-### Modèles de document dans l'ordre de leurs libellés
-
-* La liste des modèles de document d'une fiche est triée sur les libellés affichés, dans l'ordre alphabétique, sans tenir compte des majuscules ni des accents. Elle suivait jusqu'ici les noms des fichiers. Le modèle présélectionné ne change pas.
-
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.16.0/modeles-tries.png" alt="Liste des modèles de document d'une fiche de Digirisk dans l'ordre de leurs libellés : Fiche du registre, avec événements, avec événements et signature, avec signature, puis FT-A4-PORTRAIT">
-
-### Société d'un rôle proposée dans l'ajout des participants
-
-* En vue avancée du tableau des participants, un module peut présélectionner la société d'un rôle dans sa ligne d'ajout, avec ses contacts. Digirisk s'en servira pour l'entreprise extérieure d'un plan de prévention ou d'un permis de feu. Votre choix reste prioritaire.
+* Tous les textes de Saturne sont traduits en allemand. Merci à jokr0815 pour cette traduction.
 
 ## Améliorations & corrections
 
-### Fiches
+### Session expirée
 
-* Dans l'application DoliDroid, les boutons à confirmation des fiches (Valider, Réouvrir, Verrouiller, Cloner…) ne faisaient rien : ils ouvrent maintenant la confirmation. DigiQuali en profite à partir de sa version 23.8.0 ; Digirisk et DoliMeet suivront.
-* La confirmation de réouverture disait « la modification de le contrôle » : elle dit « permet de modifier le contrôle et d'ajouter de nouveaux participants ».
+* Une action faite après l'expiration de la session, par exemple ajouter une évaluation depuis la liste des risques de Digirisk, vidait la page sans rien dire. Un message explique maintenant que rien n'a été enregistré et invite à recharger la page.
+* Une recherche lancée sur une liste dont le jeton de sécurité a expiré affichait une page blanche. La liste s'affiche, avec l'avertissement de Dolibarr.
 
-### Listes
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.17.0/session-expiree.png" alt="Liste des risques : message Votre session a expiré, rien n'a été enregistré, rechargez la page pour vous reconnecter puis recommencez">
 
-* Le filtre par étiquettes s'affiche aussi sur les listes dont le type d'étiquette ne porte pas le nom de l'objet : accidents, plans de prévention et permis de feu de Digirisk.
-* La liste des objets d'une étiquette n'affiche plus les objets supprimés.
+### Notes de version
 
-### Documents générés
+* Sous Dolibarr 24, la fenêtre des notes de version restait vide : elle affiche de nouveau les notes.
+* Un seul bouton ouvre les notes de version sur l'accueil d'un module : celui du bandeau, puis celui du titre une fois le bandeau fermé. Le filtre par mois est retiré, la recherche et l'année restent.
 
-* Le bouton de téléchargement de la notification « Prêt » et le lien du message « Fichier généré » ouvraient une page d'erreur quand le modèle n'écrit pas son fichier dans le dossier qui porte son nom : ils ouvrent le fichier.
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.17.0/notes-de-version.png" alt="Accueil de Digirisk après une mise à jour : le bandeau Note de mise à jour porte le seul bouton des notes de version">
 
-### Compatibilité avec les autres modules
+### Tableaux de bord
 
-* Une page pouvait tomber en erreur quand un autre module prépare ses points d'accroche sans base de données, par exemple à l'envoi d'une facture électronique avec le module einvoicing : Saturne ne bloque plus la page.
+* Fermer un bloc d'information pouvait provoquer une erreur la première fois : c'est corrigé.
+* Masquer un graphique ou choisir un filtre pour la première fois n'écrit plus d'avertissement dans le journal.
+
+### Signature
+
+* Sur la page publique de signature, quand le document ne peut pas être généré, un message le dit et le bouton de téléchargement redevient cliquable. Il tournait sans fin.
+
+### Textes en anglais
+
+* Plusieurs textes restés en français sont traduits, et l'objet des emails contient de nouveau le nom de la société.
 
 ## Testez les nouveautés maintenant
 
-**Allez corriger un participant sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
+**Allez parcourir une liste depuis le bas sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
 
-## Comparaison des versions [23.15.0](https://github.com/Evarisk/Saturne/compare/23.15.0...23.16.0) et 23.16.0
+## Comparaison des versions [23.16.0](https://github.com/Evarisk/Saturne/compare/23.16.0...23.17.0) et 23.17.0
 
-* [#2124] [Hook] fix: mock DoliDB in the test (abstract in Dolibarr core, PHPStan) [`900e230d`](https://github.com/Evarisk/Saturne/commit/900e230d)
-* [#2124] [Hook] fix: no fatal TypeError when a module builds a hook manager without database handler [`8a0be04b`](https://github.com/Evarisk/Saturne/commit/8a0be04b)
-* [#764] [Attendants] fix: docblock lisible par PHPStan [`43f21a00`](https://github.com/Evarisk/Saturne/commit/43f21a00)
-* [#764] [Attendants] feat: corriger un participant pas encore signé, et sa fiche, depuis une fenêtre [`1dd46b7d`](https://github.com/Evarisk/Saturne/commit/1dd46b7d)
-* [#2121] [Documents] feat: modèles de document triés par libellé [`ed5636ca`](https://github.com/Evarisk/Saturne/commit/ed5636ca)
-* [#2120] [Attendants] feat: société d'un rôle proposée par le module dans les lignes d'ajout [`b4edea12`](https://github.com/Evarisk/Saturne/commit/b4edea12)
-* [#2118] [Langs] fix: confirmation de réouverture, « permet de modifier le contrôle » [`5383cd00`](https://github.com/Evarisk/Saturne/commit/5383cd00)
-* [#2116] [Card] fix: boutons d'action à confirmation, un lien dans DoliDroid et sans JS [`9ea3b240`](https://github.com/Evarisk/Saturne/commit/9ea3b240)
-* [#2112] [List] fix: filtre par étiquettes quand leur type ne porte pas le nom de l'objet, liste des objets d'une étiquette [`c4a96a6c`](https://github.com/Evarisk/Saturne/commit/c4a96a6c)
-* [#2102] [Documents] fix: no reset of the generation result, PHPStan reads it as always empty [`1eda472b`](https://github.com/Evarisk/Saturne/commit/1eda472b)
-* [#2102] [Documents] fix: ready document link broken when the model is not named after its folder [`8f833c5b`](https://github.com/Evarisk/Saturne/commit/8f833c5b)
+* [#2147] [CI] fix: PHPStan, $_POST peut ne plus exister [`dba3e82d`](https://github.com/Evarisk/Saturne/commit/dba3e82d)
+* [#2148] [Dashboard] fix: préférence de tableau de bord absente, avertissement ou erreur fatale [`d5ac952f`](https://github.com/Evarisk/Saturne/commit/d5ac952f)
+* [#2147] [Export] fix: page blanche sur une liste quand le jeton de sécurité a expiré [`17d4135b`](https://github.com/Evarisk/Saturne/commit/17d4135b)
+* [#2143] [CI] fix: signalement de Phan sur l'ordre des arguments [`897b605e`](https://github.com/Evarisk/Saturne/commit/897b605e)
+* [#2143] [CI] add: refuser un formulaire, un lien d'action ou un appel AJAX sans jeton CSRF [`4cf03177`](https://github.com/Evarisk/Saturne/commit/4cf03177)
+* [#2144] [ReleaseNotes] rework: un seul bouton à la fois, filtre par mois retiré [`6554147a`](https://github.com/Evarisk/Saturne/commit/6554147a)
+* [#2141] [Signature] fix: page publique, message et bouton rendu quand la génération du document échoue [`8c6d4284`](https://github.com/Evarisk/Saturne/commit/8c6d4284)
+* [#2139] [JS] fix: session expirée, une action AJAX affiche un message au lieu de vider la page [`2895ba38`](https://github.com/Evarisk/Saturne/commit/2895ba38)
+* [#2136] [Langs] fix: en_US, « Configurable data: %s », company name in the email subject and strings left in French [`42b9e6a3`](https://github.com/Evarisk/Saturne/commit/42b9e6a3)
+* [#2114] [Lang] add: German strings for the attendant edit window, and title and email subject fixes [`7d8a35f9`](https://github.com/Evarisk/Saturne/commit/7d8a35f9)
+* [#2132] [ReleaseNotes] fix: jeton CSRF envoyé par la fenêtre des notes de version (403 en Dolibarr 24) [`892836b0`](https://github.com/Evarisk/Saturne/commit/892836b0)
+* [#2130] [List] feat: pagination aussi en bas des listes, nombre de pages juste dans la barre de titre [`fc745a9a`](https://github.com/Evarisk/Saturne/commit/fc745a9a)
+* [#2114] [Lang] add: German translation (de_DE) [`273dab01`](https://github.com/Evarisk/Saturne/commit/273dab01)

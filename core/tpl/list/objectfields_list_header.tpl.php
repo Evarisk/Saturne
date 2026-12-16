@@ -280,7 +280,9 @@ $titleText = ($conf->browser->layout == 'classic' && $mode != 'pwa') ? ($title ?
 $displayRecordCount = (isset($nbTotalOfRecords) && $nbTotalOfRecords !== '' && is_numeric($nbTotalOfRecords)) ? $nbTotalOfRecords : ($num ?? null);
 if ($displayRecordCount !== null && is_numeric($displayRecordCount)) {
     $titleText .= ' <span class="opacitymedium colorblack marginleftonly">(' . $displayRecordCount . ')</span>';
-    $nbTotalOfRecords = -1; // Prevent print_barre_liste from appending it again
+    // Prevent print_barre_liste from appending it again. A negative total hides the number but still counts the pages:
+    // -1 made it count one line, and the page field said "/1" on a list of several pages (Digirisk#4181)
+    $nbTotalOfRecords = (isset($nbTotalOfRecords) && $nbTotalOfRecords !== '' && is_numeric($nbTotalOfRecords)) ? -abs((int) $nbTotalOfRecords) : '';
 }
 
 // Search box of the whole list: the filter row and its magnifier are hidden, and the caret of each column goes unnoticed.

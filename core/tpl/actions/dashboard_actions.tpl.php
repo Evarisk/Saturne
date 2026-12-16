@@ -40,7 +40,7 @@ if ($action == 'adddashboardinfo' || $action == 'closedashboardinfo') {
     $data                = json_decode(file_get_contents('php://input'), true);
     $dashboardWidgetName = $data['dashboardWidgetName'];
     $confName            = dol_strtoupper($moduleName) . '_DISABLED_DASHBOARD_INFO';
-    $visible             = json_decode($user->conf->$confName);
+    $visible             = json_decode(getDolUserString($confName)) ?? new stdClass();
 
     if ($action == 'adddashboardinfo') {
         unset($visible->$dashboardWidgetName);
@@ -57,7 +57,7 @@ if ($action == 'adddashboardinfo' || $action == 'closedashboardinfo') {
 if ($action == 'dashboardfilter') {
     $data     = json_decode(file_get_contents('php://input'), true);
     $confName = strtoupper($moduleName) . '_DASHBOARD_CONFIG';
-    $config   = json_decode($user->conf->$confName) ?? new stdClass();
+    $config   = json_decode(getDolUserString($confName)) ?? new stdClass();
 
     $widget = $data['widget'] ?? null;
     if (!isset($config->widgets) && $widget != null) {

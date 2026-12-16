@@ -197,7 +197,6 @@ ReleaseNotesOf               = Notes de version de %s
 ReleaseNotesYourVersion      = Version installée : %s
 ReleaseNotesSearch           = Rechercher dans les notes
 ReleaseNotesAllYears         = Toutes les années
-ReleaseNotesAllMonths        = Tous les mois
 ReleaseNotesResetFilters     = Effacer les filtres
 ReleaseNotesVersions         = Versions publiées
 ReleaseNotesOnGitHub         = Voir sur GitHub
@@ -602,3 +601,6 @@ UserQuickCreateSubmit        = Créer l'utilisateur
 UserQuickCreateOffer         = Créer l'utilisateur « %s »
 UserQuickCreateExisting      = Déjà dans la liste :
 UserQuickCreateCreated       = Utilisateur %s créé
+
+# Session - Session
+SessionExpiredNothingSaved = Votre session a expiré : rien n'a été enregistré. Rechargez la page pour vous reconnecter, puis recommencez.

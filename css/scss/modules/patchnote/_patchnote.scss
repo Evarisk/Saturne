@@ -2,7 +2,7 @@
 @use "../../theme/tokens" as *;
 
 // Release notes of a module (core/tpl/modal/modal_release_notes.tpl.php, run by js/modules/releaseNotes.js): the
-// releases on the left, filtered by words, year and month, the notes of the one selected on the right, previous
+// releases on the left, filtered by words and year, the notes of the one selected on the right, previous
 // and next version at the bottom. The colours are those of the modern theme (theme/_tokens.scss)
 .wpeo-modal.saturne-release-notes {
   [hidden] {
@@ -186,7 +186,7 @@
   }
 
   .saturne-release-notes__search-input,
-  .saturne-release-notes__period select {
+  .saturne-release-notes__year {
     box-sizing: border-box;
     width: 100%;
     height: 34px;
@@ -208,16 +208,9 @@
     padding: 0 10px 0 30px;
   }
 
-  .saturne-release-notes__period {
-    display: flex;
-    gap: 8px;
-
-    select {
-      flex: 1 1 0;
-      min-width: 0;
-      padding: 0 6px;
-      font-size: 12.5px;
-    }
+  .saturne-release-notes__year {
+    padding: 0 6px;
+    font-size: 12.5px;
   }
 
   .saturne-release-notes__filters-footer {
@@ -612,14 +605,14 @@
 }
 
 // The field rule of theme/_forms.scss pads every field of the page evenly, from a selector holding the id of the
-// body: the search field keeps room for its icon, the period selects for their text (same answer as the search
+// body: the search field keeps room for its icon, the year select for its text (same answer as the search
 // field of the documents box, theme/_components.scss)
 #{$theme-scope} div.fiche .saturne-release-notes input.saturne-release-notes__search-input[type="search"]:not(.select2-search__field):not(.form-field):not(.cke_source) {
   height: 34px;
   padding: 0 10px 0 30px;
 }
 
-#{$theme-scope} div.fiche .saturne-release-notes .saturne-release-notes__period select:not(.select2-search__field):not(.form-field):not(.cke_source) {
+#{$theme-scope} div.fiche .saturne-release-notes select.saturne-release-notes__year:not(.select2-search__field):not(.form-field):not(.cke_source) {
   height: 34px;
   padding: 0 6px;
 }
