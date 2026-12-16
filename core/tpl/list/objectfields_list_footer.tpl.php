@@ -28,6 +28,7 @@
  * Objects    : $object, $form (list_print_total.tpl)
  * Parameters : $action
  * Variables  : $arrayfields, limit (list_print_total.tpl), $num, $offset (list_print_total.tpl), $resql, $sql, $totalarray (list_print_total.tpl)
+ * Optional   : $page, $param, $sortfield, $sortorder, $nbTotalOfRecords, for the navigation under the list
  */
 
 // Show total line
@@ -52,4 +53,8 @@ print $hookmanager->resPrint;
 
 print '</table>';
 print '</div>';
+
+// Navigation under the list too (Digirisk#4181), on the total the header left negative once printed in the title
+saturne_print_list_bottom_navigation((int) ($page ?? 0), (string) ($param ?? ''), (string) ($sortfield ?? ''), (string) ($sortorder ?? ''), (int) $num, $nbTotalOfRecords ?? '', (int) ($limit ?? 0));
+
 print '</form>';

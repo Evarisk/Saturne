@@ -344,7 +344,7 @@ function saturne_show_medias_linked(string $modulepart, string $sdir, $size = 0,
                         if ($showaction) {
                             $return .= '<br>';
                             if ($photo_vignette && (image_format_supported($photo) > 0) && ((is_object($object) ? $object->imgWidth : 0) > $maxWidth || (is_object($object) ? $object->imgHeight : 0) > $maxHeight)) {
-                                $return .= '<a href="' . $_SERVER['PHP_SELF'] . '?id=' . (is_object($object) ? $object->id : 0) . '&amp;action=addthumb&amp;file=' . urlencode($pdir . $viewfilename) . '">' . img_picto($langs->trans('GenerateThumb'), 'refresh') . '&nbsp;&nbsp;</a>';
+                                $return .= '<a href="' . $_SERVER['PHP_SELF'] . '?id=' . (is_object($object) ? $object->id : 0) . '&amp;action=addthumb&amp;token=' . newToken() . '&amp;file=' . urlencode($pdir . $viewfilename) . '">' . img_picto($langs->trans('GenerateThumb'), 'refresh') . '&nbsp;&nbsp;</a>';
                             }
                         }
                         $return .= "\n";

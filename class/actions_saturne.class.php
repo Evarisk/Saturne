@@ -218,6 +218,10 @@ class ActionsSaturne
      */
     public function addHtmlHeader(array $parameters): int
     {
+        global $langs;
+
+        $langs->load('saturne@saturne');
+
         require_once __DIR__ . '/../lib/asset.lib.php';
 
         $saturne_js_url = saturne_asset_full_url('/saturne/js/saturne.min.js');
@@ -267,6 +271,8 @@ class ActionsSaturne
         $out .= "\n" . 'window.saturne = window.saturne || {};';
         $out .= "\n" . 'window.saturne.config = window.saturne.config || {};';
         $out .= "\n" . 'window.saturne.config.enableMaxlengthCounter = ' . getDolGlobalInt('SATURNE_ENABLE_MAXLENGTH_COUNTER', 0) . ';';
+        // Shown by js/modules/session.js when an AJAX request gets the login page
+        $out .= "\n" . 'window.saturne.config.sessionExpired = \'' . dol_escape_js($langs->transnoentities('SessionExpiredNothingSaved')) . '\';';
         // Set before the body is parsed: a reduced left menu is drawn reduced at once (js/modules/menu.js)
         if ($this->hasLeftMenuToggle()) {
             $out .= "\n" . 'document.documentElement.classList.add(\'saturne-menu-collapsible\');';
