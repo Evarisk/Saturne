@@ -326,6 +326,7 @@ window.saturne.utils.getBrowserTimezone = function getBrowserTimezone() {
  * @return {Promise} A jQuery Promise that resolves when the request is done.
  */
 window.saturne.utils.storeTimezoneInSession = function(timezone) {
+  // csrf-exempt: only called from public pages, which define NOCSRFCHECK and have no session token to send
   return $.post(window.location.href, { tz: timezone });
 };
 
