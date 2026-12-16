@@ -160,8 +160,9 @@ class SaturneXlsxExport
         global $langs;
 
         $params = ['action' => 'export_xlsx', 'token' => newToken()];
-        // The search form of a list posts its filters: they are read from the query string and from the post alike
-        foreach (array_merge($_GET, $_POST) as $key => $value) {
+        // The search form of a list posts its filters: they are read from the query string and from the post alike. There
+        // is no post left when main.inc.php refuses an expired token: it unsets $_POST, then lets the page go on (#2147)
+        foreach (array_merge($_GET, $_POST ?? []) as $key => $value) {
             if (preg_match('/^(search_|sortfield$|sortorder$|contextpage$)/', (string) $key) && $value !== '') {
                 $params[$key] = $value;
             }
