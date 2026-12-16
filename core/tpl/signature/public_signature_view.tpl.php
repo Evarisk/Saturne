@@ -199,6 +199,15 @@ document.addEventListener("DOMContentLoaded", function() {
             let token          = window.saturne.toolbox.getToken();
             let querySeparator = window.saturne.toolbox.getQuerySeparator(document.URL);
 
+            // Without it, a failed generation leaves the button loading forever and the signatory without any explanation
+            let generationFailed = function() {
+                let $button = $('.wpeo-button.auto-download.button-disable');
+
+                window.saturne.loader.remove($button);
+                $button.toggleClass('button-blue button-disable');
+                $.jnotify('<?php echo dol_escape_js($langs->transnoentities('DocumentGenerationFailed')); ?>', 'error');
+            };
+
             $.ajax({
                 url: document.URL + querySeparator + 'action=builddoc&token=' + token,
                 type: 'POST',
@@ -207,14 +216,17 @@ document.addEventListener("DOMContentLoaded", function() {
                     let filename = $newElement.find('.specimen-name').attr('data-specimen-name');
                     let path     = $newElement.find('.specimen-path').attr('data-specimen-path');
 
-                    $('.header-objet.file-generation').replaceWith($newElement);
+                    // A response without the document (error printed by the server) must not make its block disappear
+                    if ($newElement.length > 0) {
+                        $('.header-objet.file-generation').replaceWith($newElement);
+                    }
 
                     // Only attempt to download if generation succeeded and the file actually exists
                     if (filename && path && $newElement.find('.auto-download').length > 0) {
                         window.saturne.signature.download(path + filename, filename);
                     } else {
                         console.error('Failed to generate or locate the specimen document.');
-                        $.jnotify('Echec de la génération du document', 'error');
+                        generationFailed();
                     }
                     $.ajax({
                         url: document.URL + querySeparator + 'action=remove_file&token=' + token,
@@ -223,7 +235,7 @@ document.addEventListener("DOMContentLoaded", function() {
                         error: function() {}
                     });
                 },
-                error: function() {}
+                error: generationFailed
             });
         };
     }
