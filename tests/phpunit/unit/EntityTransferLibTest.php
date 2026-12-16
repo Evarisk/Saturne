@@ -263,9 +263,10 @@ class EntityTransferLibTest extends TestCase
         // The stub of the bootstrap returns the key alone, the name of the PHP setting is needed here
         $langs = new class ('', $conf) extends Translate {
             /**
+             * @param mixed $key
              * @param mixed ...$args
              */
-            public function transnoentities(string $key, ...$args): string
+            public function transnoentities($key, ...$args): string
             {
                 return implode(':', array_merge([$key], $args));
             }
