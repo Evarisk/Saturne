@@ -70,4 +70,45 @@ class SaturneExpedition extends Expedition
         'import_key' => ['type' => 'varchar(14)', 'label' => 'ImportId', 'enabled' => 1, 'position' => 330, 'notnull' => 0, 'visible' => -1],
         'extraparams' => ['type' => 'varchar(255)', 'label' => 'ExtraParams', 'enabled' => 1, 'position' => 340, 'notnull' => 0, 'visible' => -1]
     ];
+
+    // Columns that Expedition holds under another name: fetchCommon() fills them from $fields
+    /**
+     * @var int|null Third party, socid in Expedition
+     */
+    public $fk_soc;
+
+    /**
+     * @var string|null Internal reference
+     */
+    public $ref_int;
+
+    /**
+     * @var int|null Delivery address, fk_delivery_address in Expedition
+     */
+    public $fk_address;
+
+    /**
+     * @var int|null Shipping method, shipping_method_id in Expedition
+     */
+    public $fk_shipping_method;
+
+    /**
+     * @var int|null Status, status in Expedition
+     */
+    public $fk_statut;
+
+    /**
+     * @var float|null Height, trueHeight in Expedition
+     */
+    public $height;
+
+    /**
+     * @var float|null Width, trueWidth in Expedition
+     */
+    public $width;
+
+    /**
+     * @var float|null Depth, trueDepth in Expedition
+     */
+    public $size;
 }
