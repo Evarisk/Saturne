@@ -197,7 +197,6 @@ ReleaseNotesOf             = Release notes of %s
 ReleaseNotesYourVersion    = Installed version: %s
 ReleaseNotesSearch         = Search the notes
 ReleaseNotesAllYears       = All years
-ReleaseNotesAllMonths      = All months
 ReleaseNotesResetFilters   = Clear filters
 ReleaseNotesVersions       = Published versions
 ReleaseNotesOnGitHub       = See on GitHub

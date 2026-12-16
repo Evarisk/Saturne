@@ -21,8 +21,8 @@
  *
  * Nothing is asked to GitHub before the modal opens: the list of the releases then comes from
  * core/ajax/release_notes.php (action=list, filtered there by the words searched), the notes of each release
- * when it is selected (action=get), kept for the rest of the visit. The year and the month filter the list in the
- * page. The list goes from the most recent release down: "Previous version" goes down it, "Next version" up.
+ * when it is selected (action=get), kept for the rest of the visit. The year filters the list in the page. The list
+ * goes from the most recent release down: "Previous version" goes down it, "Next version" up.
  * Both calls carry the token of the modal: from Dolibarr 24, main.inc.php refuses any action without one, reads included.
  */
 
@@ -76,7 +76,7 @@ window.saturne.releaseNotes.event = function() {
 
   $(document).on('click', '.saturne-release-notes-open', releaseNotes.open);
   $(document).on('input', '.saturne-release-notes__search-input', releaseNotes.searchChanged);
-  $(document).on('change', '.saturne-release-notes__year, .saturne-release-notes__month', releaseNotes.renderList);
+  $(document).on('change', '.saturne-release-notes__year', releaseNotes.renderList);
   $(document).on('click', '.saturne-release-notes__reset', releaseNotes.resetFilters);
   $(document).on('click', '.saturne-release-notes__item', releaseNotes.itemClicked);
   $(document).on('click', '.saturne-release-notes__previous', function() {
@@ -122,7 +122,7 @@ window.saturne.releaseNotes.trans = function(key, values) {
  * Open the modal, on the installed version the first time
  *
  * @since   23.14.0
- * @version 23.14.0
+ * @version 23.16.1
  *
  * @param  {Event} event Click
  * @return {void}
@@ -134,6 +134,12 @@ window.saturne.releaseNotes.open = function(event) {
   event.preventDefault();
   if (!$modal.length) {
     return;
+  }
+
+  // Closing the notice of an update reloads the page content, the modal with it: the new one starts over
+  if ($modal.find('.saturne-release-notes__list').is(':empty')) {
+    releaseNotes.state.loaded = false;
+    releaseNotes.state.search = '';
   }
 
   $modal.addClass('modal-active');
@@ -281,22 +287,18 @@ window.saturne.releaseNotes.formatDate = function(date, options) {
 };
 
 /**
- * Releases of the year and of the month chosen
+ * Releases of the year chosen
  *
  * @since   23.14.0
- * @version 23.14.0
+ * @version 23.16.1
  *
  * @return {Object[]}
  */
 window.saturne.releaseNotes.visible = function() {
-  const $modal = window.saturne.releaseNotes.modal();
-  const year   = parseInt($modal.find('.saturne-release-notes__year').val(), 10);
-  const month  = parseInt($modal.find('.saturne-release-notes__month').val(), 10);
+  const releaseNotes = window.saturne.releaseNotes;
+  const year         = parseInt(releaseNotes.modal().find('.saturne-release-notes__year').val(), 10);
 
-  return window.saturne.releaseNotes.state.releases.filter(function(release) {
-    const date = window.saturne.releaseNotes.dateOf(release);
-    return (isNaN(year) || date.getFullYear() === year) && (isNaN(month) || date.getMonth() + 1 === month);
-  });
+  return releaseNotes.state.releases.filter(release => isNaN(year) || releaseNotes.dateOf(release).getFullYear() === year);
 };
 
 /**
@@ -389,7 +391,7 @@ window.saturne.releaseNotes.renderBadges = function(release) {
  * Number of releases shown, and the button clearing the filters when one is set
  *
  * @since   23.14.0
- * @version 23.14.0
+ * @version 23.16.1
  *
  * @param  {number} count Releases shown
  * @return {void}
@@ -397,7 +399,7 @@ window.saturne.releaseNotes.renderBadges = function(release) {
 window.saturne.releaseNotes.renderCount = function(count) {
   const releaseNotes = window.saturne.releaseNotes;
   const $modal       = releaseNotes.modal();
-  const filtered     = releaseNotes.state.search !== '' || $modal.find('.saturne-release-notes__year').val() !== '' || $modal.find('.saturne-release-notes__month').val() !== '';
+  const filtered     = releaseNotes.state.search !== '' || $modal.find('.saturne-release-notes__year').val() !== '';
   let text           = releaseNotes.trans('count', [count]);
 
   if (count === 0) {
@@ -665,10 +667,10 @@ window.saturne.releaseNotes.searchChanged = function() {
 };
 
 /**
- * Clear the search, the year and the month
+ * Clear the search and the year
  *
  * @since   23.14.0
- * @version 23.14.0
+ * @version 23.16.1
  *
  * @return {void}
  */
@@ -678,7 +680,7 @@ window.saturne.releaseNotes.resetFilters = function() {
   const searched     = releaseNotes.state.search !== '';
 
   $modal.find('.saturne-release-notes__search-input').val('');
-  $modal.find('.saturne-release-notes__year, .saturne-release-notes__month').val('');
+  $modal.find('.saturne-release-notes__year').val('');
   releaseNotes.state.search = '';
   if (searched) {
     releaseNotes.loadList();
