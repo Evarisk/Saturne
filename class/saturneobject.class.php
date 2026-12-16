@@ -382,12 +382,19 @@ abstract class SaturneObject extends CommonObject
     /**
      * Update object into database
      *
+     * The date of modification is set here: updateCommon() writes every field back, the previous date that fetch()
+     * loaded included, which kept the database from dating the modification (#1180).
+     *
      * @param  User       $user      User that modifies
      * @param  int<0,1>   $noTrigger 0 = launch triggers after, 1 = disable triggers
      * @return int<-1,1>             Return integer 0 < if KO, > 0 if OK
      */
     public function update(User $user, int $noTrigger = 0): int
     {
+        if (isset($this->fields['tms'])) {
+            $this->tms = dol_now();
+        }
+
         return $this->updateCommon($user, $noTrigger);
     }
 
@@ -1004,7 +1011,8 @@ abstract class SaturneObject extends CommonObject
     {
         $sql = 'SELECT t.rowid, t.date_creation as datec';
         if (!empty($this->isextrafieldmanaged) && $this->isextrafieldmanaged == 1) {
-            $sql .= ', GREATEST(t.tms, te.tms) as datem';
+            // An object that never had any extrafield has no row there: GREATEST() gives null as soon as one value is null
+            $sql .= ', GREATEST(t.tms, COALESCE(te.tms, t.tms)) as datem';
         } else {
             $sql .= ', t.tms as datem';
         }
@@ -1223,7 +1231,7 @@ abstract class SaturneObject extends CommonObject
         }
 
         $ret .= $langs->transnoentities('DateCreation') . ' : ' . dol_print_date($this->date_creation, 'dayhoursec', 'tzuserrel') . '<br>';
-        $ret .= $langs->transnoentities('DateModification') . ' : ' . dol_print_date($this->date_modification, 'dayhoursec', 'tzuserrel') . '<br>';
+        $ret .= $langs->transnoentities('DateModification') . ' : ' . dol_print_date($this->date_modification ?: $this->tms, 'dayhoursec', 'tzuserrel') . '<br>';
 
         if (property_exists($this, 'fk_user_creat') &&  !empty($this->fk_user_creat)) {
             $userTmp = new User($db);
