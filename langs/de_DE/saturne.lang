@@ -591,3 +591,6 @@ UserQuickCreateSubmit        = Benutzer anlegen
 UserQuickCreateOffer         = Benutzer „%s“ anlegen
 UserQuickCreateExisting      = Bereits in der Liste:
 UserQuickCreateCreated       = Benutzer %s angelegt
+
+# Session
+SessionExpiredNothingSaved = Ihre Sitzung ist abgelaufen: Es wurde nichts gespeichert. Laden Sie die Seite neu, um sich wieder anzumelden, und versuchen Sie es erneut.
