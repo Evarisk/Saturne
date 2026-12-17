@@ -400,16 +400,25 @@ class SaturneDashboard
                         print '<div class="div-table-responsive-no-min">';
                         print '<table class="noborder centpercent">';
 
+                        // A column is centered unless the module aligns it: its title then follows, as read on its first row
+                        $firstRow   = reset($dashboardList['data']);
+                        $alignments = [];
+                        foreach (array_keys($dashboardList['labels']) as $key) {
+                            $alignments[$key] = preg_match('/(?:^|\s)(left|right)(?:\s|$)/', (string) ($firstRow[$key]['morecss'] ?? ''), $matches) ? $matches[1] : 'center';
+                        }
+
                         print '<tr class="liste_titre">';
                         foreach ($dashboardList['labels'] as $key => $dashboardListLabel) {
-                            print '<td class="' . (($key != 'Ref') ? $dataCellCss . 'center' : $refCellCss) . '">' . $langs->transnoentities($dashboardListLabel) . '</td>';
+                            print '<td class="' . (($key != 'Ref') ? $dataCellCss . $alignments[$key] : $refCellCss) . '">' . $langs->transnoentities($dashboardListLabel) . '</td>';
                         }
                         print '</tr>';
 
                         foreach ($dashboardList['data'] as $dashboardListDatasets) {
                             print '<tr class="oddeven">';
                             foreach ($dashboardListDatasets as $key => $dashboardGraphDataset) {
-                                print '<td class="' . (($key != 'Ref') ? $dataCellCss . 'center ' : $refCellCss) . ($dashboardGraphDataset['morecss'] ?? '') . '"' . ($dashboardGraphDataset['moreAttr'] ?? '') . '>' . $dashboardGraphDataset['value'] . '</td>';
+                                $cellCss = (string) ($dashboardGraphDataset['morecss'] ?? '');
+                                $center  = preg_match('/(?:^|\s)(left|right)(?:\s|$)/', $cellCss) ? '' : 'center ';
+                                print '<td class="' . (($key != 'Ref') ? $dataCellCss . $center : $refCellCss) . $cellCss . '"' . ($dashboardGraphDataset['moreAttr'] ?? '') . '>' . $dashboardGraphDataset['value'] . '</td>';
                             }
                             print '</tr>';
                         }
