@@ -255,9 +255,10 @@ class modSaturne extends DolibarrModules
         $r = 0;
 
         // The config entry opens the first tab of the module setup: setup.php, unless the module ranks
-        // another page first
-        $moduleConfigPages = [
-            'digiriskdolibarr' => '/digiriskdolibarr/admin/config/riskassessmentdocument.php',
+        // another page first. Digirisk opens on the list of its modules, older versions do not have it
+        $hasDigiriskModulesPage = is_file(dol_buildpath('/digiriskdolibarr/admin/modules.php'));
+        $moduleConfigPages      = [
+            'digiriskdolibarr' => $hasDigiriskModulesPage ? '/digiriskdolibarr/admin/modules.php' : '/digiriskdolibarr/admin/config/riskassessmentdocument.php',
         ];
 
         foreach ($modulesList as $moduleName => $moduleNameLowerCase) {
