@@ -1348,6 +1348,37 @@ function saturne_entity_transfer_data_root(int $entity): string
 }
 
 /**
+ * Name the settings to raise to get a heavier archive through.
+ *
+ * The size returned by getMaxFileSizeArray() takes the Dolibarr limit into account, but the
+ * setting it names is always a PHP one, even when MAIN_UPLOAD_DOC is the lowest of all.
+ *
+ * @param  array<string, int|string> $maxFileSize Result of getMaxFileSizeArray(), sizes in KB
+ * @param  Translate                 $langs       Translations
+ * @return string                                 Settings standing at the limit, all of them when they are equal
+ */
+function saturne_entity_transfer_upload_limit(array $maxFileSize, Translate $langs): string
+{
+    $limit    = (int) $maxFileSize['maxmin'];
+    $settings = [];
+
+    if ((int) $maxFileSize['max'] === $limit) {
+        $settings[] = $langs->transnoentities('EntityImportDolibarrLimit');
+    }
+
+    if ((int) $maxFileSize['maxphptoshow'] === $limit) {
+        $settings[] = $langs->transnoentities('EntityImportPhpLimit', $maxFileSize['maxphptoshowparam']);
+    }
+
+    // With upload_max_filesize unlimited, post_max_size counts in the size without being named
+    if (empty($settings)) {
+        $settings[] = $langs->transnoentities('EntityImportPhpLimit', 'post_max_size');
+    }
+
+    return implode(' + ', $settings);
+}
+
+/**
  * Create a directory and its parents. dol_mkdir() runs the path through
  * dol_sanitizePathName(), which rewrites it (a double dash becomes an underscore),
  * so it cannot be trusted for a directory chosen by the caller.

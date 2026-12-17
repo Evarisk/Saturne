@@ -120,6 +120,12 @@ class SaturneDocumentGeneration
         @set_time_limit(0);
         register_shutdown_function([$generation, 'shutdown']);
 
+        // The page redirects once its document is made, but its answer left long before: PHP would log a warning each
+        // time. Any other warning goes on to the log
+        set_error_handler(static function (int $level, string $message): bool {
+            return strpos($message, 'headers already sent') !== false;
+        }, E_WARNING);
+
         self::releaseBrowser(['worker' => 'started']);
     }
 

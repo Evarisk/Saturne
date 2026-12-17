@@ -1,65 +1,46 @@
-# [Saturne] [23.17.0] - Session expirée : un message au lieu d'une page vide - Pages d'une liste aussi en bas
+# [Saturne] [23.18.0] - Les événements disent ce qui a changé, avant et après
 
-Description : quand la session ou le jeton de sécurité a expiré, vos pages restent lisibles et vous disent quoi faire. Les listes se parcourent aussi depuis le bas du tableau, et Saturne parle allemand.
+Description : quand une fiche est modifiée, les modules peuvent désormais écrire dans son événement ce qui a changé, avec l'ancienne et la nouvelle valeur. La date de modification d'une fiche est de nouveau juste, et plusieurs erreurs discrètes disparaissent.
 
 ## Nouvelles fonctionnalités et innovations
 
-### Changer de page depuis le bas d'une liste
+### Ce qui a changé, avant et après
 
-* La navigation entre les pages est répétée sous le tableau : plus besoin de remonter tout en haut pour passer à la page suivante. Elle n'apparaît que si la liste tient sur plusieurs pages.
-* La barre de titre donne de nouveau le bon nombre de pages. Elle affichait « 1 / 1 » sur certaines listes qui en avaient plusieurs.
+* Quand une fiche d'un module Evarisk est modifiée, Saturne sait dire quels champs ont changé et ce qu'ils valaient avant et après, champs complémentaires compris. Les mots de passe et les champs techniques ne sont jamais repris.
+* Les modules s'en servent pour leurs événements : le titre nomme les champs changés, la description donne le détail (« Libellé : ancienne valeur → nouvelle valeur »). Digirisk 23.14.0 est le premier à le faire, pour les groupements, unités de travail, risques, évaluations, plans de prévention et permis de feu.
+* Fini les événements « fiche modifiée » sans plus de détail : l'historique d'une fiche se lit sans ouvrir chaque version.
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.17.0/pagination-bas.png" alt="Sous une liste : pages 1, 2, 3 et 4, puis la flèche de la page suivante">
-
-### Saturne en allemand
-
-* Tous les textes de Saturne sont traduits en allemand. Merci à jokr0815 pour cette traduction.
+<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.18.0/evenement-avant-apres.png" alt="Fiche d'un événement Digirisk : titre Unité de travail UT1 modifiée, libellé et personnes présentes ; description Libellé : Salles de réunion n°1 → Salle de réunion n°1 (4 écrans), Personnes présentes : (vide) → 25,00">
 
 ## Améliorations & corrections
 
-### Session expirée
+### Date de modification
 
-* Une action faite après l'expiration de la session, par exemple ajouter une évaluation depuis la liste des risques de Digirisk, vidait la page sans rien dire. Un message explique maintenant que rien n'a été enregistré et invite à recharger la page.
-* Une recherche lancée sur une liste dont le jeton de sécurité a expiré affichait une page blanche. La liste s'affiche, avec l'avertissement de Dolibarr.
+* La date de modification d'une fiche restait figée à celle lue à l'ouverture : elle suit maintenant chaque modification. L'onglet Événements la retrouve aussi pour une fiche sans champ complémentaire.
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.17.0/session-expiree.png" alt="Liste des risques : message Votre session a expiré, rien n'a été enregistré, rechargez la page pour vous reconnecter puis recommencez">
+### Transfert d'entité
 
-### Notes de version
+* Quand une archive à importer est trop lourde, le message nomme la limite qui bloque vraiment, celle de Dolibarr ou celle de PHP. Il désignait toujours un réglage de PHP.
+* Au-delà de la taille maximale d'envoi, Dolibarr annonce un fichier trop grand au lieu de refuser la page.
 
-* Sous Dolibarr 24, la fenêtre des notes de version restait vide : elle affiche de nouveau les notes.
-* Un seul bouton ouvre les notes de version sur l'accueil d'un module : celui du bandeau, puis celui du titre une fois le bandeau fermé. Le filtre par mois est retiré, la recherche et l'année restent.
+### Documents générés en arrière-plan
 
-<img src="https://raw.githubusercontent.com/nicolas-eoxia/Saturne/refs/heads/assets/release-23.17.0/notes-de-version.png" alt="Accueil de Digirisk après une mise à jour : le bandeau Note de mise à jour porte le seul bouton des notes de version">
+* Chaque document généré en arrière-plan écrivait un avertissement « headers already sent » dans le journal de PHP, dans tous les modules : c'est corrigé.
 
-### Tableaux de bord
+### Horaires et expéditions
 
-* Fermer un bloc d'information pouvait provoquer une erreur la première fois : c'est corrigé.
-* Masquer un graphique ou choisir un filtre pour la première fois n'écrit plus d'avertissement dans le journal.
-
-### Signature
-
-* Sur la page publique de signature, quand le document ne peut pas être généré, un message le dit et le bouton de téléchargement redevient cliquable. Il tournait sans fin.
-
-### Textes en anglais
-
-* Plusieurs textes restés en français sont traduits, et l'objet des emails contient de nouveau le nom de la société.
+* Un horaire dont un jour est resté vide provoquait une erreur fatale à la lecture : un jour vide se lit maintenant comme un jour sans horaire.
+* Les expéditions ne créent plus de propriétés à la volée, ce que PHP 8.2 signalait et que PHP 9 refusera.
 
 ## Testez les nouveautés maintenant
 
-**Allez parcourir une liste depuis le bas sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
+**Allez modifier une unité de travail puis ouvrir son onglet Événements sur la démo : [https://demodoli.digirisk.com/](https://demodoli.digirisk.com/)**
 
-## Comparaison des versions [23.16.0](https://github.com/Evarisk/Saturne/compare/23.16.0...23.17.0) et 23.17.0
+## Comparaison des versions [23.17.0](https://github.com/Evarisk/Saturne/compare/23.17.0...23.18.0) et 23.18.0
 
-* [#2147] [CI] fix: PHPStan, $_POST peut ne plus exister [`dba3e82d`](https://github.com/Evarisk/Saturne/commit/dba3e82d)
-* [#2148] [Dashboard] fix: préférence de tableau de bord absente, avertissement ou erreur fatale [`d5ac952f`](https://github.com/Evarisk/Saturne/commit/d5ac952f)
-* [#2147] [Export] fix: page blanche sur une liste quand le jeton de sécurité a expiré [`17d4135b`](https://github.com/Evarisk/Saturne/commit/17d4135b)
-* [#2143] [CI] fix: signalement de Phan sur l'ordre des arguments [`897b605e`](https://github.com/Evarisk/Saturne/commit/897b605e)
-* [#2143] [CI] add: refuser un formulaire, un lien d'action ou un appel AJAX sans jeton CSRF [`4cf03177`](https://github.com/Evarisk/Saturne/commit/4cf03177)
-* [#2144] [ReleaseNotes] rework: un seul bouton à la fois, filtre par mois retiré [`6554147a`](https://github.com/Evarisk/Saturne/commit/6554147a)
-* [#2141] [Signature] fix: page publique, message et bouton rendu quand la génération du document échoue [`8c6d4284`](https://github.com/Evarisk/Saturne/commit/8c6d4284)
-* [#2139] [JS] fix: session expirée, une action AJAX affiche un message au lieu de vider la page [`2895ba38`](https://github.com/Evarisk/Saturne/commit/2895ba38)
-* [#2136] [Langs] fix: en_US, « Configurable data: %s », company name in the email subject and strings left in French [`42b9e6a3`](https://github.com/Evarisk/Saturne/commit/42b9e6a3)
-* [#2114] [Lang] add: German strings for the attendant edit window, and title and email subject fixes [`7d8a35f9`](https://github.com/Evarisk/Saturne/commit/7d8a35f9)
-* [#2132] [ReleaseNotes] fix: jeton CSRF envoyé par la fenêtre des notes de version (403 en Dolibarr 24) [`892836b0`](https://github.com/Evarisk/Saturne/commit/892836b0)
-* [#2130] [List] feat: pagination aussi en bas des listes, nombre de pages juste dans la barre de titre [`fc745a9a`](https://github.com/Evarisk/Saturne/commit/fc745a9a)
-* [#2114] [Lang] add: German translation (de_DE) [`273dab01`](https://github.com/Evarisk/Saturne/commit/273dab01)
+* [#2134] [SaturneObject] feat: dire ce qu'un enregistrement a changé, avant et après [`33bfd74b`](https://github.com/Evarisk/Saturne/commit/33bfd74b)
+* [#2156] [EntityTransfer] fix: signature de la doublure de traduction dans le test [`10df5faf`](https://github.com/Evarisk/Saturne/commit/10df5faf)
+* [#2156] [EntityTransfer] fix: nommer la limite qui bloque l'import d'une archive trop lourde [`b0ad1a81`](https://github.com/Evarisk/Saturne/commit/b0ad1a81)
+* [#2135] [Classes] fix: champs de SaturneExpedition déclarés, horaires lisibles quand un jour est vide [`a606f88a`](https://github.com/Evarisk/Saturne/commit/a606f88a)
+* [#1180] [SaturneObject] fix: la date de modification suit les enregistrements [`45a9e6d1`](https://github.com/Evarisk/Saturne/commit/45a9e6d1)
+* [#2154] [Document] fix: no more "headers already sent" warning for each document made in the background [`b275a4cb`](https://github.com/Evarisk/Saturne/commit/b275a4cb)
