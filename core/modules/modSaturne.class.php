@@ -136,7 +136,8 @@ class modSaturne extends DolibarrModules
         // Dependencies
         $modulesList = [
             'DigiQuali'        => 'digiquali',
-            'DoliMeet'         => 'dolimeet',
+            'DoliMeet'         => 'dolimeet', // Former name of Doliopi, kept for the installs not upgraded yet
+            'Doliopi'          => 'doliopi',
             'DoliCar'          => 'dolicar',
             'ReedCRM'          => 'reedcrm',
             'DoliSIRH'         => 'dolisirh',

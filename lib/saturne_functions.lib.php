@@ -1069,6 +1069,9 @@ function saturne_create_category(string $label = '', string $type = '', int $fkP
     $category = new Categorie($db);
 
     if (!empty($type) && !isset($category->MAP_ID[$type])) {
+        // DoliMeet is now Doliopi, its table was renamed with it: an install not upgraded yet still has the former one
+        $sessionTable = isModEnabled('doliopi') ? 'doliopi_session' : 'dolimeet_session';
+
         $customTags = [
             'question'        => ['id' => 436301001, 'obj_class' => 'Question', 'obj_table' => 'digiquali_question'],
             'sheet'           => ['id' => 436301002, 'obj_class' => 'Sheet', 'obj_table' => 'digiquali_sheet'],
@@ -1079,10 +1082,10 @@ function saturne_create_category(string $label = '', string $type = '', int $fkP
             'preventionplan'  => ['id' => 436302002, 'obj_class' => 'PreventionPlan', 'obj_table' => 'digiriskdolibarr_preventionplan'],
             'firepermit'      => ['id' => 436302003, 'obj_class' => 'FirePermit', 'obj_table' => 'digiriskdolibarr_firepermit'],
             'risk'            => ['id' => 436302004, 'obj_class' => 'Risk', 'obj_table' => 'digiriskdolibarr_risk'],
-            'meeting'         => ['id' => 436304001, 'obj_class' => 'Meeting', 'obj_table' => 'dolimeet_session'],
-            'trainingsession' => ['id' => 436304002, 'obj_class' => 'Trainingsession', 'obj_table' => 'dolimeet_session'],
-            'audit'           => ['id' => 436304003, 'obj_class' => 'Audit', 'obj_table' => 'dolimeet_session'],
-            'session'         => ['id' => 436304004, 'obj_class' => 'Session', 'obj_table' => 'dolimeet_session']
+            'meeting'         => ['id' => 436304001, 'obj_class' => 'Meeting', 'obj_table' => $sessionTable],
+            'trainingsession' => ['id' => 436304002, 'obj_class' => 'Trainingsession', 'obj_table' => $sessionTable],
+            'audit'           => ['id' => 436304003, 'obj_class' => 'Audit', 'obj_table' => $sessionTable],
+            'session'         => ['id' => 436304004, 'obj_class' => 'Session', 'obj_table' => $sessionTable]
         ];
         if (isset($customTags[$type])) {
             $category->MAP_ID[$type]        = $customTags[$type]['id'];
