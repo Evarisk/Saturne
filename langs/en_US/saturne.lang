@@ -197,7 +197,6 @@ ReleaseNotesOf             = Release notes of %s
 ReleaseNotesYourVersion    = Installed version: %s
 ReleaseNotesSearch         = Search the notes
 ReleaseNotesAllYears       = All years
-ReleaseNotesAllMonths      = All months
 ReleaseNotesResetFilters   = Clear filters
 ReleaseNotesVersions       = Published versions
 ReleaseNotesOnGitHub       = See on GitHub
@@ -486,7 +485,9 @@ EntityImportTargetStep4                      = 4. Right after that activation, t
 EntityImportWithFiles                        = Also copy the documents held by the archive
 EntityImportPurge                            = Empty the tables of the current entity before the import
 EntityImportPurgeHint                        = Tick it as soon as the modules have been enabled on this install: their activation already wrote constants and base records holding the same keys as those of the archive.
-EntityImportFileTooLarge                     = The archive is larger than what PHP accepts (%s, limit %s): raise that limit or use scripts/import_entity.php.
+EntityImportFileTooLarge                     = The archive is larger than the maximum size accepted (%s). To raise: %s. Otherwise, use scripts/import_entity.php.
+EntityImportDolibarrLimit                    = Dolibarr limit (Setup > Security > Files)
+EntityImportPhpLimit                         = PHP limit (%s)
 EntityImportNoDumpFound                      = No SQL file found in the uploaded archive
 EntityImportMissingModules                   = The archive holds the tables of modules not enabled here: %s. Enable them before the import.
 EntityImportAbsentModules                    = Those modules ran on the source install and are not enabled here: %s. The imported rows may point at data of theirs, and some screens will not show them.
@@ -595,3 +596,6 @@ UserQuickCreateSubmit        = Create the user
 UserQuickCreateOffer         = Create the user "%s"
 UserQuickCreateExisting      = Already in the list:
 UserQuickCreateCreated       = User %s created
+
+# Session
+SessionExpiredNothingSaved = Your session has expired: nothing was saved. Reload the page to log in again, then start over.

@@ -32,6 +32,7 @@ ObjectExpiredTrigger    = %s %s expiré(e)
 # Trigger - Déclencheur
 ObjectCreateTrigger     = %s %s créé(e)
 ObjectModifyTrigger     = %s %s modifié(e)
+EmptyFieldValue         = (vide)
 ObjectDeleteTrigger     = %s %s supprimé(e)
 ObjectUnvalidateTrigger = %s %s réouvert(e)
 ObjectValidateTrigger   = %s %s validé(e)

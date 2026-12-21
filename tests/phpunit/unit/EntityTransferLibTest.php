@@ -19,6 +19,7 @@
 namespace Saturne\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Translate;
 
 /**
  * Tests for the statement rewriting of lib/entity_transfer.lib.php
@@ -228,6 +229,50 @@ class EntityTransferLibTest extends TestCase
         $roots = saturne_entity_transfer_guess_roots(['x_odt:C:/wamp64/www/dolibarr/documents/5/ecm/y/template.odt'], 5);
 
         $this->assertSame('C:/wamp64/www/dolibarr/documents', $roots['data_root']);
+    }
+
+    // ─── saturne_entity_transfer_upload_limit (#2156) ─────────────────────────
+
+    /**
+     * @return array<string, array{array<string, int|string>, string}>
+     */
+    public static function uploadLimitProvider(): array
+    {
+        $dolibarr = 'EntityImportDolibarrLimit';
+
+        return [
+            'Dolibarr is the lowest'       => [['max' => '2048', 'maxmin' => '2048', 'maxphptoshow' => 131072, 'maxphptoshowparam' => 'upload_max_filesize'], $dolibarr],
+            'PHP is the lowest'            => [['max' => '20000', 'maxmin' => 2048, 'maxphptoshow' => 2048, 'maxphptoshowparam' => 'upload_max_filesize'], 'EntityImportPhpLimit:upload_max_filesize'],
+            'post_max_size is the lowest'  => [['max' => '20000', 'maxmin' => 1024, 'maxphptoshow' => 1024, 'maxphptoshowparam' => 'post_max_size'], 'EntityImportPhpLimit:post_max_size'],
+            'both stand at the same size'  => [['max' => '2048', 'maxmin' => '2048', 'maxphptoshow' => 2048, 'maxphptoshowparam' => 'upload_max_filesize'], $dolibarr . ' + EntityImportPhpLimit:upload_max_filesize'],
+            'no limit in PHP'              => [['max' => '2048', 'maxmin' => '2048', 'maxphptoshow' => '', 'maxphptoshowparam' => ''], $dolibarr],
+            'upload_max_filesize no limit' => [['max' => '20000', 'maxmin' => 8192, 'maxphptoshow' => '', 'maxphptoshowparam' => ''], 'EntityImportPhpLimit:post_max_size'],
+        ];
+    }
+
+    /**
+     * @dataProvider uploadLimitProvider
+     *
+     * @param array<string, int|string> $maxFileSize Result of getMaxFileSizeArray()
+     * @param string                    $expected    Settings to name
+     */
+    public function testUploadLimitNamesTheSettingThatBlocks(array $maxFileSize, string $expected): void
+    {
+        global $conf;
+
+        // The stub of the bootstrap returns the key alone, the name of the PHP setting is needed here
+        $langs = new class ('', $conf) extends Translate {
+            /**
+             * @param mixed $key
+             * @param mixed ...$args
+             */
+            public function transnoentities($key, ...$args): string
+            {
+                return implode(':', array_merge([$key], $args));
+            }
+        };
+
+        $this->assertSame($expected, saturne_entity_transfer_upload_limit($maxFileSize, $langs));
     }
 
     // ─── saturne_entity_transfer_is_external_module ───────────────────────────

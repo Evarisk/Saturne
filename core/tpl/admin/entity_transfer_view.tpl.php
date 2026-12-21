@@ -168,7 +168,9 @@ print load_fiche_titre($langs->trans('EntityImport'), '', '');
 </div>
 
 <?php
-print '<form name="entityImport" id="entityImport" action="' . $_SERVER['PHP_SELF'] . '" enctype="multipart/form-data" method="POST">';
+// Over post_max_size PHP drops the whole form, token included: with uploadform Dolibarr says the
+// file is too large instead of refusing the page for a missing token
+print '<form name="entityImport" id="entityImport" action="' . $_SERVER['PHP_SELF'] . '?uploadform=1" enctype="multipart/form-data" method="POST">';
 print '<input type="hidden" name="token" value="' . newToken() . '">';
 print '<input type="hidden" name="action" value="importEntity">';
 
@@ -205,10 +207,7 @@ print '<input type="submit" class="button reposition" name="entityImportSubmit" 
 
 if ($maxFileSize['maxmin'] > 0) {
     print '<br><span class="opacitymedium">' . $langs->trans('MaxSize') . ' : ' . dol_print_size($maxFileSize['maxmin'] * 1024, 1, 1);
-    if (!empty($maxFileSize['maxphptoshowparam'])) {
-        print ' (' . $maxFileSize['maxphptoshowparam'] . ')';
-    }
-    print '</span>';
+    print '<br>' . dol_escape_htmltag(saturne_entity_transfer_upload_limit($maxFileSize, $langs)) . '</span>';
 }
 
 print '</td>';

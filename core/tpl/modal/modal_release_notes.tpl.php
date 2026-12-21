@@ -19,7 +19,7 @@
 /**
  * \file    core/tpl/modal/modal_release_notes.tpl.php
  * \ingroup saturne
- * \brief   Modal of the release notes of a module: its releases on GitHub, filtered by words and period, the notes of
+ * \brief   Modal of the release notes of a module: its releases on GitHub, filtered by words and year, the notes of
  *          the one selected. Filled on opening by js/modules/releaseNotes.js from core/ajax/release_notes.php
  */
 
@@ -29,11 +29,6 @@
  * Objects  : $modModule
  * Variable : $moduleName
  */
-
-$releaseNotesMonths = [];
-for ($releaseNotesMonth = 1; $releaseNotesMonth <= 12; $releaseNotesMonth++) {
-    $releaseNotesMonths[$releaseNotesMonth] = $langs->transnoentities('Month' . sprintf('%02d', $releaseNotesMonth));
-}
 
 // The %s are filled by the JS: given back as they are, transnoentities() would replace them by nothing
 $releaseNotesTranslations = [
@@ -80,17 +75,9 @@ $releaseNotesTranslations = [
                         <i class="fas fa-search"></i>
                         <input type="search" class="saturne-release-notes__search-input" placeholder="<?php echo dol_escape_htmltag($langs->transnoentities('ReleaseNotesSearch')); ?>" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('ReleaseNotesSearch')); ?>" autocomplete="off">
                     </label>
-                    <div class="saturne-release-notes__period">
-                        <select class="saturne-release-notes__year" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('Year')); ?>">
-                            <option value=""><?php echo $langs->trans('ReleaseNotesAllYears'); ?></option>
-                        </select>
-                        <select class="saturne-release-notes__month" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('Month')); ?>">
-                            <option value=""><?php echo $langs->trans('ReleaseNotesAllMonths'); ?></option>
-                            <?php foreach ($releaseNotesMonths as $releaseNotesMonth => $releaseNotesMonthLabel) : ?>
-                                <option value="<?php echo $releaseNotesMonth; ?>"><?php echo dol_escape_htmltag($releaseNotesMonthLabel); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
+                    <select class="saturne-release-notes__year" aria-label="<?php echo dol_escape_htmltag($langs->transnoentities('Year')); ?>">
+                        <option value=""><?php echo $langs->trans('ReleaseNotesAllYears'); ?></option>
+                    </select>
                     <div class="saturne-release-notes__filters-footer">
                         <span class="saturne-release-notes__count"></span>
                         <button type="button" class="saturne-release-notes__reset" hidden><?php echo $langs->trans('ReleaseNotesResetFilters'); ?></button>

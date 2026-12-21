@@ -63,23 +63,9 @@ $helpUrl = 'FR:Module_' . $moduleName;
 
 saturne_header(0, '', $title . ' ' . $modModule->version, $helpUrl);
 
-// Release notes of every version, read from GitHub when the modal opens (core/tpl/modal/modal_release_notes.tpl.php):
-// always reachable from the title, the notice after an update opens the same modal
-$showReleaseNotes = getDolGlobalInt('SATURNE_SHOW_PATCH_NOTE_FROM_GITHUB') > 0;
-if ($showReleaseNotes) {
-    // The repository stays on the server: the modal only names its module (core/ajax/release_notes.php)
-    $_SESSION['saturne_release_notes_repository'][$moduleName] = !empty($moreParams['specialModuleNameLowerCase']) ? $moreParams['specialModuleNameLowerCase'] : $moduleNameLowerCase;
-
-    $morehtmlright = ($morehtmlright ?? '') . dolGetButtonTitle($langs->trans('ReleaseNotes'), $langs->trans('ShowReleaseNotes'), 'fa fa-bullhorn', '#', '', 1, ['attr' => ['class' => 'saturne-release-notes-open'], 'forcenohideoftext' => 1]);
-}
-
-// The nogreyscale class keeps the module's colored logo visible: Dolibarr v23 applies grayscale(90%) to fiche-title pictos (see style.scss override).
-print load_fiche_titre($title . ' ' . $modModule->version, $morehtmlright ?? '', $moduleNameLowerCase . '_color.png@' . $moduleNameLowerCase, 0, '', 'nogreyscale');
-
 $moduleJustUpdated   = strtoupper($moduleName) . '_JUST_UPDATED';
 $moduleVersion       = strtoupper($moduleName) . '_VERSION';
 $moduleShowPatchNote = strtoupper($moduleName) . '_SHOW_PATCH_NOTE';
-
 
 $moduleUpdateNeededDolibarrVersion = '';
 $moduleUpdateNeededSaturneVersion  = '';
@@ -114,6 +100,23 @@ if (getDolGlobalString($moduleVersion) !== $modModule->version) {
     }
 }
 
+// Release notes of every version, read from GitHub when the modal opens (core/tpl/modal/modal_release_notes.tpl.php).
+// A single button opens it: the one of the notice after an update, then the one of the title once the notice is closed.
+// The title comes after the update above, which turns the notice on
+$showReleaseNotes = getDolGlobalInt('SATURNE_SHOW_PATCH_NOTE_FROM_GITHUB') > 0;
+$showPatchNote    = $showReleaseNotes && getDolGlobalInt($moduleShowPatchNote) > 0;
+if ($showReleaseNotes) {
+    // The repository stays on the server: the modal only names its module (core/ajax/release_notes.php)
+    $_SESSION['saturne_release_notes_repository'][$moduleName] = !empty($moreParams['specialModuleNameLowerCase']) ? $moreParams['specialModuleNameLowerCase'] : $moduleNameLowerCase;
+
+    if (!$showPatchNote) {
+        $morehtmlright = ($morehtmlright ?? '') . dolGetButtonTitle($langs->trans('ReleaseNotes'), $langs->trans('ShowReleaseNotes'), 'fa fa-bullhorn', '#', '', 1, ['attr' => ['class' => 'saturne-release-notes-open'], 'forcenohideoftext' => 1]);
+    }
+}
+
+// The nogreyscale class keeps the module's colored logo visible: Dolibarr v23 applies grayscale(90%) to fiche-title pictos (see style.scss override).
+print load_fiche_titre($title . ' ' . $modModule->version, $morehtmlright ?? '', $moduleNameLowerCase . '_color.png@' . $moduleNameLowerCase, 0, '', 'nogreyscale');
+
 if (dol_strlen($moduleUpdateNeededDolibarrVersion) > 0) : ?>
     <div class="wpeo-notice notice-warning">
         <div class="notice-content">
@@ -145,7 +148,7 @@ if (getDolGlobalInt($moduleJustUpdated) === 1) : ?>
     <?php dolibarr_set_const($db, $moduleJustUpdated, 0, 'integer', 0, '', $conf->entity);
 endif;
 
-if ($showReleaseNotes && getDolGlobalInt($moduleShowPatchNote) > 0) : ?>
+if ($showPatchNote) : ?>
     <div class="wpeo-notice notice-info">
         <input type="hidden" name="token" value="<?php echo newToken(); ?>">
         <div class="notice-content">
