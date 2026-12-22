@@ -62,6 +62,13 @@ $subaction = GETPOST('subaction', 'aZ09');
 $moduleName = GETPOST('module_name', 'alpha');
 $subDir     = GETPOST('sub_dir', 'alpha');
 
+// Folder of the demonstration blocks of the page, the only one they store into
+$targetModule = 'saturne';
+$targetSubDir = 'test_medias';
+if (in_array($action, ['uploadPhoto', 'add_audio', 'delete_audio'], true) && ($moduleName !== $targetModule || $subDir !== $targetSubDir)) {
+    $action = '';
+}
+
 if ($action == 'uploadPhoto' && !empty($moduleName) && !empty($conf->global->MAIN_UPLOAD_DOC)) {
     $moduleNameLowerCase = dol_strtolower($moduleName);
     $uploadDir           = !empty($conf->$moduleNameLowerCase->dir_output)
@@ -137,8 +144,6 @@ $serverLimit = preg_replace('/^\s*(\d+)\s*m$/i', '$1 Mo', $serverLimit);
 $serverLimit = preg_replace('/^\s*(\d+)\s*g$/i', '$1 Go', $serverLimit);
 $maxFiles      = ini_get('max_file_uploads');
 
-$targetModule    = 'saturne';
-$targetSubDir    = 'test_medias';
 $uploadDirRaw    = !empty($conf->$targetModule->dir_output)
     ? $conf->$targetModule->dir_output
     : $conf->ecm->dir_output . '/' . $targetModule;
