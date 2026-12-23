@@ -128,7 +128,13 @@ class SaturneDashboard
         print '<input type="hidden" name="token" value="' . newToken() . '">';
         print '<input type="hidden" name="action" value="view">';
 
-        if (!empty($dashboardXlsxExportAvailable)) {
+        // An empty dashboard, such as the one of a module whose features are all turned off, has nothing to export
+        $hasContent = false;
+        foreach (['widgets', 'graphs', 'lists'] as $contentType) {
+            $hasContent = $hasContent || !empty(array_filter($dashboards[$contentType] ?? []));
+        }
+
+        if ($hasContent && !empty($dashboardXlsxExportAvailable)) {
             // The export link keeps the parameters of the page, such as the object the dashboard is about
             $exportParams = array_merge(array_diff_key($_GET, ['action' => 1, 'token' => 1]), ['action' => 'export_xlsx', 'token' => newToken()]);
             print '<div class="flex flex-row justify-end dashboard-xlsx-export">';
