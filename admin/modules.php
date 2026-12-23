@@ -141,7 +141,7 @@ foreach ($features as $featureKey => $feature) {
         'label'           => $langs->transnoentities($labelKey),
         'description'     => $langs->transnoentities($labelKey . 'Description'),
         'enabled'         => $enabled,
-        'usage'           => $usage[$featureKey] === null ? '' : $langs->transnoentities($labelKey . 'Usage', $usage[$featureKey]),
+        'usage'           => $usage[$featureKey] === null ? '' : $langs->transnoentities($labelKey . 'Usage', (string) $usage[$featureKey]),
         'isUnused'        => in_array($featureKey, $unusedKeys, true),
         'hasMissingKey'   => $enabled && $feature['setupKey'] !== '' && getDolGlobalString($feature['setupKey']) === '',
         'missingFeatures' => implode(', ', $missingFeatures),
