@@ -287,4 +287,15 @@ class TicketLibTest extends TestCase
         $this->assertSame(-1, saturne_ticket_set_status($ticket, $this->userWith(['write']), $this->langs(), Ticket::STATUS_CLOSED, $errors));
         $this->assertSame(['ErrorTicketLocked'], $errors);
     }
+
+    // ─── Quick event: names kept for the modules (Digirisk) ───────────────────
+
+    public function testQuickEventNamesOfTheTicketCardStillAnswerForTheModules(): void
+    {
+        $langs = $this->langs();
+
+        $this->assertFalse(saturne_ticket_can_add_quick_event($this->userWith([]), $this->ticketIn(Ticket::STATUS_READ)));
+        $this->assertSame(saturne_quick_event_get_types($langs), saturne_ticket_get_quick_event_types($langs));
+        $this->assertFileExists(__DIR__ . '/../../../core/tpl/ticket/ticket_quick_event_modal.tpl.php');
+    }
 }

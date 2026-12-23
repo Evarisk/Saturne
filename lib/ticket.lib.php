@@ -131,3 +131,38 @@ function saturne_ticket_set_status(Ticket $ticket, User $user, Translate $langs,
 
     return 1;
 }
+
+/**
+ * Tell whether the user may trace an event on a ticket from the card.
+ *
+ * Kept for the modules that show the quick event on a ticket page of their own (Digirisk).
+ *
+ * @deprecated Use saturne_quick_event_can_add() (lib/quickevent.lib.php)
+ *
+ * @param  User   $user   Current user
+ * @param  Ticket $ticket Ticket shown on the card
+ * @return bool           True if the quick event button and modal are shown
+ */
+function saturne_ticket_can_add_quick_event(User $user, Ticket $ticket): bool
+{
+    require_once __DIR__ . '/quickevent.lib.php';
+
+    return saturne_quick_event_can_add($user, $ticket);
+}
+
+/**
+ * Return the event types offered by the quick event modal of a ticket.
+ *
+ * Kept for the modules that show the quick event on a ticket page of their own (Digirisk).
+ *
+ * @deprecated Use saturne_quick_event_get_types() (lib/quickevent.lib.php)
+ *
+ * @param  Translate $langs Translation object
+ * @return array<string, array{label: string, icon: string}> Types keyed by c_actioncomm code
+ */
+function saturne_ticket_get_quick_event_types(Translate $langs): array
+{
+    require_once __DIR__ . '/quickevent.lib.php';
+
+    return saturne_quick_event_get_types($langs);
+}

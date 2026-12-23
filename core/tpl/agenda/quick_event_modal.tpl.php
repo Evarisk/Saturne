@@ -28,14 +28,17 @@
  * Objects   : $form, $object (object shown on the card)
  * Variables : $quickEventCard (saturne_quick_event_get_card()), $quickEventTypes (saturne_quick_event_get_types(), the
  *             first one is picked by default)
+ * Optional  : $quickEventUrl (URL of the core card the form is posted to, for a module that shows the object on a page of
+ *             its own; the current page by default)
  */
 
 // A contact has no ref: its name stands for it, as in its banner
-$quickEventObjectLabel = $object->element === 'contact' ? $object->getFullName($langs) : (string) $object->ref; ?>
+$quickEventObjectLabel = $object->element === 'contact' ? $object->getFullName($langs) : (string) $object->ref;
+$quickEventAction      = $quickEventUrl ?? $_SERVER['PHP_SELF'] . '?id=' . ((int) $object->id); ?>
 
 <!-- The form wraps the modal: the layout of .modal-container relies on its direct children. js/modules/quickEvent.js
      posts it to the card, then reads again the parts of the page listed in data-zones -->
-<form method="POST" action="<?php echo dol_escape_htmltag($_SERVER['PHP_SELF'] . '?id=' . ((int) $object->id)); ?>" class="saturne-quick-event-form" data-error="<?php echo dol_escape_htmltag($langs->trans('Error')); ?>" data-zones="<?php echo dol_escape_htmltag(json_encode($quickEventCard['zones'])); ?>">
+<form method="POST" action="<?php echo dol_escape_htmltag($quickEventAction); ?>" class="saturne-quick-event-form" data-error="<?php echo dol_escape_htmltag($langs->trans('Error')); ?>" data-zones="<?php echo dol_escape_htmltag(json_encode($quickEventCard['zones'])); ?>">
     <input type="hidden" name="token" value="<?php echo newToken(); ?>">
     <input type="hidden" name="action" value="<?php echo SATURNE_QUICK_EVENT_ACTION; ?>">
 

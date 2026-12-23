@@ -121,6 +121,8 @@ window.saturne.cardAction.refresh = function(url, zones, callback) {
             window.saturne.cardAction.initNewContent($(replaced));
             // Lets a module apply again what it does to these parts on page load
             $(document).trigger('saturne:cardRefreshed', [$(replaced)]);
+            // Name of the event before 23.19.0, when only the ticket card had these actions: Digirisk listens to it
+            $(document).trigger('saturne:ticketCardRefreshed', [$(replaced)]);
 
             if (typeof callback === 'function') {
                 callback();
