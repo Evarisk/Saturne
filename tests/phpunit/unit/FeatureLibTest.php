@@ -60,6 +60,7 @@ PHP
         );
 
         require_once __DIR__ . '/../../../lib/feature.lib.php';
+        require_once __DIR__ . '/../../../lib/linked_object.lib.php';
     }
 
     /**
@@ -282,6 +283,22 @@ PHP
         $this->assertSame($weather, $menus[3]['enabled']);
         $this->assertSame('isModEnabled(\'featuretest\')', $menus[4]['enabled']);
         $this->assertSame($sale, $menus[7]['enabled']);
+    }
+
+    public function testObjectsOfAFeatureTurnedOffAreNotOffered(): void
+    {
+        $linkableObjects = [
+            'product' => ['create_url' => 'product/card.php'],
+            'sale'    => ['create_url' => 'custom/featuretest/view/sale.php'],
+            'line'    => ['create_url' => '', 'list_url' => 'custom/featuretest/view/sale/list.php'],
+            'move'    => ['create_url' => ''],
+        ];
+
+        $this->assertSame($linkableObjects, saturne_filter_offered_linkable_objects($linkableObjects));
+
+        $this->turnOff('sale');
+
+        $this->assertSame(['product', 'move'], array_keys(saturne_filter_offered_linkable_objects($linkableObjects)));
     }
 
     // ─── Unused features ─────────────────────────────────────────────────────

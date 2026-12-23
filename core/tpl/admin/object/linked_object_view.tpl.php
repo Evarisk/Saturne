@@ -54,7 +54,8 @@ if ($permissiontowrite) {
 }
 print '</td></tr>';
 
-foreach ($linkableObjects as $objectType => $objectMetadata) {
+// The page acts on the same objects for « All » and « None »
+foreach (saturne_filter_offered_linkable_objects($linkableObjects) as $objectType => $objectMetadata) {
     $isEnabled   = in_array($objectType, $enabledObjectTypes, true);
     $objectLabel = $langs->trans($objectMetadata['langs']);
     $linkCount   = $linkedObjectUsage[$objectType]['links'];
