@@ -642,19 +642,49 @@ SaturneEcosystemDoliWPshop             = Connect your WPshop WordPress store to 
 
 # Contribution - Contribution
 SaturneContributingTitle               = Contribute to Saturne
-SaturneContributingHelp                = Saturne is free software. Report a problem, suggest an idea, or send your fix.
+SaturneContributingHelp                = Saturne is free software, developed in the open on GitHub. A problem, an idea or a fix: everything starts with an issue.
 SaturneContributingReport              = Report a problem
 SaturneContributingIssues              = Open issues
 SaturneContributingSource              = Source code
-SaturneContributingSteps               = Suggest a change
+SaturneContributingSteps               = The path of a change
+SaturneContributingStepsHelp           = On a real example: a fix of the lists, from December 2026.
+SaturneContributingExample             = See its pull request
 SaturneContributingStepIssue           = Open an issue
-SaturneContributingStepIssueHelp       = Describe the problem or the need. Its number is used in every next step.
-SaturneContributingStepBranch          = Create a branch
-SaturneContributingStepBranchHelp      = From an up-to-date develop. One branch per issue: feat, fix, rework, chore, docs or style.
+SaturneContributingStepIssueHelp       = The element concerned in brackets, then what happens and what is expected. Its number is used in every next step. No customer data, as the repository is public.
+SaturneContributingStepBranch          = Create a branch in your fork
+SaturneContributingStepBranchHelp      = From an up-to-date develop. One issue, one branch, one pull request. The repository itself accepts no branch.
 SaturneContributingStepCommit          = Commit
-SaturneContributingStepCommitHelp      = The number of the issue, the element changed, the type, then what the commit does.
-SaturneContributingStepPullRequest     = Open a pull request
-SaturneContributingStepPullRequestHelp = To develop, with screenshots if the screen changes. This line closes the issue once merged.
+SaturneContributingStepCommitHelp      = The number of the issue, the element changed, the type, then what changes, in French or in English.
+SaturneContributingStepPullRequest     = Open the pull request to develop
+SaturneContributingStepPullRequestHelp = What changes, how it was tested, and screenshots if the screen changes. This line closes the issue once merged.
+SaturneContributingStepMerge           = Wait for green, then merge
+SaturneContributingStepMergeHelp       = The checks start on their own and block the merge while any of them is red. The team merges outside contributions.
+SaturneContributingStepRelease         = Publish the version
+SaturneContributingStepReleaseHelp     = The team moves develop to main and sets a tag: the zip and the release notes come out. Saturne comes out before the modules that depend on it.
+
+# Commits and labels - Commits et étiquettes
+SaturneContributingTypes               = Commit types
+SaturneContributingTypeFix             = A fix
+SaturneContributingTypeFeat            = Something new
+SaturneContributingTypeRework          = An existing part reworked
+SaturneContributingTypeStyle           = Formatting only
+SaturneContributingTypeDocs            = Documentation
+SaturneContributingTypeChore           = Checks, tooling and versions
+SaturneContributingLabels              = Labels of an issue
+SaturneContributingLabelKind           = A defect, or an improvement
+SaturneContributingLabelPoints         = The estimated effort, in points
+SaturneContributingLabelPriority       = The priority: P1 urgent, P4 low
+SaturneContributingLabelDomain         = The area, when there is one
+
+# Rules - Règles
+SaturneContributingRules               = Rules to follow
+SaturneContributingRuleReuse           = Reuse what Saturne already has before writing something new.
+SaturneContributingRuleCompatibility   = Keep hooks and public methods as they are: every module calls them.
+SaturneContributingRuleInline          = No style and no JavaScript in PHP and HTML: they go to css/scss and js/modules.
+SaturneContributingRuleSeparation      = No SQL in views, no HTML in classes, no computing in templates.
+SaturneContributingRuleTranslation     = Every text goes through the language files: French, English and German.
+SaturneContributingRuleToken           = A security token on every form, action and AJAX call: Dolibarr 24 refuses the others.
+SaturneContributingRuleComment         = Code comments in English, above the line, to say why.
 
 # Naming - Nommage
 SaturneContributingNaming              = Naming
@@ -664,29 +694,22 @@ SaturneContributingNamingVariable      = Variables
 SaturneContributingNamingFunction      = Library functions
 SaturneContributingNamingAttribute     = Attributes of an object
 SaturneContributingNamingAction        = Actions
-SaturneContributingNamingFile          = Files
-
-# Rules - Règles
-SaturneContributingRules               = Rules to follow
-SaturneContributingRuleReuse           = Reuse what Saturne already has before writing something new.
-SaturneContributingRuleInline          = No style and no JavaScript in PHP and HTML: they go to css/scss and js/modules.
-SaturneContributingRuleSeparation      = No SQL in views, no HTML in classes, no computing in templates.
-SaturneContributingRuleTranslation     = Every text goes through the language files: French, English and German.
-SaturneContributingRuleToken           = A security token on every form, action and AJAX call.
+SaturneContributingNamingFile          = PHP files
+SaturneContributingNamingScript        = JavaScript files
 
 # Checks - Contrôles
 SaturneContributingChecks              = Before opening the pull request
-SaturneContributingChecksHelp          = To run in the Saturne directory. The checks run again on every pull request.
-SaturneContributingCheckBuild          = Build the CSS and the JavaScript
+SaturneContributingChecksHelp          = In the Saturne directory, with PHP 8.1, after npm install and composer install. The same checks run on the pull request, plus Phan.
+SaturneContributingCheckBuild          = Build, then commit the .min files
 SaturneContributingCheckStyle          = PHP style (PSR-12)
-SaturneContributingCheckScript         = JavaScript check
 SaturneContributingCheckToken          = Security tokens
+SaturneContributingCheckScript         = JavaScript check
 SaturneContributingCheckAnalysis       = PHP analysis
 SaturneContributingCheckTests          = Unit tests
 
 # Classes to reuse - Classes à réutiliser
 SaturneContributingBlocks              = What to reuse
-SaturneContributingBlocksHelp          = A module extending these classes only declares what is specific to it.
+SaturneContributingBlocksHelp          = A module relying on them only declares what is specific to it.
 SaturneContributingBlockObject         = A business object: create, read, update, delete, link and search.
 SaturneContributingBlockDocuments      = The documents of an object, generated from a template.
 SaturneContributingBlockSignature      = The attendants of an object, their attendance and their signature.
@@ -695,6 +718,9 @@ SaturneContributingBlockDashboard      = A dashboard: figures, charts and lists.
 SaturneContributingBlockApi            = The REST API of the objects of a module.
 SaturneContributingBlockExport         = The Excel export of a list.
 SaturneContributingBlockViews          = The shared pages: list, agenda, documents, media, notes, attendants, schedules.
+SaturneContributingBlockMedias         = The photos and files of an object: camera, gallery and media library.
+SaturneContributingBlockFeatures       = The parts of a module that each entity turns on or off.
+SaturneContributingBlockTheme          = The colours and components of the theme, which each module can adapt.
 
 #
 # Modules page - admin/modules.php (lib/feature.lib.php)

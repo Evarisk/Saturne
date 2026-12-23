@@ -28,6 +28,8 @@
 /**
  * Editors of the ecosystem, with their modules in the order of their page
  *
+ * The logo of an editor is an image in the img directory of Saturne, and leads to its website.
+ *
  * Keys of a module:
  * - name:        name shown
  * - descriptors: class of the descriptor by directory of the module. Several when the module changed name: an
@@ -39,13 +41,15 @@
  *
  * The purpose of a module is the translation SaturneEcosystem<Name of the descriptor without mod>.
  *
- * @return array<string, array{name: string, email: string, github: string, modules: array<string, array{name: string, descriptors: array<string, string>, repository: string, logo?: string, icon?: string, wiki?: string}>}>
+ * @return array<string, array{name: string, logo: string, website: string, email: string, github: string, modules: array<string, array{name: string, descriptors: array<string, string>, repository: string, logo?: string, icon?: string, wiki?: string}>}>
  */
 function saturne_ecosystem_editors(): array
 {
     return [
         'evarisk' => [
             'name'    => 'Evarisk',
+            'logo'    => 'ecosystem/evarisk.png',
+            'website' => 'https://evarisk.com',
             'email'   => 'technique@evarisk.com',
             'github'  => 'https://github.com/Evarisk',
             'modules' => [
@@ -116,6 +120,8 @@ function saturne_ecosystem_editors(): array
         ],
         'eoxia' => [
             'name'    => 'Eoxia',
+            'logo'    => 'ecosystem/eoxia.svg',
+            'website' => 'https://www.eoxia.com',
             'email'   => 'technique@eoxia.com',
             'github'  => 'https://github.com/Eoxia',
             'modules' => [
@@ -237,20 +243,47 @@ function saturne_ecosystem_module_state(DoliDB $db, array $module): array
 /**
  * How to contribute to Saturne, for the contribution page
  *
- * The code, the names and the commands stand as they are typed; the rest is a key of translation.
+ * The code, the names and the commands stand as they are typed; the rest is a key of translation. The steps follow one
+ * real change, whose pull request is the example.
  *
- * @return array{steps: list<array{label: string, help: string, code: string}>, naming: list<array{label: string, form: string, example: string}>, rules: list<string>, checks: list<array{command: string, help: string}>, blocks: list<array{name: string, icon: string, help: string, path: string}>}
+ * @return array{example: string, steps: list<array{label: string, help: string, code: string}>, types: list<array{codes: list<string>, help: string}>, labels: list<array{codes: list<string>, help: string}>, rules: list<string>, naming: list<array{label: string, form: string, example: string}>, checks: list<array{command: string, help: string}>, blocks: list<array{name: string, icon: string, help: string, path: string}>}
  */
 function saturne_contributing_guide(): array
 {
     return [
-        'steps'  => [
-            ['label' => 'SaturneContributingStepIssue', 'help' => 'SaturneContributingStepIssueHelp', 'code' => '#503'],
-            ['label' => 'SaturneContributingStepBranch', 'help' => 'SaturneContributingStepBranchHelp', 'code' => 'fix/503-mail-eventpro'],
-            ['label' => 'SaturneContributingStepCommit', 'help' => 'SaturneContributingStepCommitHelp', 'code' => '#503 [EventPro] fix: build the return url before the template'],
-            ['label' => 'SaturneContributingStepPullRequest', 'help' => 'SaturneContributingStepPullRequestHelp', 'code' => 'Closes #503'],
+        'example' => 'https://github.com/Evarisk/Saturne/pull/2174',
+        'steps'   => [
+            ['label' => 'SaturneContributingStepIssue', 'help' => 'SaturneContributingStepIssueHelp', 'code' => '[Liste] Un champ à choix non renseigné affiche la première valeur'],
+            ['label' => 'SaturneContributingStepBranch', 'help' => 'SaturneContributingStepBranchHelp', 'code' => 'fix/2173-inline-select-empty'],
+            ['label' => 'SaturneContributingStepCommit', 'help' => 'SaturneContributingStepCommitHelp', 'code' => '#2173 [List] fix: un champ à choix non renseigné reste vide'],
+            ['label' => 'SaturneContributingStepPullRequest', 'help' => 'SaturneContributingStepPullRequestHelp', 'code' => 'Closes #2173'],
+            ['label' => 'SaturneContributingStepMerge', 'help' => 'SaturneContributingStepMergeHelp', 'code' => 'phpcs, jshint, phpstan, phan, phpunit'],
+            ['label' => 'SaturneContributingStepRelease', 'help' => 'SaturneContributingStepReleaseHelp', 'code' => 'develop → main → X.Y.Z'],
         ],
-        'naming' => [
+        'types'   => [
+            ['codes' => ['fix'], 'help' => 'SaturneContributingTypeFix'],
+            ['codes' => ['feat', 'add'], 'help' => 'SaturneContributingTypeFeat'],
+            ['codes' => ['rework'], 'help' => 'SaturneContributingTypeRework'],
+            ['codes' => ['style'], 'help' => 'SaturneContributingTypeStyle'],
+            ['codes' => ['docs'], 'help' => 'SaturneContributingTypeDocs'],
+            ['codes' => ['ci', 'chore'], 'help' => 'SaturneContributingTypeChore'],
+        ],
+        'labels'  => [
+            ['codes' => ['Bug', 'Enhancement'], 'help' => 'SaturneContributingLabelKind'],
+            ['codes' => ['1', '2', '3', '5', '8'], 'help' => 'SaturneContributingLabelPoints'],
+            ['codes' => ['P1', 'P2', 'P3', 'P4'], 'help' => 'SaturneContributingLabelPriority'],
+            ['codes' => ['IHM', 'JS', 'Translation'], 'help' => 'SaturneContributingLabelDomain'],
+        ],
+        'rules'   => [
+            'SaturneContributingRuleReuse',
+            'SaturneContributingRuleCompatibility',
+            'SaturneContributingRuleInline',
+            'SaturneContributingRuleSeparation',
+            'SaturneContributingRuleTranslation',
+            'SaturneContributingRuleToken',
+            'SaturneContributingRuleComment',
+        ],
+        'naming'  => [
             ['label' => 'SaturneContributingNamingClass', 'form' => 'PascalCase', 'example' => 'SaturneObject'],
             ['label' => 'SaturneContributingNamingMethod', 'form' => 'camelCase', 'example' => 'fetchSignatories()'],
             ['label' => 'SaturneContributingNamingVariable', 'form' => 'camelCase', 'example' => '$moduleName'],
@@ -258,23 +291,17 @@ function saturne_contributing_guide(): array
             ['label' => 'SaturneContributingNamingAttribute', 'form' => 'snake_case', 'example' => '$object->date_creation'],
             ['label' => 'SaturneContributingNamingAction', 'form' => 'snake_case', 'example' => 'add_signature'],
             ['label' => 'SaturneContributingNamingFile', 'form' => 'snake_case', 'example' => 'saturne_functions.lib.php'],
+            ['label' => 'SaturneContributingNamingScript', 'form' => 'camelCase', 'example' => 'mediaGallery.js'],
         ],
-        'rules'  => [
-            'SaturneContributingRuleReuse',
-            'SaturneContributingRuleInline',
-            'SaturneContributingRuleSeparation',
-            'SaturneContributingRuleTranslation',
-            'SaturneContributingRuleToken',
-        ],
-        'checks' => [
-            ['command' => 'npm install && npm run build', 'help' => 'SaturneContributingCheckBuild'],
+        'checks'  => [
+            ['command' => 'npm run build', 'help' => 'SaturneContributingCheckBuild'],
             ['command' => 'phpcs --standard=.phpcs.xml --extensions=php --ignore=vendor,node_modules,css,js .', 'help' => 'SaturneContributingCheckStyle'],
-            ['command' => 'jshint js/modules/*.js', 'help' => 'SaturneContributingCheckScript'],
             ['command' => 'php dev/ci/csrf-token.php', 'help' => 'SaturneContributingCheckToken'],
+            ['command' => 'npx jshint js/modules/*.js', 'help' => 'SaturneContributingCheckScript'],
             ['command' => 'vendor/bin/phpstan analyse --memory-limit=512M', 'help' => 'SaturneContributingCheckAnalysis'],
             ['command' => 'vendor/bin/phpunit --configuration tests/phpunit/phpunittest.xml', 'help' => 'SaturneContributingCheckTests'],
         ],
-        'blocks' => [
+        'blocks'  => [
             ['name' => 'SaturneObject', 'icon' => 'fas fa-cube', 'help' => 'SaturneContributingBlockObject', 'path' => 'class/saturneobject.class.php'],
             ['name' => 'SaturneDocuments', 'icon' => 'fas fa-file-pdf', 'help' => 'SaturneContributingBlockDocuments', 'path' => 'class/saturnedocuments.class.php'],
             ['name' => 'SaturneSignature', 'icon' => 'fas fa-signature', 'help' => 'SaturneContributingBlockSignature', 'path' => 'class/saturnesignature.class.php'],
@@ -283,6 +310,9 @@ function saturne_contributing_guide(): array
             ['name' => 'SaturneApi', 'icon' => 'fas fa-plug', 'help' => 'SaturneContributingBlockApi', 'path' => 'class/saturneapi.class.php'],
             ['name' => 'SaturneListXlsxExport', 'icon' => 'fas fa-file-excel', 'help' => 'SaturneContributingBlockExport', 'path' => 'class/saturnelistxlsxexport.class.php'],
             ['name' => 'view/', 'icon' => 'fas fa-window-maximize', 'help' => 'SaturneContributingBlockViews', 'path' => 'view'],
+            ['name' => 'medias.lib.php', 'icon' => 'fas fa-camera', 'help' => 'SaturneContributingBlockMedias', 'path' => 'lib/medias.lib.php'],
+            ['name' => 'feature.lib.php', 'icon' => 'fas fa-puzzle-piece', 'help' => 'SaturneContributingBlockFeatures', 'path' => 'lib/feature.lib.php'],
+            ['name' => 'css/scss/theme/', 'icon' => 'fas fa-palette', 'help' => 'SaturneContributingBlockTheme', 'path' => 'css/scss/theme'],
         ],
     ];
 }

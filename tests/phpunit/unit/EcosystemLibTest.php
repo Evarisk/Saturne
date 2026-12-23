@@ -115,6 +115,14 @@ class EcosystemLibTest extends TestCase
 
     // ─── saturne_ecosystem_editors ────────────────────────────────────────────
 
+    public function testEveryEditorHasALogoShippedWithSaturne(): void
+    {
+        foreach (saturne_ecosystem_editors() as $key => $editor) {
+            $this->assertFileExists(__DIR__ . '/../../../img/' . $editor['logo'], $key);
+            $this->assertStringStartsWith('https://', $editor['website'], $key);
+        }
+    }
+
     public function testEveryModuleHasALogoShippedWithSaturneOrAnIcon(): void
     {
         foreach (saturne_ecosystem_editors() as $editor) {

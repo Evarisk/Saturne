@@ -21,6 +21,13 @@
     gap: 12px 24px;
   }
 
+  .saturne-information__brand img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 40px;
+  }
+
   .saturne-information__intro {
     flex: 1 1 380px;
   }
@@ -35,6 +42,11 @@
     color: $theme-muted;
     font-size: 13px;
     line-height: 1.45;
+
+    a {
+      color: $theme-primary;
+      font-weight: 600;
+    }
   }
 
   .saturne-information__links {
@@ -90,8 +102,9 @@
     list-style: none;
   }
 
+  // Three columns at most: the six steps fill their rows
   .saturne-information__grid--steps {
-    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(280px, 30%)), 1fr));
   }
 
   .saturne-information-card {
@@ -268,6 +281,19 @@
 
     > span {
       flex: 1;
+    }
+  }
+
+  .saturne-information__row--words {
+    > dt {
+      display: flex;
+      flex: 0 0 190px;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    > dd {
+      flex: 1 1 200px;
     }
   }
 
