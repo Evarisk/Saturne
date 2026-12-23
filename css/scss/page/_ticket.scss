@@ -1,6 +1,7 @@
 @use '../variable/variable' as *;
 
-// Shortcuts of the core ticket card (ticket/card.php): status list of the banner badge and quick event modal.
+// Shortcut of the core ticket card (ticket/card.php): status list of the banner badge. Its quick event modal is
+// styled with the other cards, in _quick-event.scss.
 // The card is a core page without any .mod-* class on its body: every rule hangs on a class of its own.
 
 // Status badge of the banner, turned into the list of the statuses the ticket can switch to
@@ -68,88 +69,6 @@
     &:focus-visible {
       background: rgba(0, 0, 0, 0.06);
       outline: none;
-    }
-  }
-}
-
-// Modal tracing an event that happened outside Dolibarr
-.saturne-ticket-quick-event {
-  .modal-container {
-    max-width: 640px;
-    height: auto;
-  }
-
-  .modal-content {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1em;
-    padding-top: 0.5em;
-    padding-bottom: 0.5em;
-    text-align: left;
-  }
-
-  &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4em;
-
-    input[type="text"],
-    textarea {
-      width: 100%;
-      box-sizing: border-box;
-    }
-
-    textarea {
-      min-height: 9em;
-    }
-  }
-
-  &__label {
-    font-weight: 600;
-  }
-
-  &__types {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5em;
-  }
-
-  &__type {
-    position: relative;
-
-    // Hidden but still focusable: the arrow keys move from one type to the next
-    input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    span {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45em;
-      padding: 0.45em 0.95em;
-      border: 1px solid #d8dde3;
-      border-radius: 6px;
-      background: #fff;
-      cursor: pointer;
-      transition: all 0.15s ease-out;
-    }
-
-    &:hover span {
-      border-color: $color__primary-css;
-    }
-
-    input:checked + span {
-      border-color: $color__primary-css;
-      background: rgba($color__primary, 0.1);
-      color: $color__primary-css;
-      font-weight: 600;
-    }
-
-    input:focus-visible + span {
-      outline: 2px solid $color__primary-css;
-      outline-offset: 2px;
     }
   }
 }

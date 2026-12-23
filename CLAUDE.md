@@ -47,7 +47,7 @@ htdocs/custom/saturne/
 │   ├── ajax/       # AJAX endpoints
 │   ├── tpl/        # Reusable TPL fragments (banner_actions, medias, …)
 │   └── triggers/   # Dolibarr event triggers
-├── css/scss/       # SCSS source → compiled to css/saturne.min.css
+├── css/scss/       # SCSS source → compiled to css/saturne.min.css (another entry point <name>.scss → css/saturne-<name>.min.css)
 ├── js/modules/     # JS feature modules → compiled to js/saturne.min.js
 ├── lib/            # snake_case PHP utility functions
 ├── view/           # Generic views (saturne_list.php, saturne_document.php, …)

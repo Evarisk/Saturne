@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * Build the compiled assets of a Saturne module: css/<module>.min.css and js/<module>.min.js.
+ * Build the compiled assets of a Saturne module: css/<module>.min.css and js/<module>.min.js,
+ * plus css/<module>-<name>.min.css for each other entry point css/scss/<name>.scss.
  *
  * Replaces the gulp 4 chain, unmaintained since 2019, by the two tools that actually do the
  * work: sass compiles the stylesheet, esbuild minifies both outputs. See Saturne#1613.
@@ -46,7 +47,6 @@ if (moduleName === 'saturne') {
     moduleRoot = fs.existsSync(siblingPath) ? siblingPath : path.join(__dirname, '..');
 }
 
-const scssEntry = path.join(moduleRoot, 'css/scss/style.scss');
 const scssDir   = path.join(moduleRoot, 'css/scss');
 const jsEntry   = path.join(moduleRoot, 'js/' + moduleName + '.js');
 const jsDir     = path.join(moduleRoot, 'js/modules');
@@ -74,27 +74,48 @@ function jsSources() {
 }
 
 /**
- * Compile css/scss/style.scss into css/<module>.min.css.
+ * The stylesheets to compile: every file of css/scss/ that is not a partial, each to its own target
  *
- * Only style.scss is compiled, the other files of css/scss/ being partials it imports. The
- * gulp chain used to hand every non partial file to sass and write them all to the same
- * destination, where the last one won - harmless as long as there is exactly one entry point,
- * which is the case in every module, but not something to carry over.
+ * style.scss is the stylesheet of the module, css/<module>.min.css. Another entry point is a smaller
+ * one for pages that must not get the whole stylesheet, css/<module>-<name>.min.css.
+ *
+ * @return {{source: string, target: string}[]} Absolute paths, empty when there is no stylesheet
+ */
+function cssEntries() {
+    if (!fs.existsSync(scssDir)) {
+        return [];
+    }
+
+    return fs.readdirSync(scssDir)
+        .filter(file => file.endsWith('.scss') && !file.startsWith('_'))
+        .sort()
+        .map(file => ({
+            source: path.join(scssDir, file),
+            target: path.join(moduleRoot, 'css/' + moduleName + (file === 'style.scss' ? '' : '-' + path.basename(file, '.scss')) + '.min.css')
+        }));
+}
+
+/**
+ * Compile the stylesheets of css/scss/ into css/.
  *
  * @return {Promise<string>} What was done, for the console
  */
 async function buildCss() {
-    if (!fs.existsSync(scssEntry)) {
-        return 'css: skipped, no css/scss/style.scss';
+    const entries = cssEntries();
+    if (entries.length === 0) {
+        return 'css: skipped, no stylesheet in css/scss/';
     }
 
-    const compiled  = sass.compile(scssEntry, { loadPaths: [scssDir], style: 'expanded' });
-    const minified  = await esbuild.transform(compiled.css, { loader: 'css', minify: true, legalComments: 'none' });
-    const target    = path.join(moduleRoot, 'css/' + moduleName + '.min.css');
+    const reports = await Promise.all(entries.map(async ({ source, target }) => {
+        const compiled = sass.compile(source, { loadPaths: [scssDir], style: 'expanded' });
+        const minified = await esbuild.transform(compiled.css, { loader: 'css', minify: true, legalComments: 'none' });
 
-    fs.writeFileSync(target, minified.code);
+        fs.writeFileSync(target, minified.code);
 
-    return 'css: ' + path.basename(target) + ' (' + minified.code.length + ' bytes)';
+        return path.basename(target) + ' (' + minified.code.length + ' bytes)';
+    }));
+
+    return 'css: ' + reports.join(', ');
 }
 
 /**

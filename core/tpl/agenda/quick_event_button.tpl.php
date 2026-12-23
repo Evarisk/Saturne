@@ -17,9 +17,9 @@
  */
 
 /**
- * \file    core/tpl/ticket/ticket_quick_event_button.tpl.php
+ * \file    core/tpl/agenda/quick_event_button.tpl.php
  * \ingroup saturne
- * \brief   Template of the "Add an event" button of the ticket card, opening ticket_quick_event_modal.tpl.php
+ * \brief   Template of the "Add an event" button of a core card, opening quick_event_modal.tpl.php
  */
 
 /**
@@ -28,6 +28,6 @@
  */ ?>
 
 <span class="butAction modal-open">
-    <input type="hidden" class="modal-options" data-modal-to-open="saturne-ticket-quick-event">
-    <i class="fas fa-calendar-plus pictofixedwidth"></i><?php echo $langs->trans('TicketQuickEvent'); ?>
+    <input type="hidden" class="modal-options" data-modal-to-open="saturne-quick-event">
+    <i class="fas fa-calendar-plus pictofixedwidth"></i><?php echo $langs->trans('QuickEvent'); ?>
 </span>

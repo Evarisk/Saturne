@@ -85,7 +85,7 @@ jobs:
           # a missing path. Keep the bundles that exist on disk or are already tracked, so a
           # bundle deleted by the build still stages as a deletion.
           bundles=""
-          for bundle in css/${{ inputs.module }}.min.css js/${{ inputs.module }}.min.js; do
+          for bundle in css/${{ inputs.module }}.min.css css/${{ inputs.module }}-*.min.css js/${{ inputs.module }}.min.js; do
             if [ -e "$bundle" ] || git ls-files --error-unmatch "$bundle" >/dev/null 2>&1; then
               bundles="$bundles $bundle"
             fi
