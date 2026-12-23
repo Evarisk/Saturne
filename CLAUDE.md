@@ -97,7 +97,7 @@ function mymodule_feature_groups(): array
 $this->menu = saturne_feature_add_menu_conditions('mymodule', $this->menu);
 saturne_feature_choose('mymodule', getDolGlobalString('MYMODULE_VERSION') == '');
 ```
-Language keys: `MymoduleFeatureMap`, `MymoduleFeatureMapDescription`. What the module adds to pages of others (hooks, jobs) tests `saturne_feature_enabled('mymodule', 'map')` itself.
+Language keys: `MymoduleFeatureMap`, `MymoduleFeatureMapDescription`. What the module adds to pages of others (hooks, jobs) tests `saturne_feature_enabled('mymodule', 'map')` itself. Its extra fields take `saturne_feature_condition('mymodule', ['map'])` in their `enabled`. Every page, tab and block belongs to a feature, so that nothing is left of the module but its home page and its settings once all of them are off.
 
 ---
 

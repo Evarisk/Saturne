@@ -424,9 +424,25 @@ function saturne_feature_filter_head(array $head): array
  */
 function saturne_feature_menu_condition(string $moduleNameLowerCase, string $url, string $enabled = ''): string
 {
+    $owners = saturne_feature_owners($moduleNameLowerCase, saturne_feature_split_url($url, $moduleNameLowerCase));
+
+    return saturne_feature_condition($moduleNameLowerCase, array_merge($owners['pages'], $owners['links']), $enabled);
+}
+
+/**
+ * Conditions to add to anything Dolibarr evaluates at each page (menu entry, extra field...), for it to follow features
+ *
+ * An extra field that is off keeps its values: it is only no longer shown nor asked for.
+ *
+ * @param  string   $moduleNameLowerCase Module
+ * @param  string[] $keys                Features that must all be on
+ * @param  string   $enabled             Condition there already
+ * @return string                        Conditions starting with &&, empty without any feature
+ */
+function saturne_feature_condition(string $moduleNameLowerCase, array $keys, string $enabled = ''): string
+{
     $features = saturne_features($moduleNameLowerCase);
-    $owners   = saturne_feature_owners($moduleNameLowerCase, saturne_feature_split_url($url, $moduleNameLowerCase));
-    $keys     = array_merge($owners['pages'], $owners['links']);
+    $keys     = array_values(array_intersect($keys, array_keys($features)));
 
     // The list grows with the features required, themselves looked at in turn
     for ($i = 0; $i < count($keys); $i++) {

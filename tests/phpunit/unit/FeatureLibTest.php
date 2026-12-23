@@ -249,6 +249,13 @@ PHP
         $this->assertSame('', saturne_feature_menu_condition('featuretest', '/featuretest/index.php'));
     }
 
+    public function testConditionOfAnythingElseIsAskedByFeature(): void
+    {
+        $this->assertSame(' && !getDolGlobalInt(\'FEATURETEST_FEATURE_MOBILE_HIDDEN\') && !getDolGlobalInt(\'FEATURETEST_FEATURE_SALE_HIDDEN\')', saturne_feature_condition('featuretest', ['mobile']));
+        $this->assertSame('', saturne_feature_condition('featuretest', ['unknown']));
+        $this->assertSame('', saturne_feature_condition('nomodule', ['mobile']));
+    }
+
     public function testTitleOfTheMenuFollowsItsEntries(): void
     {
         $entry = function (string $url, string $fkMenu = 'fk_mainmenu=featuretest'): array {
