@@ -62,6 +62,24 @@ function saturne_filter_linkable_objects(array $objectsMetadata, array $excluded
 }
 
 /**
+ * Keep only the linkable objects an admin page offers : those of a feature turned off are left out
+ *
+ * For the list and its « All » and « None » links only. The synchronisation of the tabs, hooks and extrafields needs
+ * every object : those left out keep their choice and their values, back with their feature.
+ *
+ * @param  array<string, array<string, mixed>> $linkableObjects Result of saturne_filter_linkable_objects()
+ * @return array<string, array<string, mixed>>                  Subset of $linkableObjects, keys kept
+ */
+function saturne_filter_offered_linkable_objects(array $linkableObjects): array
+{
+    require_once __DIR__ . '/feature.lib.php';
+
+    return array_filter($linkableObjects, function (array $objectMetadata): bool {
+        return saturne_feature_url_visible((string) (($objectMetadata['create_url'] ?? '') ?: ($objectMetadata['list_url'] ?? '')));
+    });
+}
+
+/**
  * Get the object types whose link is enabled by configuration
  *
  * @param  array<string, array<string, mixed>> $linkableObjects Result of saturne_filter_linkable_objects()
