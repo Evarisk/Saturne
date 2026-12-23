@@ -64,6 +64,7 @@ $help_url = 'FR:Module_Saturne';
 
 if ($tabEditors[$tabName] !== '') {
     $editor         = saturne_ecosystem_editors()[$tabEditors[$tabName]];
+    $editorLogoUrl  = dol_buildpath('/saturne/img/' . $editor['logo'], 1);
     $enabledCards   = [];
     $disabledCards  = [];
     $availableCards = [];

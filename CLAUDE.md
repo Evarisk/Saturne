@@ -355,16 +355,11 @@ poste (#1607). Aucun sourcemap n'est produit.
 
 ### Git et assets compilés
 
-- **Deux régimes, selon ce que le dépôt autorise au robot :**
-  - `mode: commit` (Saturne, reedcrm) — la CI compile et pousse les `.min` elle-même sur `main` ou
-    `develop`, donc ne pas les commiter à la main ;
-  - `mode: verify` (Digirisk) — le ruleset du dépôt exige une pull request pour toutes les refs, donc
-    `github-actions[bot]` ne peut rien pousser. Les `.min` **sont commités à la main dans la PR**, et
-    la CI se contente de recompiler pour vérifier qu'ils correspondent aux sources.
-  Un run vert en mode `commit` ne prouve rien à lui seul : l'étape sort en 0 dès qu'il n'y a rien à
-  commiter.
-- `git update-index --assume-unchanged` sur les `.min` fait sauter les recompilations du radar : à
-  réserver au mode `commit`, il fait manquer un `.min` à commiter dans les dépôts en mode `verify`
+- **Les `.min` se commitent à la main, dans la PR**, pour Saturne comme pour les modules : les rulesets
+  exigent une pull request pour toutes les refs, `github-actions[bot]` ne peut donc rien pousser. Le contrôle
+  `verify` recompile et passe au rouge si les `.min` commités ne correspondent pas aux sources.
+  Le `mode: commit` de `build-assets-reusable.yml` ne sert plus à aucun de nos dépôts.
+- Ne pas poser `git update-index --assume-unchanged` sur les `.min` : il en fait manquer au commit
 - Use `npm ci` in CI (reproducible installs from lock file), `npm install` locally
 
 ---
@@ -430,7 +425,9 @@ EditorConfig is picked up automatically by most editors (VSCode, PhpStorm, etc.)
 **Branch**: `{type}/{issue-number}-{short-description}`
 → `fix/503-mail-eventpro`, `feat/478-menu-reorder`
 
-**Never commit directly to `main` or `develop`.** Dev branch: `develop`. PR required with ≥1 reviewer.
+**Never commit directly to `main` or `develop`.** Dev branch: `develop`. The repository accepts neither a new branch nor a direct push: work from a fork, through a PR.
+
+**Merge**: no review is required, the checks `phpcs`, `jshint`, `phpstan`, `phan` and `phpunit` are. Once everything is green the author merges; the team merges outside contributions.
 
 **One issue = one branch = one PR.** Never mix multiple issues in a single branch or PR.
 
@@ -454,7 +451,11 @@ EditorConfig is picked up automatically by most editors (VSCode, PhpStorm, etc.)
 
 **Issue labels**:
 - **Story points** — add a Fibonacci label to every issue: `0`, `1`, `2`, `3`, `5`, `8`, `13`, `21`
-- **PWA** — add the `PWA` label to issues related to the Progressive Web App feature
+- **Kind** — `Bug` or `Enhancement`
+- **Priority** — `P1` (urgent) to `P4` (low)
+- **Area**, when there is one — `IHM`, `JS`, `Translation`, `PWA` (in the repositories that have it)…
+
+The contribution page (`admin/information.php`, content in `saturne_contributing_guide()`) says the same to outside contributors: keep both in step.
 
 ---
 

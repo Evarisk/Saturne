@@ -22,12 +22,13 @@
  * \brief   Modules of an editor: one card per module, the ones of this installation first
  *
  * Rendered by admin/information.php (inherits its scope).
- * Expects: $langs, $editor, $enabledCount, $cardGroups.
+ * Expects: $langs, $editor, $editorLogoUrl, $enabledCount, $cardGroups.
  */
 
 ?>
 <div class="saturne-information">
     <div class="saturne-information__head">
+        <a class="saturne-information__brand" href="<?php echo $editor['website']; ?>" target="_blank" rel="noopener noreferrer"><img src="<?php echo dol_escape_htmltag($editorLogoUrl); ?>" alt="<?php echo $editor['name']; ?>"></a>
         <div class="saturne-information__intro">
             <div class="saturne-information__title"><?php echo $langs->trans('SaturneEcosystemEnabledCount', $enabledCount, count($editor['modules'])); ?></div>
             <div class="saturne-information__help"><?php echo $langs->trans('SaturneEcosystemHelp', $editor['name']); ?></div>

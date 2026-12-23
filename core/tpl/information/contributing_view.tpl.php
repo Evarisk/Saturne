@@ -19,7 +19,7 @@
 /**
  * \file    core/tpl/information/contributing_view.tpl.php
  * \ingroup saturne
- * \brief   How to contribute to Saturne: report a problem, steps, conventions, checks, and what the modules reuse
+ * \brief   How to contribute to Saturne: path of a change, commit types and issue labels, rules, checks, and what the modules reuse
  *
  * Rendered by admin/information.php (inherits its scope).
  * Expects: $langs, $guide, $repositoryUrl.
@@ -40,6 +40,7 @@
     </div>
 
     <h3 class="saturne-information__group"><?php echo $langs->trans('SaturneContributingSteps'); ?></h3>
+    <p class="saturne-information__help"><?php echo $langs->trans('SaturneContributingStepsHelp'); ?> <a href="<?php echo $guide['example']; ?>" target="_blank" rel="noopener noreferrer"><?php echo $langs->trans('SaturneContributingExample'); ?></a></p>
     <ol class="saturne-information__grid saturne-information__grid--steps">
         <?php foreach ($guide['steps'] as $index => $step) : ?>
             <li class="saturne-information-card">
@@ -54,6 +55,31 @@
     </ol>
 
     <div class="saturne-information__columns">
+        <?php foreach (['SaturneContributingTypes' => $guide['types'], 'SaturneContributingLabels' => $guide['labels']] as $wordsLabel => $words) : ?>
+            <section>
+                <h3 class="saturne-information__group"><?php echo $langs->trans($wordsLabel); ?></h3>
+                <dl class="saturne-information__panel">
+                    <?php foreach ($words as $word) : ?>
+                        <div class="saturne-information__row saturne-information__row--words">
+                            <dt>
+                                <?php foreach ($word['codes'] as $code) : ?>
+                                    <code class="saturne-information__code"><?php echo $code; ?></code>
+                                <?php endforeach; ?>
+                            </dt>
+                            <dd><?php echo $langs->trans($word['help']); ?></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
+            </section>
+        <?php endforeach; ?>
+        <section>
+            <h3 class="saturne-information__group"><?php echo $langs->trans('SaturneContributingRules'); ?></h3>
+            <ul class="saturne-information__panel">
+                <?php foreach ($guide['rules'] as $rule) : ?>
+                    <li class="saturne-information__row"><i class="fas fa-check"></i><span><?php echo $langs->trans($rule); ?></span></li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
         <section>
             <h3 class="saturne-information__group"><?php echo $langs->trans('SaturneContributingNaming'); ?></h3>
             <dl class="saturne-information__panel">
@@ -64,14 +90,6 @@
                     </div>
                 <?php endforeach; ?>
             </dl>
-        </section>
-        <section>
-            <h3 class="saturne-information__group"><?php echo $langs->trans('SaturneContributingRules'); ?></h3>
-            <ul class="saturne-information__panel">
-                <?php foreach ($guide['rules'] as $rule) : ?>
-                    <li class="saturne-information__row"><i class="fas fa-check"></i><span><?php echo $langs->trans($rule); ?></span></li>
-                <?php endforeach; ?>
-            </ul>
         </section>
     </div>
 
