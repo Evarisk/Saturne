@@ -46,7 +46,7 @@ ReadOnlyAdminAccessMessage  = Sie können diese Einstellungen lesen, aber nicht 
 ModuleSettings                           = Einstellungen
 ModuleSetup                              = Modulkonfiguration %s
 Contributing                             = Mitwirken
-SaturneModule                            = Modul %s
+SaturneModule                            = %s-Module
 GeneralConfig                            = Allgemeine Konfiguration
 ConfigData                               = Konfigurierbare Daten von %s
 Configs                                  = Konfigurierbare Daten: %s
@@ -595,3 +595,97 @@ UserQuickCreateCreated       = Benutzer %s angelegt
 
 # Session
 SessionExpiredNothingSaved = Ihre Sitzung ist abgelaufen: Es wurde nichts gespeichert. Laden Sie die Seite neu, um sich wieder anzumelden, und versuchen Sie es erneut.
+
+#
+# Ecosystem - Écosystème
+#
+
+# State of the modules - État des modules
+SaturneEcosystemEnabledCount           = Aktivierte Module: %s von %s
+SaturneEcosystemHelp                   = Die Dolibarr-Module von %s: was auf Ihrer Installation läuft und was Sie ergänzen können.
+SaturneEcosystemSupport                = Support kontaktieren
+SaturneEcosystemDemo                   = Demo ausprobieren
+SaturneEcosystemDemoHelp               = Benutzername: demo, Passwort: demo
+SaturneEcosystemInstalledGroup         = Auf Ihrer Installation
+SaturneEcosystemAvailableGroup         = Zum Hinzufügen
+SaturneEcosystemEnabled                = Aktiviert
+SaturneEcosystemDisabled               = Nicht aktiviert
+SaturneEcosystemSetup                  = Einrichten
+SaturneEcosystemEnable                 = Aktivieren
+SaturneEcosystemDownload               = Herunterladen
+SaturneEcosystemDocumentation          = Dokumentation
+SaturneEcosystemNews                   = Neuigkeiten
+
+# Purpose of the modules - À quoi servent les modules
+SaturneEcosystemDigiriskDolibarr       = Bewerten Sie berufliche Risiken und halten Sie Gefährdungsbeurteilung, Präventionspläne und Unfälle aktuell.
+SaturneEcosystemDigiQuali              = Prüfen Sie Geräte, Produkte und Fahrzeuge mit eigenen Prüfbögen und behalten Sie jede Prüfung im Blick.
+SaturneEcosystemDoliopi                = Organisieren Sie Besprechungen, Schulungen und Audits: Teilnehmer, Anwesenheitslisten, Bescheinigungen.
+SaturneEcosystemDoliSIRH               = Vereinfachen Sie die Zeiterfassung und erstellen Sie die Stundenzettel des Monats.
+SaturneEcosystemDoliCar                = Verwalten Sie einen Fuhrpark: Wartung, Reparaturen und Abrechnung der Leistungen.
+SaturneEcosystemGMAO                   = Verwalten Sie die Wartung Ihrer Geräte über die Tickets.
+SaturneEcosystemDigiBoard              = Bündeln Sie die Zahlen von Digirisk, DigiQuali und den anderen Anwendungen in einem Dashboard.
+SaturneEcosystemDoliSecu               = Finden und beheben Sie Sicherheitsprobleme Ihres Dolibarr.
+SaturneEcosystemSaturne                = Die gemeinsame Basis der Evarisk- und Eoxia-Module. Sie wird vor ihnen installiert.
+SaturneEcosystemReedCRM                = Vereinfachen Sie Ihren Vertrieb: Verkaufschancen mit wenigen Feldern, Erinnerungen und Anrufe.
+SaturneEcosystemDoliLetter             = Versenden Sie Briefe und Dokumente per Post oder E-Mail und archivieren Sie jeden Versand.
+SaturneEcosystemEasyURL                = Erstellen Sie Kurzlinks und QR-Codes zu Ihren Angeboten, Bestellungen und Rechnungen.
+SaturneEcosystemFraispro               = Ordnen Sie jede Zeile Ihrer Spesenabrechnungen einer Kundenrechnung zu, mit Ihrer Marge.
+SaturneEcosystemEzCompta               = Führen Sie eine vereinfachte Buchhaltung in Dolibarr.
+SaturneEcosystemPriseo                 = Vergleichen Sie Ihre Preise mit denen Ihrer Mitbewerber.
+SaturneEcosystemDoliWPshop             = Verbinden Sie Ihren WordPress-Shop WPshop mit Dolibarr: Produkte, Partner, Bestellungen und Zahlungen.
+
+# Contribution - Contribution
+SaturneContributingTitle               = Zu Saturne beitragen
+SaturneContributingHelp                = Saturne ist freie Software. Melden Sie ein Problem, schlagen Sie eine Idee vor oder senden Sie Ihre Korrektur.
+SaturneContributingReport              = Problem melden
+SaturneContributingIssues              = Offene Issues
+SaturneContributingSource              = Quellcode
+SaturneContributingSteps               = Eine Änderung vorschlagen
+SaturneContributingStepIssue           = Ein Issue eröffnen
+SaturneContributingStepIssueHelp       = Beschreiben Sie das Problem oder den Bedarf. Die Nummer wird in allen weiteren Schritten verwendet.
+SaturneContributingStepBranch          = Einen Branch anlegen
+SaturneContributingStepBranchHelp      = Von einem aktuellen develop aus. Ein Branch pro Issue: feat, fix, rework, chore, docs oder style.
+SaturneContributingStepCommit          = Committen
+SaturneContributingStepCommitHelp      = Die Nummer des Issues, das geänderte Element, der Typ, dann was der Commit bewirkt.
+SaturneContributingStepPullRequest     = Einen Pull Request eröffnen
+SaturneContributingStepPullRequestHelp = Gegen develop, mit Screenshots bei sichtbaren Änderungen. Diese Zeile schließt das Issue beim Merge.
+
+# Naming - Nommage
+SaturneContributingNaming              = Benennung
+SaturneContributingNamingClass         = Klassen
+SaturneContributingNamingMethod        = Methoden
+SaturneContributingNamingVariable      = Variablen
+SaturneContributingNamingFunction      = Bibliotheksfunktionen
+SaturneContributingNamingAttribute     = Attribute eines Objekts
+SaturneContributingNamingAction        = Aktionen
+SaturneContributingNamingFile          = Dateien
+
+# Rules - Règles
+SaturneContributingRules               = Regeln
+SaturneContributingRuleReuse           = Vorhandene Saturne-Bausteine nutzen, bevor neue geschrieben werden.
+SaturneContributingRuleInline          = Kein Style und kein JavaScript in PHP und HTML: Beides gehört in css/scss und js/modules.
+SaturneContributingRuleSeparation      = Kein SQL in Views, kein HTML in Klassen, keine Berechnungen in Templates.
+SaturneContributingRuleTranslation     = Alle Texte stehen in den Sprachdateien: Französisch, Englisch und Deutsch.
+SaturneContributingRuleToken           = Ein Sicherheitstoken in jedem Formular, jeder Aktion und jedem AJAX-Aufruf.
+
+# Checks - Contrôles
+SaturneContributingChecks              = Vor dem Eröffnen des Pull Requests
+SaturneContributingChecksHelp          = Im Saturne-Verzeichnis auszuführen. Die Prüfungen laufen bei jedem Pull Request erneut.
+SaturneContributingCheckBuild          = CSS und JavaScript kompilieren
+SaturneContributingCheckStyle          = PHP-Stil (PSR-12)
+SaturneContributingCheckScript         = JavaScript-Prüfung
+SaturneContributingCheckToken          = Sicherheitstoken
+SaturneContributingCheckAnalysis       = PHP-Analyse
+SaturneContributingCheckTests          = Unit-Tests
+
+# Classes to reuse - Classes à réutiliser
+SaturneContributingBlocks              = Bausteine zum Wiederverwenden
+SaturneContributingBlocksHelp          = Ein Modul, das diese Klassen erweitert, deklariert nur das, was ihm eigen ist.
+SaturneContributingBlockObject         = Ein Geschäftsobjekt: Anlegen, Lesen, Ändern, Löschen, Link und Suche.
+SaturneContributingBlockDocuments      = Die Dokumente eines Objekts, aus einer Vorlage erzeugt.
+SaturneContributingBlockSignature      = Die Teilnehmer eines Objekts, ihre Anwesenheit und Unterschrift.
+SaturneContributingBlockSchedules      = Die einem Objekt zugeordneten Zeiten, Tag für Tag.
+SaturneContributingBlockDashboard      = Ein Dashboard: Kennzahlen, Diagramme und Listen.
+SaturneContributingBlockApi            = Die REST-API der Objekte eines Moduls.
+SaturneContributingBlockExport         = Der Excel-Export einer Liste.
+SaturneContributingBlockViews          = Die gemeinsamen Seiten: Liste, Agenda, Dokumente, Medien, Notizen, Teilnehmer, Zeiten.

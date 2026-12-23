@@ -132,6 +132,33 @@ if (!function_exists('getDolGlobalString')) {
     }
 }
 
+if (!function_exists('isModEnabled')) {
+    /** @return bool */
+    function isModEnabled(string $module): bool
+    {
+        global $conf;
+        return isset($conf->modules[$module]);
+    }
+}
+
+if (!function_exists('dol_buildpath')) {
+    /**
+     * @param string $path Path from the root of the modules
+     * @param int    $type 0 for a path of the filesystem, looked for in each root as the core does, 1 for a URL
+     * @return string
+     */
+    function dol_buildpath(string $path, int $type = 0): string
+    {
+        global $conf;
+        foreach ($type === 0 ? (array) ($conf->file->dol_document_root ?? []) : [] as $root) {
+            if (file_exists($root . $path)) {
+                return $root . $path;
+            }
+        }
+        return ($type === 0 ? DOL_DOCUMENT_ROOT : '/dolibarr/custom') . $path;
+    }
+}
+
 if (!function_exists('dol_now')) {
     /** @return int */
     function dol_now(string $mode = 'auto'): int
@@ -179,6 +206,9 @@ if (!class_exists('Conf')) {
 
         /** @var stdClass|null Paths of the install: dol_document_root lists the main root and the alternative ones */
         public $file;
+
+        /** @var array<string, string> Enabled modules */
+        public $modules = [];
 
         public function __construct()
         {
