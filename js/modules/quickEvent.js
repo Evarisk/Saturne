@@ -24,16 +24,16 @@
 /**
  * Init quickEvent JS
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  */
 window.saturne.quickEvent = {};
 
 /**
  * QuickEvent init
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  *
  * @return {void}
  */
@@ -44,8 +44,8 @@ window.saturne.quickEvent.init = function() {
 /**
  * QuickEvent events
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  *
  * @return {void}
  */
@@ -56,8 +56,8 @@ window.saturne.quickEvent.event = function() {
 /**
  * Save the event typed in the quick event modal, then read again the parts of the card listed in data-zones
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  *
  * @param  {Event} event Submit of the form of the modal
  * @return {void}
@@ -91,8 +91,8 @@ window.saturne.quickEvent.add = function(event) {
 /**
  * Empty the quick event modal for the next event, dated now again
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  *
  * @param  {jQuery} form Form of the modal
  * @return {void}

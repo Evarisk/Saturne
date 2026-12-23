@@ -33,11 +33,11 @@ jobs:
               run: |
                   # Le staging avant comparaison donne le meme verdict que l'ancienne etape de
                   # commit, y compris pour un module qui garderait ses .min hors de git.
-                  git add --force css/saturne.min.css js/saturne.min.js
+                  git add --force css/saturne.min.css css/saturne-quick-event.min.css js/saturne.min.js
                   if git diff --staged --quiet; then
                     echo "Committed assets match a fresh build."
                     exit 0
                   fi
                   git diff --staged --stat
-                  echo "::error::Committed .min files are stale. Rebuild them with npm run build and commit css/saturne.min.css and js/saturne.min.js."
+                  echo "::error::Committed .min files are stale. Rebuild them with npm run build and commit the .min files of css/ and js/."
                   exit 1

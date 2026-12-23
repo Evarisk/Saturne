@@ -267,9 +267,11 @@ class ActionsSaturne
 
             // The status list of the ticket badge and the quick event modal are built on the Saturne dropdown and modal
             $ticketStatus = $this->isTicketCard($parameters) && saturne_ticket_can_manage_status($user);
+            // The whole stylesheet restyles the page: a card that only has the quick event gets its modal alone
+            $stylesheet = $this->isTicketCard($parameters) ? '/saturne/css/saturne.min.css' : '/saturne/css/saturne-quick-event.min.css';
             if ($ticketStatus || (isModEnabled('agenda') && $user->hasRight('agenda', 'myactions', 'create'))) {
                 $out  = '<!-- Includes CSS added by module saturne -->';
-                $out .= '<link rel="stylesheet" type="text/css" href="' . saturne_asset_full_url('/saturne/css/saturne.min.css') . '">';
+                $out .= '<link rel="stylesheet" type="text/css" href="' . saturne_asset_full_url($stylesheet) . '">';
                 $out .= '<!-- Includes JS added by module saturne -->';
                 $out .= '<script src="' . $saturne_js_url . '"></script>';
 

@@ -1,0 +1,8 @@
+// Stylesheet of the core cards that offer the quick event, compiled to css/saturne-quick-event.min.css.
+//
+// style.scss restyles whole pages: on a card of the core it stacks the two columns below 1600px and brings the
+// theme of the modules. These cards only need the modal, its buttons and the loader.
+@use "modules/modal/modal";
+@use "modules/button/button";
+@use "modules/loader/loader";
+@use "page/quick-event";

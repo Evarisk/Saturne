@@ -25,16 +25,16 @@
 /**
  * Init cardAction JS
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  */
 window.saturne.cardAction = {};
 
 /**
  * Post a form of the card to its Saturne action, which answers in JSON
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  *
  * @param  {jQuery}   form         Form to post
  * @param  {string}   errorMessage Message shown when the answer carries none
@@ -66,8 +66,8 @@ window.saturne.cardAction.post = function(form, errorMessage, onSuccess, onError
 /**
  * Show the errors of an answer, or the fallback message when it has none (a page instead of JSON, a network error)
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  *
  * @param  {Object|undefined} response Answer of the action
  * @param  {string}           fallback Message shown when the answer carries none
@@ -81,8 +81,8 @@ window.saturne.cardAction.notifyErrors = function(response, fallback) {
 /**
  * Read the card again and swap the given parts in place
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  *
  * @param  {string}   url      URL of the card
  * @param  {string[]} zones    Selectors of the parts to swap; a part missing on either side is left as it is
@@ -136,8 +136,8 @@ window.saturne.cardAction.refresh = function(url, zones, callback) {
 /**
  * Bind the tooltips of the swapped parts, as the core does on page load
  *
- * @since   23.12.0
- * @version 23.12.0
+ * @since   23.19.0
+ * @version 23.19.0
  *
  * @param  {jQuery} elements Swapped parts
  * @return {void}
