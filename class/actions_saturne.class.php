@@ -1084,7 +1084,7 @@ class ActionsSaturne
 
                 // Render the inline select for the row with ONLY the real statuses
                 $html .= '<select class="saturne-inline-select" data-field="fk_opp_status" data-element="' . $ceElement . '" data-id="' . $object->id . '">';
-                $html .= '<option value="0">&nbsp;</option>';
+                $html .= '<option value="">&nbsp;</option>';
                 foreach ($this->getOppStatuses() as $line) {
                     $isCurrent = ($object->fk_opp_status == $line->id);
                     // An inactive status is offered only to the project that still carries it

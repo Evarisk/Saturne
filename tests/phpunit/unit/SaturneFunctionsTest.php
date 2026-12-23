@@ -353,4 +353,61 @@ class SaturneFunctionsTest extends TestCase
         $this->assertSame('TabGroupSettings', end($result)['group']['label']);
         $this->assertSame('fas fa-cog', end($result)['group']['picto']);
     }
+
+    /**
+     * Get the entries of an inline select, the selected one marked by a star and the disabled one by a dash.
+     *
+     * @param  array $val   Field definition
+     * @param  mixed $value Recorded value
+     * @return array        Entries
+     */
+    private function inlineSelectEntries(array $val, $value): array
+    {
+        $entries = [];
+        foreach (saturne_get_inline_select_options($val, $value) as $option) {
+            $entries[] = '[' . $option['value'] . ']' . ($option['selected'] ? '*' : '') . ($option['disabled'] ? '-' : '');
+        }
+
+        return $entries;
+    }
+
+    public function testInlineSelectShowsAnEmptyValueAsEmpty(): void
+    {
+        $val = ['type' => 'smallint', 'notnull' => 0, 'arrayofkeyval' => [0 => 'Informative', 1 => 'Mandatory']];
+
+        $this->assertSame(['[]*', '[0]', '[1]'], $this->inlineSelectEntries($val, null));
+        $this->assertSame(['[]*', '[0]', '[1]'], $this->inlineSelectEntries($val, ''));
+    }
+
+    public function testInlineSelectKeepsZeroApartFromEmpty(): void
+    {
+        $val = ['type' => 'smallint', 'notnull' => 0, 'arrayofkeyval' => [0 => 'Informative', 1 => 'Mandatory']];
+
+        $this->assertSame(['[]', '[0]*', '[1]'], $this->inlineSelectEntries($val, 0));
+        $this->assertSame(['[]', '[0]*', '[1]'], $this->inlineSelectEntries($val, '0'));
+        // 0 out of the choices is no more one of them than any other value
+        $this->assertSame(['[]*', '[1]', '[2]'], $this->inlineSelectEntries(['arrayofkeyval' => [1 => 'No', 2 => 'Yes']], 0));
+    }
+
+    public function testInlineSelectShowsAValueOutOfTheChoicesAsEmpty(): void
+    {
+        $this->assertSame(['[]*', '[a]', '[b]'], $this->inlineSelectEntries(['notnull' => -1, 'arrayofkeyval' => ['a' => 'A', 'b' => 'B']], 'c'));
+    }
+
+    public function testInlineSelectOfAMandatoryFieldNeverOffersTheEmptyEntry(): void
+    {
+        $val = ['type' => 'select', 'notnull' => 1, 'arrayofkeyval' => ['control' => 'Control', 'survey' => 'Survey']];
+
+        $this->assertSame(['[control]', '[survey]*'], $this->inlineSelectEntries($val, 'survey'));
+        $this->assertSame(['[]*-', '[control]', '[survey]'], $this->inlineSelectEntries($val, null));
+    }
+
+    public function testInlineSelectKeepsTheEmptyChoiceOfTheField(): void
+    {
+        $val = ['notnull' => 0, 'arrayofkeyval' => ['' => 'Proportional', 'all_or_nothing' => 'AllOrNothing']];
+
+        $this->assertSame(['[]*', '[all_or_nothing]'], $this->inlineSelectEntries($val, null));
+        $this->assertSame(['[]', '[all_or_nothing]*'], $this->inlineSelectEntries($val, 'all_or_nothing'));
+        $this->assertSame('Proportional', saturne_get_inline_select_options($val, null)[0]['label']);
+    }
 }
