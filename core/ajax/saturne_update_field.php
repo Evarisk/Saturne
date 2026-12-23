@@ -113,6 +113,23 @@ if ($action == 'update_field') {
         }
     }
 
+    // The empty entry of a select is an absence of value: a mandatory field refuses it, a numeric column takes NULL.
+    // Written as text it would become 0, often a choice of its own, or be refused by MySQL in strict mode
+    if ($type === 'select' && !$isExtrafield && (string) $value === '') {
+        $fieldInfo = $object->fields[$field];
+        if (($fieldInfo['notnull'] ?? 0) == 1) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'FieldRequired']);
+            $db->close();
+            exit;
+        }
+        if ($object->isInt($fieldInfo) || $object->isFloat($fieldInfo)) {
+            // setValueFrom() writes NULL only for an empty date
+            $value  = null;
+            $format = 'date';
+        }
+    }
+
     if ($isExtrafield) {
         $object->fetch_optionals();
         $object->array_options['options_' . $field] = $value;
