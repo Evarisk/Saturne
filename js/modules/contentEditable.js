@@ -104,6 +104,9 @@ window.saturne.contentEditable.event = function initializeEvents() {
  * @return  {void}
  */
 window.saturne.contentEditable.initFlatpickr = function() {
+  // Dolibarr sets the language of the user on <html>, English takes over when flatpickr does not ship it
+  const lang = document.documentElement.lang;
+
   $('.contenteditable[data-type="datepicker"]').each(function() {
     const $el   = $(this);
     const $wrap = $el.closest('.contenteditable-wrap');
@@ -118,7 +121,7 @@ window.saturne.contentEditable.initFlatpickr = function() {
     const initialDate = window.saturne.utils.parseDateTime($.trim($el.text()));
 
     const fp = flatpickr($fpInput[0], {
-      locale:        'fr',
+      locale:        flatpickr.l10ns[lang] ? lang : 'default',
       enableTime:    true,
       time_24hr:     true,
       dateFormat:    'd/m/Y H:i',
