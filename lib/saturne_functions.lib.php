@@ -1691,6 +1691,36 @@ function saturne_get_inline_edit_type(array $val, string $key): string
 }
 
 /**
+ * Get the options of the inline <select> of a list field holding predefined values.
+ *
+ * A value that is empty, or out of the choices, selects an empty entry: without it the browser shows the first choice,
+ * as if it were recorded. An optional field always offers that entry, a mandatory one shows it without letting it be chosen.
+ *
+ * @param  array $val   Field definition (arrayofkeyval, notnull, ...)
+ * @param  mixed $value Recorded value of the field
+ * @return array        Options, in display order: [['value' => string, 'label' => string, 'selected' => bool, 'disabled' => bool], ...]
+ */
+function saturne_get_inline_select_options(array $val, $value): array
+{
+    $choices     = $val['arrayofkeyval'];
+    $isMandatory = ($val['notnull'] ?? 0) == 1;
+
+    // Compared as strings: 0 is a choice, neither an empty value nor equal to ''
+    $keys     = array_map('strval', array_keys($choices));
+    $selected = in_array((string) $value, $keys, true) ? (string) $value : '';
+
+    $options = [];
+    if (!in_array('', $keys, true) && (!$isMandatory || $selected === '')) {
+        $options[] = ['value' => '', 'label' => '', 'selected' => $selected === '', 'disabled' => $isMandatory];
+    }
+    foreach ($choices as $key => $label) {
+        $options[] = ['value' => (string) $key, 'label' => (string) $label, 'selected' => (string) $key === $selected, 'disabled' => false];
+    }
+
+    return $options;
+}
+
+/**
  * Render a user selection <select> re-using a per-request cached user list.
  *
  * Form::select_dolusers() runs its "list of users" query on every call. Pages that print

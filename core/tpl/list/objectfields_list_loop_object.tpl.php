@@ -165,9 +165,10 @@ while ($i < $iMaxInLoop) {
 
                     if ($inlineType === 'select' && !empty($val['arrayofkeyval']) && is_array($val['arrayofkeyval'])) {
                         print '<select class="saturne-inline-select" data-field="' . dol_escape_htmltag($key) . '" data-element="' . dol_escape_htmltag($object->element ?? '') . '" data-id="' . ((int) $object->id) . '">';
-                        foreach ($val['arrayofkeyval'] as $optKey => $optVal) {
-                            $selected = ((string) ($object->$key ?? '') === (string) $optKey) ? ' selected' : '';
-                            print '<option value="' . dol_escape_htmltag($optKey) . '"' . $selected . '>' . dol_escape_htmltag($langs->trans($optVal)) . '</option>';
+                        foreach (saturne_get_inline_select_options($val, $object->$key ?? '') as $option) {
+                            $optionAttributes = ($option['selected'] ? ' selected' : '') . ($option['disabled'] ? ' disabled hidden' : '');
+                            $optionLabel      = $option['label'] !== '' ? dol_escape_htmltag($langs->trans($option['label'])) : '&nbsp;';
+                            print '<option value="' . dol_escape_htmltag($option['value']) . '"' . $optionAttributes . '>' . $optionLabel . '</option>';
                         }
                         print '</select>';
                     } elseif ($inlineType !== '' && $inlineType !== 'select') {

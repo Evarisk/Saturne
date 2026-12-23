@@ -700,3 +700,32 @@ SaturneContributingBlockDashboard      = Un tableau de bord : indicateurs, graph
 SaturneContributingBlockApi            = L'API REST des objets d'un module.
 SaturneContributingBlockExport         = L'export Excel d'une liste.
 SaturneContributingBlockViews          = Les pages communes : liste, agenda, documents, médias, notes, participants, horaires.
+# Modules page - admin/modules.php (lib/feature.lib.php)
+#
+
+SaturneFeatureModules                = Modules
+SaturneFeatureModulesHelp            = Un module désactivé disparaît des menus, des onglets, du tableau de bord et des réglages. Ses données sont conservées.
+SaturneFeatureEnabledCount           = %s modules actifs sur %s
+SaturneFeatureChoiceEssential        = L'essentiel
+SaturneFeatureChoiceEssentialHelp    = Garder seulement : %s
+SaturneFeatureChoiceEssentialConfirm = Garder ces modules : %s, et désactiver tous les autres ?
+SaturneFeatureChoiceUsed             = Désactiver les modules inutilisés (%s)
+SaturneFeatureChoiceUsedHelp         = Les modules actifs dans lesquels rien n'a été saisi
+SaturneFeatureChoiceAll              = Tout activer
+SaturneFeatureSetup                  = Réglages
+SaturneFeatureNeeds                  = Nécessite : %s
+SaturneFeatureNeedsDolibarr          = Nécessite le module Dolibarr « %s »
+SaturneFeatureNeedsKey               = Clé d'accès à renseigner
+SaturneFeatureNeverUsed              = Jamais utilisé
+SaturneFeatureIsDisabled             = Le module « %s » est désactivé
+SaturneFeatureIsDisabledHelp         = Ses données sont conservées : elles réapparaissent dès qu'il est activé.
+SaturneFeatureIsDisabledAskAdmin     = Demandez à votre administrateur de l'activer si vous en avez besoin.
+SaturneFeatureEnable                 = Activer ce module
+SaturneFeatureSeeModules             = Voir les modules
+SaturneFeatureDolibarrAgenda         = Événements/Agenda
+SaturneFeatureDolibarrExpedition     = Expéditions
+SaturneFeatureDolibarrInvoice        = Factures et avoirs
+SaturneFeatureDolibarrPrelevement    = Règlement par prélèvement
+SaturneFeatureDolibarrProject        = Projets
+SaturneFeatureDolibarrPropal         = Propositions commerciales
+SaturneFeatureDolibarrTicket         = Tickets

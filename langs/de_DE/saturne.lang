@@ -689,3 +689,32 @@ SaturneContributingBlockDashboard      = Ein Dashboard: Kennzahlen, Diagramme un
 SaturneContributingBlockApi            = Die REST-API der Objekte eines Moduls.
 SaturneContributingBlockExport         = Der Excel-Export einer Liste.
 SaturneContributingBlockViews          = Die gemeinsamen Seiten: Liste, Agenda, Dokumente, Medien, Notizen, Teilnehmer, Zeiten.
+# Modules page - admin/modules.php (lib/feature.lib.php)
+#
+
+SaturneFeatureModules                = Module
+SaturneFeatureModulesHelp            = Ein deaktiviertes Modul verschwindet aus den Menüs, den Reitern, dem Dashboard und den Einstellungen. Seine Daten bleiben erhalten.
+SaturneFeatureEnabledCount           = %s von %s Modulen aktiv
+SaturneFeatureChoiceEssential        = Das Wesentliche
+SaturneFeatureChoiceEssentialHelp    = Nur behalten: %s
+SaturneFeatureChoiceEssentialConfirm = Diese Module behalten: %s, und alle anderen deaktivieren?
+SaturneFeatureChoiceUsed             = Ungenutzte Module deaktivieren (%s)
+SaturneFeatureChoiceUsedHelp         = Die aktiven Module, in denen nichts erfasst wurde
+SaturneFeatureChoiceAll              = Alle aktivieren
+SaturneFeatureSetup                  = Einstellungen
+SaturneFeatureNeeds                  = Benötigt: %s
+SaturneFeatureNeedsDolibarr          = Benötigt das Dolibarr-Modul „%s“
+SaturneFeatureNeedsKey               = Zugangsschlüssel fehlt
+SaturneFeatureNeverUsed              = Nie genutzt
+SaturneFeatureIsDisabled             = Das Modul „%s“ ist deaktiviert
+SaturneFeatureIsDisabledHelp         = Seine Daten bleiben erhalten: Sie erscheinen wieder, sobald es aktiviert ist.
+SaturneFeatureIsDisabledAskAdmin     = Bitten Sie Ihren Administrator, es zu aktivieren, wenn Sie es benötigen.
+SaturneFeatureEnable                 = Dieses Modul aktivieren
+SaturneFeatureSeeModules             = Module anzeigen
+SaturneFeatureDolibarrAgenda         = Ereignisse/Agenda
+SaturneFeatureDolibarrExpedition     = Lieferungen
+SaturneFeatureDolibarrInvoice        = Rechnungen und Gutschriften
+SaturneFeatureDolibarrPrelevement    = Zahlung per Lastschrift
+SaturneFeatureDolibarrProject        = Projekte
+SaturneFeatureDolibarrPropal         = Angebote
+SaturneFeatureDolibarrTicket         = Tickets

@@ -693,3 +693,32 @@ SaturneContributingBlockDashboard      = A dashboard: figures, charts and lists.
 SaturneContributingBlockApi            = The REST API of the objects of a module.
 SaturneContributingBlockExport         = The Excel export of a list.
 SaturneContributingBlockViews          = The shared pages: list, agenda, documents, media, notes, attendants, schedules.
+# Modules page - admin/modules.php (lib/feature.lib.php)
+#
+
+SaturneFeatureModules                = Modules
+SaturneFeatureModulesHelp            = A disabled module disappears from the menus, the tabs, the dashboard and the settings. Its data is kept.
+SaturneFeatureEnabledCount           = %s modules enabled out of %s
+SaturneFeatureChoiceEssential        = Essentials
+SaturneFeatureChoiceEssentialHelp    = Keep only: %s
+SaturneFeatureChoiceEssentialConfirm = Keep these modules: %s, and turn off all the others?
+SaturneFeatureChoiceUsed             = Disable the unused modules (%s)
+SaturneFeatureChoiceUsedHelp         = The enabled modules in which nothing has been entered
+SaturneFeatureChoiceAll              = Enable all
+SaturneFeatureSetup                  = Settings
+SaturneFeatureNeeds                  = Requires: %s
+SaturneFeatureNeedsDolibarr          = Requires the Dolibarr module "%s"
+SaturneFeatureNeedsKey               = Access key to fill in
+SaturneFeatureNeverUsed              = Never used
+SaturneFeatureIsDisabled             = The module "%s" is disabled
+SaturneFeatureIsDisabledHelp         = Its data is kept: it comes back as soon as the module is enabled.
+SaturneFeatureIsDisabledAskAdmin     = Ask your administrator to enable it if you need it.
+SaturneFeatureEnable                 = Enable this module
+SaturneFeatureSeeModules             = See the modules
+SaturneFeatureDolibarrAgenda         = Events/Agenda
+SaturneFeatureDolibarrExpedition     = Shipments
+SaturneFeatureDolibarrInvoice        = Invoices and credit notes
+SaturneFeatureDolibarrPrelevement    = Payment by direct debit
+SaturneFeatureDolibarrProject        = Projects
+SaturneFeatureDolibarrPropal         = Commercial proposals
+SaturneFeatureDolibarrTicket         = Tickets
