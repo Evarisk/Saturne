@@ -55,7 +55,7 @@ require_once __DIR__ . '/dolibarr.lib.php';
  */
 function saturne_header(int $load_media_gallery = 0, string $head = '', string $title = '', string $help_url = '', string $target = '', int $disablejs = 0, int $disablehead = 0, array $arrayofjs = [], array $arrayofcss = [], string $morequerystring = '', string $morecssonbody = '', string $replacemainareaby = '', int $disablenofollow = 0, int $disablenoindex = 0)
 {
-    global $mediaGalleryAjax, $moduleNameLowerCase, $subaction, $user;
+    global $langs, $mediaGalleryAjax, $moduleNameLowerCase, $subaction, $user;
 
     // The media library belongs to the logged in users of the module: a public page keeps what the
     // flag also loads (the signature pad), never the library nor its actions
@@ -82,7 +82,7 @@ function saturne_header(int $load_media_gallery = 0, string $head = '', string $
     if (file_exists($absoluteCssPath)) {
         $cssList[] = '/' . $relativeCssPath;
     }
-    $cssList[] = 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css';
+    $cssList[] = '/saturne/js/includes/flatpickr/flatpickr.min.css';
 
     // Assets are versioned here and not only by the llxHeader hook, as public pages may reach llxHeader() without any hook context
     $arrayofcss = array_map('saturne_htmlhead_asset_url', array_unique(array_merge($arrayofcss ?? [], $cssList)));
@@ -99,8 +99,13 @@ function saturne_header(int $load_media_gallery = 0, string $head = '', string $
     if (file_exists($absoluteJsPath)) {
         $jsList[] = '/' . $relativeJsPath;
     }
-    $jsList[] = 'https://cdn.jsdelivr.net/npm/flatpickr';
-    $jsList[] = 'https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js';
+    $jsList[] = '/saturne/js/includes/flatpickr/flatpickr.min.js';
+
+    // English is built into flatpickr, any other language is a file of its l10n folder
+    $flatpickrLocalePath = '/saturne/js/includes/flatpickr/l10n/' . substr($langs->defaultlang, 0, 2) . '.js';
+    if (file_exists(dol_buildpath($flatpickrLocalePath))) {
+        $jsList[] = $flatpickrLocalePath;
+    }
 
     $arrayofjs = array_map('saturne_htmlhead_asset_url', array_unique(array_merge($arrayofjs ?? [], $jsList)));
 

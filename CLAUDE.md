@@ -149,6 +149,7 @@ Remove obvious comments that only restate what the code does — a good comment 
 saturne_header(); // auto-loads saturne.min.css + saturne.min.js
                   // also loads {module}.min.css and {module}.min.js if they exist
 ```
+A third-party library is shipped in `js/includes/`, version pinned and licence kept, never loaded from a CDN: a server without Internet access must get it, and no page may call a third-party site.
 
 **Variables before templates** — all logic runs before `require_once` of TPL:
 ```php

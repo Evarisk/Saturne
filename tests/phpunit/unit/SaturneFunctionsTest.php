@@ -419,4 +419,35 @@ class SaturneFunctionsTest extends TestCase
         $this->assertSame(['[]', '[all_or_nothing]*'], $this->inlineSelectEntries($val, 'all_or_nothing'));
         $this->assertSame('Proportional', saturne_get_inline_select_options($val, null)[0]['label']);
     }
+
+    /**
+     * A server without Internet access must get every script and stylesheet of the page.
+     */
+    public function testHeaderLoadsNoAssetFromTheInternet(): void
+    {
+        $header = new \ReflectionFunction('saturne_header');
+        $lines  = array_slice(file($header->getFileName()), $header->getStartLine(), $header->getEndLine() - $header->getStartLine());
+
+        $this->assertDoesNotMatchRegularExpression('/[\'"](https?:)?\/\/[a-z]/i', implode('', $lines));
+    }
+
+    /**
+     * The calendar speaks every language of Saturne: English is built into flatpickr, the others have their own file.
+     */
+    public function testFlatpickrSpeaksTheLanguagesOfSaturne(): void
+    {
+        $root      = __DIR__ . '/../../../';
+        $flatpickr = $root . 'js/includes/flatpickr/';
+
+        $this->assertFileExists($flatpickr . 'flatpickr.min.js');
+        $this->assertFileExists($flatpickr . 'flatpickr.min.css');
+        $this->assertFileExists($flatpickr . 'LICENSE.md');
+
+        foreach (glob($root . 'langs/*_*', GLOB_ONLYDIR) as $langDirectory) {
+            $lang = substr(basename($langDirectory), 0, 2);
+            if ($lang !== 'en') {
+                $this->assertFileExists($flatpickr . 'l10n/' . $lang . '.js');
+            }
+        }
+    }
 }
