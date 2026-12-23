@@ -354,6 +354,15 @@ class SaturneFunctionsTest extends TestCase
         $this->assertSame('fas fa-cog', end($result)['group']['picto']);
     }
 
+    public function testInlineTextIsHtmlOnlyForARichTextField(): void
+    {
+        $this->assertSame('nohtml', saturne_get_inline_text_check('varchar(255)'));
+        $this->assertSame('nohtml', saturne_get_inline_text_check('string'));
+        $this->assertSame('nohtml', saturne_get_inline_text_check(''));
+        $this->assertSame('restricthtml', saturne_get_inline_text_check('text'));
+        $this->assertSame('restricthtml', saturne_get_inline_text_check('html'));
+    }
+
     /**
      * Get the entries of an inline select, the selected one marked by a star and the disabled one by a dash.
      *

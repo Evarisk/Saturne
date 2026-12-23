@@ -92,7 +92,16 @@ if ($action == 'update_field') {
         case 'select':
         case 'text':
         default:
-            $value = GETPOST('fieldValue', 'restricthtml', 2);
+            $fieldType = $isExtrafield ? $extrafields->attributes[$object->table_element]['type'][$field] : ($object->fields[$field]['type'] ?? '');
+            $check     = saturne_get_inline_text_check((string) $fieldType);
+            $value     = GETPOST('fieldValue', $check, 2);
+            if ($check === 'nohtml') {
+                // The entities are decoded once the tags are removed: a markup encoded twice comes out of a single pass
+                do {
+                    $previousValue = $value;
+                    $value         = dol_string_nohtmltag($value, 0);
+                } while ($value !== $previousValue);
+            }
             break;
     }
 

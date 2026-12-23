@@ -680,10 +680,11 @@ function saturne_banner_tab(object $object, string $paramId = 'ref', string $mor
 
     $saturneMoreHtmlRef = '';
     if (array_key_exists('label', $object->fields) && dol_strlen($object->label)) {
-        // Render the label inline-editable (contenteditable) when the user can write, using the
-        // same mechanism as the list inline edits (saved via saturne_update_field.php).
+        // Render the label inline-editable (contenteditable) when the user can write and the object can still be
+        // modified, using the same mechanism as the list inline edits (saved via saturne_update_field.php).
         $labelElement = $object->element . (!empty($object->module) ? '@' . $object->module : '');
-        if (saturne_user_can_write_element($user, $object, $labelElement)) {
+        $isModifiable = !method_exists($object, 'isModifiable') || $object->isModifiable();
+        if ($isModifiable && saturne_user_can_write_element($user, $object, $labelElement)) {
             $saturneMoreHtmlRef .= '<span class="banner-ref-sep"> - </span><span class="contenteditable" contenteditable="true" role="textbox" aria-label="' . dol_escape_htmltag($langs->trans('Label')) . '" data-field="label" data-id="' . ((int) $object->id) . '" data-element="' . dol_escape_htmltag($labelElement) . '" data-table="' . dol_escape_htmltag($object->table_element) . '" data-type="text">' . dol_escape_htmltag($object->label) . '</span><br>';
         } else {
             $saturneMoreHtmlRef .= '<span class="banner-ref-sep"> - </span>' . dol_escape_htmltag($object->label) . '<br>';
@@ -1688,6 +1689,20 @@ function saturne_get_inline_edit_type(array $val, string $key): string
 
     // Foreign keys (integer:/sellist:), rich text/html, links, etc. are not inline-editable here
     return '';
+}
+
+/**
+ * Get the GETPOST() check of a text edited in place.
+ *
+ * Only a rich text goes through restricthtml: it returns HTML, and would record the "&" of a plain text as "&amp;".
+ * A plain text goes through nohtml rather than alphanohtml, which would drop its double quotes without a word.
+ *
+ * @param  string $fieldType Type of the field or of the extrafield ('varchar(255)', 'text', 'html', ...)
+ * @return string            'restricthtml' | 'nohtml'
+ */
+function saturne_get_inline_text_check(string $fieldType): string
+{
+    return preg_match('/^(text|html)/', $fieldType) ? 'restricthtml' : 'nohtml';
 }
 
 /**
