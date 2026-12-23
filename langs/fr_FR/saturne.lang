@@ -700,6 +700,8 @@ SaturneContributingBlockDashboard      = Un tableau de bord : indicateurs, graph
 SaturneContributingBlockApi            = L'API REST des objets d'un module.
 SaturneContributingBlockExport         = L'export Excel d'une liste.
 SaturneContributingBlockViews          = Les pages communes : liste, agenda, documents, médias, notes, participants, horaires.
+
+#
 # Modules page - admin/modules.php (lib/feature.lib.php)
 #
 
