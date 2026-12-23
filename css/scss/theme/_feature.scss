@@ -1,0 +1,293 @@
+@use 'tokens' as *;
+
+/* Features of a module (admin/modules.php): one card and one switch per feature, and the page shown in place of the ones
+   whose feature is off. One color for the whole page, the primary one of the theme: a module carries its brand by
+   overriding --saturne-primary, --saturne-primary-strong and --saturne-primary-soft */
+
+#{$theme-scope} {
+  .saturne-feature__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: $theme-radius;
+    background: $theme-primary-soft;
+    color: $theme-primary;
+    font-size: 17px;
+
+    // eldy gives some icons a color of their own
+    i {
+      color: inherit;
+    }
+  }
+
+  .saturne-features {
+    color: $theme-text;
+
+    form {
+      margin: 0;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid $theme-primary;
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .saturne-features__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .saturne-features__intro {
+    flex: 1 1 380px;
+  }
+
+  .saturne-features__count {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .saturne-features__help {
+    margin-top: 2px;
+    color: $theme-muted;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .saturne-features__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .saturne-features__choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 14px;
+    border: 1px solid $theme-border-strong;
+    border-radius: $theme-radius-sm;
+    background: $theme-surface;
+    color: $theme-primary;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background $theme-transition, border-color $theme-transition;
+
+    &:hover {
+      border-color: $theme-primary;
+      background: $theme-primary-soft;
+    }
+  }
+
+  .saturne-features__group {
+    margin: 24px 0 10px;
+    padding: 0;
+    color: $theme-text;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .saturne-features__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 12px;
+  }
+
+  .saturne-features .saturne-feature {
+    @include theme-card;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    transition: background $theme-transition;
+  }
+
+  .saturne-feature__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+  }
+
+  // Room for the switch, set in the corner so that the line under the text runs to the edge of the card
+  .saturne-feature__label,
+  .saturne-feature__description {
+    padding-right: 50px;
+  }
+
+  .saturne-feature__label {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .saturne-feature__description {
+    margin: 2px 0 8px;
+    color: $theme-text-soft;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .saturne-feature__facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: auto;
+    color: $theme-muted;
+    font-size: 12px;
+
+    a {
+      margin-left: auto;
+      color: $theme-primary;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      i {
+        margin-right: 5px;
+      }
+    }
+  }
+
+  .saturne-feature__need {
+    color: $theme-warning;
+    font-weight: 600;
+  }
+
+  .saturne-features .saturne-feature__switch {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 38px;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: $theme-radius-pill;
+    background: $theme-border-strong;
+    transition: background $theme-transition;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: $theme-shadow-sm;
+      transition: transform $theme-transition;
+    }
+
+    &[aria-checked="true"] {
+      background: $theme-primary;
+
+      &::before {
+        transform: translateX(16px);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  // Off: the card steps back, its text stays readable
+  .saturne-features .saturne-feature--off {
+    background: transparent;
+    box-shadow: none;
+
+    .saturne-feature__icon {
+      background: $theme-border;
+      color: $theme-muted;
+    }
+
+    .saturne-feature__label {
+      color: $theme-text-soft;
+    }
+
+    .saturne-feature__description {
+      color: $theme-muted;
+    }
+  }
+
+  // In place of a page whose feature is off
+  .saturne-feature-off {
+    @include theme-card;
+    max-width: 520px;
+    margin: 48px auto;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .saturne-feature-off__title {
+    margin-top: 14px;
+    color: $theme-text;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .saturne-feature-off__help {
+    margin-top: 6px;
+    color: $theme-text-soft;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .saturne-feature-off__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 18px;
+    margin-top: 20px;
+
+    form {
+      margin: 0;
+    }
+
+    a {
+      color: $theme-primary;
+      font-weight: 600;
+    }
+  }
+
+  .saturne-feature-off__enable {
+    margin: 0;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: $theme-radius-sm;
+    background: $theme-primary;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: $theme-primary-strong;
+    }
+  }
+}

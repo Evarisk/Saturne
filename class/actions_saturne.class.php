@@ -178,6 +178,9 @@ class ActionsSaturne
     /**
      * Overloading the completeTabsHead function : replacing the parent's function with the one below
      *
+     * Removes the tabs leading to a feature that is off (admin/modules.php), on the pages of the modules as well as on the
+     * native cards they add tabs to.
+     *
      * Adds the email templates overview (admin/emailtemplates.php) to the email setup tabs, right before the core
      * "Email templates" tab. Dolibarr only completes these tabs in 'remove' mode, a module descriptor cannot add one
      *
@@ -191,7 +194,15 @@ class ActionsSaturne
         // The hook manager merges $this->results into the tabs: a value left by a previous hook would become a tab
         $this->results = [];
 
-        if (($parameters['mode'] ?? '') !== 'remove' || empty($user->admin) || !is_array($parameters['head'] ?? null)) {
+        if (($parameters['mode'] ?? '') !== 'remove' || !is_array($parameters['head'] ?? null)) {
+            return 0;
+        }
+
+        // 'head' is a reference to the tabs of complete_head_from_modules()
+        require_once __DIR__ . '/../lib/feature.lib.php';
+        $parameters['head'] = saturne_feature_filter_head($parameters['head']);
+
+        if (empty($user->admin)) {
             return 0;
         }
 
@@ -201,7 +212,6 @@ class ActionsSaturne
                 $langs->load('saturne@saturne');
                 array_splice($head, $position, 0, [[dol_buildpath('/saturne/admin/emailtemplates.php', 1), $langs->trans('EmailTemplatesOverview'), 'saturneemailtemplates']]);
 
-                // 'head' is a reference to the tabs of complete_head_from_modules()
                 $parameters['head'] = $head;
                 break;
             }

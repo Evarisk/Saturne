@@ -78,6 +78,27 @@ class MyObject extends SaturneObject {
 }
 ```
 
+**Modules page** (the parts of a module each entity turns on or off) — a child module only declares them, in `lib/{module}_features.lib.php`; the page, the 403 of the pages turned off, the tabs and the menu conditions come from `lib/feature.lib.php`, whose header describes every key:
+```php
+// lib/mymodule_features.lib.php
+function mymodule_features(): array
+{
+    return [
+        'map' => ['group' => 'sell', 'icon' => 'fas fa-map', 'pages' => ['view/map.php'], 'dolibarr' => 'societe'],
+    ];
+}
+
+function mymodule_feature_groups(): array
+{
+    return ['sell' => 'MymoduleFeatureGroupSell'];
+}
+
+// Descriptor: once $this->menu is filled, then in init() before the version is saved
+$this->menu = saturne_feature_add_menu_conditions('mymodule', $this->menu);
+saturne_feature_choose('mymodule', getDolGlobalString('MYMODULE_VERSION') == '');
+```
+Language keys: `MymoduleFeatureMap`, `MymoduleFeatureMapDescription`. What the module adds to pages of others (hooks, jobs) tests `saturne_feature_enabled('mymodule', 'map')` itself.
+
 ---
 
 ## 4. Anti-Patterns

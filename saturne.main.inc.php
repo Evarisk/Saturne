@@ -73,8 +73,12 @@ if (!$res) {
 }
 
 require_once __DIR__ . '/lib/saturne_functions.lib.php';
+require_once __DIR__ . '/lib/feature.lib.php';
 
 saturne_check_modules_enabled();
+
+// A page whose feature is off in this entity (Modules page of its module) says so instead of running
+saturne_feature_guard();
 
 // Documents generated in the background (class/saturnedocumentgeneration.class.php): the documents boxes of the pages
 // loading Saturne hand their generation to the server, the pages of Dolibarr showing one by a hook keep theirs
